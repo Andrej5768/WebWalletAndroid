@@ -444,8 +444,10 @@ private fun ContributionSheet(goal: Goal, onSubmit: (BigDecimal, UUID) -> Unit, 
             )
             MoneyField(
                 text = text,
-                onTextChange = { text = it },
-                onValueChange = { amount = it },
+                onChange = { typed, parsed ->
+                    text = typed
+                    amount = parsed
+                },
                 currency = goal.currency.code,
                 modifier = Modifier.fillMaxWidth(),
                 label = stringResource(R.string.feature_goals_contribution_amount),

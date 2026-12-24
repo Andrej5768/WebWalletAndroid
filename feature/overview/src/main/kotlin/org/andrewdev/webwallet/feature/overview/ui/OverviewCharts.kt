@@ -243,8 +243,10 @@ private fun MinimumSheet(minimum: BigDecimal?, currency: String, onSave: (BigDec
             )
             MoneyField(
                 text = text,
-                onTextChange = { text = it },
-                onValueChange = { value = it },
+                onChange = { typed, parsed ->
+                    text = typed
+                    value = parsed
+                },
                 currency = currency,
                 modifier = Modifier.fillMaxWidth(),
                 label = stringResource(R.string.feature_overview_forecast_minimum_label),

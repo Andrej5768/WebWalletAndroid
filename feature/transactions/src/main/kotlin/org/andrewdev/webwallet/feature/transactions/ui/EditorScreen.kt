@@ -361,8 +361,7 @@ private fun EditorForm(state: EditorUiState, callbacks: EditorCallbacks, modifie
         if (!state.imported) {
             MoneyField(
                 text = state.amountText,
-                onTextChange = { callbacks.onAmountChange(it, state.amount) },
-                onValueChange = { callbacks.onAmountChange(state.amountText, it) },
+                onChange = callbacks.onAmountChange,
                 currency = state.currency,
                 label = stringResource(R.string.feature_transactions_form_amount),
                 error = state.fieldErrors["amount"] ?: texts.amountRequired.takeIf { state.amountMissing },
@@ -416,8 +415,7 @@ private fun EditorForm(state: EditorUiState, callbacks: EditorCallbacks, modifie
         if (state.type == FormType.TRANSFER || (state.type == FormType.DEBT && state.currenciesDiffer)) {
             MoneyField(
                 text = state.toAmountText,
-                onTextChange = { callbacks.onToAmountChange(it, state.toAmount) },
-                onValueChange = { callbacks.onToAmountChange(state.toAmountText, it) },
+                onChange = callbacks.onToAmountChange,
                 currency = state.toCurrency ?: state.currency,
                 label = if (state.type == FormType.DEBT) {
                     stringResource(
@@ -547,8 +545,7 @@ private fun EditorForm(state: EditorUiState, callbacks: EditorCallbacks, modifie
                 ) {
                     MoneyField(
                         text = state.originalAmountText,
-                        onTextChange = { callbacks.onOriginalAmountChange(it, state.originalAmount) },
-                        onValueChange = { callbacks.onOriginalAmountChange(state.originalAmountText, it) },
+                        onChange = callbacks.onOriginalAmountChange,
                         currency = state.originalCurrency,
                         label = stringResource(R.string.feature_transactions_form_original_amount),
                         imeAction = ImeAction.Done,
@@ -802,8 +799,9 @@ private fun SplitEditor(state: EditorUiState, callbacks: EditorCallbacks) {
                 }
                 MoneyField(
                     text = row.amountText,
-                    onTextChange = { callbacks.onSplitRowChange(index, row.copy(amountText = it)) },
-                    onValueChange = { callbacks.onSplitRowChange(index, row.copy(amount = it)) },
+                    onChange = { text, value ->
+                        callbacks.onSplitRowChange(index, row.copy(amountText = text, amount = value))
+                    },
                     currency = state.currency,
                     label = stringResource(R.string.feature_transactions_form_split_amount),
                     modifier = Modifier.weight(1f),

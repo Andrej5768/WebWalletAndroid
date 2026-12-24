@@ -220,8 +220,7 @@ private fun TemplateFields(state: RecurringEditorUiState, callbacks: RecurringEd
     }
     MoneyField(
         text = state.amountText,
-        onTextChange = { callbacks.onAmountChange(it, state.amount) },
-        onValueChange = { callbacks.onAmountChange(state.amountText, it) },
+        onChange = callbacks.onAmountChange,
         currency = state.currency,
         modifier = Modifier.fillMaxWidth(),
         label = stringResource(R.string.feature_transactions_form_amount),
@@ -230,8 +229,7 @@ private fun TemplateFields(state: RecurringEditorUiState, callbacks: RecurringEd
     if (state.needsToAmount) {
         MoneyField(
             text = state.toAmountText,
-            onTextChange = { callbacks.onToAmountChange(it, state.toAmount) },
-            onValueChange = { callbacks.onToAmountChange(state.toAmountText, it) },
+            onChange = callbacks.onToAmountChange,
             currency = state.toAccount?.currency?.code ?: state.currency,
             modifier = Modifier.fillMaxWidth(),
             label = stringResource(R.string.feature_transactions_form_to_amount),

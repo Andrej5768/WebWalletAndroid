@@ -293,8 +293,10 @@ private fun ConfirmSheet(
             )
             MoneyField(
                 text = text,
-                onTextChange = { text = it },
-                onValueChange = { amount = it },
+                onChange = { typed, parsed ->
+                    text = typed
+                    amount = parsed
+                },
                 currency = occurrence.currency.code,
                 modifier = Modifier.fillMaxWidth(),
                 label = stringResource(R.string.feature_transactions_form_amount),

@@ -58,8 +58,10 @@ internal fun AssignSheet(
             )
             MoneyField(
                 text = text,
-                onTextChange = { text = it },
-                onValueChange = { value = it },
+                onChange = { typed, parsed ->
+                    text = typed
+                    value = parsed
+                },
                 currency = currency,
                 modifier = Modifier.fillMaxWidth(),
                 label = stringResource(R.string.feature_budget_assigned),
@@ -139,8 +141,10 @@ internal fun MoveSheet(
             )
             MoneyField(
                 text = text,
-                onTextChange = { text = it },
-                onValueChange = { amount = it },
+                onChange = { typed, parsed ->
+                    text = typed
+                    amount = parsed
+                },
                 currency = currency,
                 modifier = Modifier.fillMaxWidth(),
                 label = stringResource(R.string.feature_budget_amount),

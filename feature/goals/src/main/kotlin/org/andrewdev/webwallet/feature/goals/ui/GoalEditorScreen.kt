@@ -129,8 +129,7 @@ fun GoalEditorScreen(state: GoalEditorUiState, callbacks: GoalEditorCallbacks) {
             )
             MoneyField(
                 text = state.targetText,
-                onTextChange = { callbacks.onTargetChange(it, state.target) },
-                onValueChange = { callbacks.onTargetChange(state.targetText, it) },
+                onChange = callbacks.onTargetChange,
                 currency = state.effectiveCurrency,
                 modifier = Modifier.fillMaxWidth(),
                 label = stringResource(R.string.feature_goals_form_target),
@@ -166,8 +165,7 @@ fun GoalEditorScreen(state: GoalEditorUiState, callbacks: GoalEditorCallbacks) {
             if (state.account == null) {
                 MoneyField(
                     text = state.savedText,
-                    onTextChange = { callbacks.onSavedChange(it, state.saved) },
-                    onValueChange = { callbacks.onSavedChange(state.savedText, it) },
+                    onChange = callbacks.onSavedChange,
                     currency = state.effectiveCurrency,
                     modifier = Modifier.fillMaxWidth(),
                     label = stringResource(R.string.feature_goals_form_saved),

@@ -206,8 +206,7 @@ fun AccountEditorScreen(
             )
             MoneyField(
                 text = state.openingBalanceText,
-                onTextChange = { onOpeningBalanceChange(it, state.openingBalance) },
-                onValueChange = { onOpeningBalanceChange(state.openingBalanceText, it) },
+                onChange = onOpeningBalanceChange,
                 currency = state.currency,
                 label = stringResource(R.string.feature_accounts_form_opening_balance),
                 allowNegative = true,
@@ -216,8 +215,7 @@ fun AccountEditorScreen(
             if (state.type.hasCreditLimit) {
                 MoneyField(
                     text = state.creditLimitText,
-                    onTextChange = { onCreditLimitChange(it, state.creditLimit) },
-                    onValueChange = { onCreditLimitChange(state.creditLimitText, it) },
+                    onChange = onCreditLimitChange,
                     currency = state.currency,
                     label = stringResource(R.string.feature_accounts_form_credit_limit),
                     error = null,
