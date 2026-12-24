@@ -81,6 +81,31 @@ class CacheTest {
     }
 
     @Test
+    fun `a prefix invalidation refreshes an open observer once`() = runTest(UnconfinedTestDispatcher()) {
+        val local = MutableStateFlow<String?>("v0")
+        var fetches = 0
+        val flow = cache.observe("feed:page1", ttl, local, fetch = {
+            fetches++
+            local.value = "v$fetches"
+            ApiResult.Ok(Unit)
+        })
+        var others = 0
+        val other = cache.observe("budget:2026-10", ttl, MutableStateFlow<String?>("b"), fetch = {
+            others++
+            ApiResult.Ok(Unit)
+        })
+
+        val job = backgroundScope.launch { flow.collect {} }
+        val otherJob = backgroundScope.launch { other.collect {} }
+        cache.invalidatePrefix("feed:")
+        job.cancel()
+        otherJob.cancel()
+
+        assertEquals(2, fetches, "the first read and one refresh")
+        assertEquals(1, others, "another prefix is left alone")
+    }
+
+    @Test
     fun `a stale key is refreshed only when its ttl has passed`() = runTest(UnconfinedTestDispatcher()) {
         val local = MutableStateFlow<String?>("v")
         var fetches = 0

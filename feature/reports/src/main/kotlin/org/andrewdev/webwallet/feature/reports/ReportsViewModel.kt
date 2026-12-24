@@ -120,7 +120,12 @@ class ReportsViewModel @Inject constructor(
     private val preset = MutableStateFlow(
         savedState.get<String>(KEY_PRESET)?.let(PeriodPreset::valueOf) ?: PeriodPreset.TWELVE_MONTHS,
     )
-    private val custom = MutableStateFlow(Period.ALL)
+    private val custom = MutableStateFlow(
+        Period(
+            savedState.get<String>(KEY_FROM)?.let(LocalDate::parse),
+            savedState.get<String>(KEY_TO)?.let(LocalDate::parse),
+        ),
+    )
     private val analytics = MutableStateFlow(AnalyticsUiState())
 
     private val period: Flow<Period> = combine(preset, custom) { p, c -> Period.of(p, clock.today(), c) }
@@ -186,6 +191,8 @@ class ReportsViewModel @Inject constructor(
 
     fun setPreset(value: PeriodPreset, range: Period = custom.value) {
         savedState[KEY_PRESET] = value.name
+        savedState[KEY_FROM] = range.from?.toString()
+        savedState[KEY_TO] = range.to?.toString()
         custom.value = range
         preset.value = value
     }
@@ -220,6 +227,8 @@ class ReportsViewModel @Inject constructor(
     companion object {
         private const val KEY_TAB = "tab"
         private const val KEY_PRESET = "preset"
+        private const val KEY_FROM = "from"
+        private const val KEY_TO = "to"
         private const val DEFAULT_TREND_LINES = 3
         const val MAX_TREND_LINES = 5
     }

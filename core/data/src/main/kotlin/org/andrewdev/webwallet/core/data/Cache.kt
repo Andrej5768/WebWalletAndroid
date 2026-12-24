@@ -63,21 +63,21 @@ inline fun <T, R> CacheState<T>.map(transform: (T) -> R): CacheState<R> = when (
 class Cache @Inject constructor(private val clock: KyivClock) {
 
     private val fetchedAt = ConcurrentHashMap<String, Instant>()
-    private val invalidations = MutableSharedFlow<String>(extraBufferCapacity = BUFFER)
+    private val invalidations = MutableSharedFlow<Invalidation>(extraBufferCapacity = BUFFER)
     private val inFlight = ConcurrentHashMap<String, MutableStateFlow<Status>>()
 
     /** Forgets the fetch time of the keys and makes every open observer refresh. */
     fun invalidate(vararg keys: String) {
         keys.forEach { key ->
             fetchedAt.remove(key)
-            invalidations.tryEmit(key)
+            invalidations.tryEmit(Invalidation(key, prefix = false))
         }
     }
 
-    /** Invalidates every key with the prefix, e.g. all feed pages. */
+    /** Invalidates every key with the prefix, e.g. all feed pages; an open observer refreshes once. */
     fun invalidatePrefix(prefix: String) {
-        fetchedAt.keys.filter { it.startsWith(prefix) }.forEach { invalidate(it) }
-        invalidations.tryEmit(prefix)
+        fetchedAt.keys.removeIf { it.startsWith(prefix) }
+        invalidations.tryEmit(Invalidation(prefix, prefix = true))
     }
 
     fun forgetAll() {
@@ -110,7 +110,7 @@ class Cache @Inject constructor(private val clock: KyivClock) {
         }
 
         launch { if (isStale(key, ttl)) refresh() }
-        launch { invalidations.filter { it == key || (it.endsWith(":") && key.startsWith(it)) }.collect { refresh() } }
+        launch { invalidations.filter { it.covers(key) }.collect { refresh() } }
         combine(local, status) { data, state ->
             when {
                 data == null -> CacheState.Missing(loading = state.refreshing, error = state.error)
@@ -126,6 +126,10 @@ class Cache @Inject constructor(private val clock: KyivClock) {
     }
 
     private data class Status(val refreshing: Boolean = false, val error: ApiError? = null)
+
+    private data class Invalidation(val key: String, val prefix: Boolean) {
+        fun covers(other: String): Boolean = if (prefix) other.startsWith(key) else other == key
+    }
 
     companion object {
         private const val BUFFER = 64

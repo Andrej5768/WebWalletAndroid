@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.andrewdev.webwallet.core.common.Arithmetic
 import org.andrewdev.webwallet.core.common.KyivClock
 import org.andrewdev.webwallet.core.common.WhileUiSubscribed
 import org.andrewdev.webwallet.core.data.AccountsRepository
@@ -196,12 +197,12 @@ class GoalEditorViewModel @Inject constructor(
         loaded = true,
         editing = goal,
         name = goal.name,
-        targetText = goal.targetAmount.toPlainString(),
+        targetText = Arithmetic.editable(goal.targetAmount),
         target = goal.targetAmount,
         currency = goal.currency.code,
         targetDate = goal.targetDate,
         accountId = goal.accountId,
-        savedText = if (goal.accountId == null) goal.saved.toPlainString() else "",
+        savedText = if (goal.accountId == null) Arithmetic.editable(goal.saved) else "",
         saved = if (goal.accountId == null) goal.saved else null,
         icon = goal.icon,
         color = goal.color,

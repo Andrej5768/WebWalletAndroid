@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.andrewdev.webwallet.core.common.Arithmetic
 import org.andrewdev.webwallet.core.common.KyivClock
 import org.andrewdev.webwallet.core.common.WhileUiSubscribed
 import org.andrewdev.webwallet.core.data.AccountsRepository
@@ -274,9 +275,9 @@ class RecurringEditorViewModel @Inject constructor(
         type = item.type,
         accountId = item.accountId,
         toAccountId = item.toAccountId,
-        amountText = item.amount.toPlainString(),
+        amountText = Arithmetic.editable(item.amount),
         amount = item.amount,
-        toAmountText = item.toAmount?.toPlainString().orEmpty(),
+        toAmountText = item.toAmount?.let(Arithmetic::editable).orEmpty(),
         toAmount = item.toAmount,
         variableAmount = item.variableAmount,
         categoryId = item.categoryId,

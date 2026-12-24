@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.andrewdev.webwallet.core.common.Arithmetic
 import org.andrewdev.webwallet.core.common.KyivClock
 import org.andrewdev.webwallet.core.data.AccountDraft
 import org.andrewdev.webwallet.core.data.AccountsRepository
@@ -48,6 +49,8 @@ data class EditorUiState(
     val editing: Transaction? = null,
     /** The key of this creation: a retry after a lost response does not create the transaction twice. */
     val creationKey: UUID = UUID.randomUUID(),
+    /** The debt account a first debt creates gets its own key: the backend rejects one key on two requests. */
+    val debtAccountKey: UUID = UUID.randomUUID(),
     val type: FormType = FormType.EXPENSE,
     val debtDirection: DebtDirection = DebtDirection.GAVE,
     val amountText: String = "",
@@ -172,7 +175,7 @@ class EditorViewModel @Inject constructor(
                     accountId = defaultAccount,
                     categoryId = categoryId,
                     payee = payeeId?.let { wanted -> payees.firstOrNull { it.id == wanted }?.name }.orEmpty(),
-                    amountText = amount?.toPlainString().orEmpty(),
+                    amountText = amount?.let(Arithmetic::editable).orEmpty(),
                     amount = amount,
                 )
                 return@launch
@@ -203,12 +206,12 @@ class EditorViewModel @Inject constructor(
             editing = transaction,
             type = direction?.let { FormType.DEBT } ?: FormType.valueOf(transaction.type.name),
             debtDirection = direction ?: DebtDirection.GAVE,
-            amountText = amount.toPlainString(),
+            amountText = Arithmetic.editable(amount),
             amount = amount,
             date = transaction.date,
             accountId = if (direction != null && !gave) transaction.toAccountId else transaction.accountId,
             toAccountId = if (direction == null) transaction.toAccountId else null,
-            toAmountText = toAmount?.takeIf { it != amount }?.toPlainString().orEmpty(),
+            toAmountText = toAmount?.takeIf { it != amount }?.let(Arithmetic::editable).orEmpty(),
             toAmount = toAmount?.takeIf { it != amount },
             payee = transaction.payee?.name.orEmpty(),
             categoryId = if (!split) transaction.splits.singleOrNull()?.categoryId ?: transaction.categoryId else null,
@@ -217,7 +220,7 @@ class EditorViewModel @Inject constructor(
                 transaction.splits.map {
                     SplitValue(
                         it.categoryId,
-                        it.amount.toPlainString(),
+                        Arithmetic.editable(it.amount),
                         it.amount,
                         it.comment.orEmpty(),
                     )
@@ -228,7 +231,7 @@ class EditorViewModel @Inject constructor(
             tagNames = transaction.tagIds.mapNotNull { tagNames[it]?.name },
             comment = transaction.comment.orEmpty(),
             foreign = transaction.originalAmount != null,
-            originalAmountText = transaction.originalAmount?.toPlainString().orEmpty(),
+            originalAmountText = transaction.originalAmount?.let(Arithmetic::editable).orEmpty(),
             originalAmount = transaction.originalAmount,
             originalCurrency = transaction.originalCurrency?.code ?: "USD",
             adjustment = transaction.adjustment,
@@ -312,7 +315,7 @@ class EditorViewModel @Inject constructor(
         if (last < 0 || remainder.signum() == 0) return@update current
         val row = current.splits[last]
         val amount = (row.amount ?: BigDecimal.ZERO) + remainder
-        val filled = row.copy(amountText = amount.toPlainString(), amount = amount)
+        val filled = row.copy(amountText = Arithmetic.editable(amount), amount = amount)
         current.copy(splits = current.splits.toMutableList().also { it[last] = filled }, dirty = true)
     }
 
@@ -354,6 +357,7 @@ class EditorViewModel @Inject constructor(
 
     fun delete(onDeleted: () -> Unit) {
         val id = state.value.editing?.id ?: return
+        if (state.value.saving) return
         state.update { it.copy(saving = true, error = null) }
         viewModelScope.launch {
             when (val result = transactions.delete(id)) {
@@ -366,6 +370,7 @@ class EditorViewModel @Inject constructor(
     /** A merged bank transfer back into its two operations (docs/04 §6.3). */
     fun splitTransfer(onDone: () -> Unit) {
         val id = state.value.editing?.id ?: return
+        if (state.value.saving) return
         state.update { it.copy(saving = true, error = null) }
         viewModelScope.launch {
             when (val result = transactions.splitTransfer(id)) {
@@ -422,7 +427,7 @@ class EditorViewModel @Inject constructor(
         return when (
             val created = accounts.create(
                 AccountDraft(name = name, type = AccountType.DEBT, currency = current.baseCurrency, inBudget = false),
-                current.creationKey,
+                current.debtAccountKey,
             )
         ) {
             is ApiResult.Ok -> created.value.id

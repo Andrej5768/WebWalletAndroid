@@ -37,7 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -188,22 +188,11 @@ fun RulesScreen(
     }
 }
 
-/** The "categorized N transactions" text as a function of the count, resolved while composing. */
+/** The "categorized N transactions" text as a function of the count, in the plural form of the app's language. */
 @Composable
-@Suppress("MagicNumber")
 private fun AppliedText(): (Int) -> String {
-    val one = pluralStringResource(R.plurals.feature_settings_rules_applied, 1, 1)
-    val few = pluralStringResource(R.plurals.feature_settings_rules_applied, 2, 2)
-    val many = pluralStringResource(R.plurals.feature_settings_rules_applied, 5, 5)
-    val zero = pluralStringResource(R.plurals.feature_settings_rules_applied, 0, 0)
-    return { count ->
-        when {
-            count == 0 -> zero
-            count % 10 == 1 && count % 100 != 11 -> one.replace("1", count.toString())
-            count % 10 in 2..4 && count % 100 !in 12..14 -> few.replace("2", count.toString())
-            else -> many.replace("5", count.toString())
-        }
-    }
+    val resources = LocalResources.current
+    return { count -> resources.getQuantityString(R.plurals.feature_settings_rules_applied, count, count) }
 }
 
 @Composable

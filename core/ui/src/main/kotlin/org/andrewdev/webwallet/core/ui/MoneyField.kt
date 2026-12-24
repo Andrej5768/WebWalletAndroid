@@ -52,12 +52,8 @@ fun MoneyField(
         value = text,
         onValueChange = { typed ->
             val filtered = typed.filter { it.isDigit() || it in ",. +-*/%()×x÷" }
-            onChange(
-                filtered,
-                Arithmetic.evaluate(
-                    filtered,
-                )?.takeIf { (allowNegative || it.signum() >= 0) && !Arithmetic.isExpression(filtered) },
-            )
+            // An expression reports its result at once: Save can be pressed without leaving the field
+            onChange(filtered, Arithmetic.evaluate(filtered)?.takeIf { allowNegative || it.signum() >= 0 })
         },
         modifier = modifier
             .onFocusChanged { state ->

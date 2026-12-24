@@ -232,7 +232,7 @@ private fun ConfirmIdentityDialog(state: SecurityUiState, viewModel: SecurityVie
                         viewModel::onIdentityCodeChange,
                         stringResource(R.string.feature_settings_code_or_recovery),
                         imeAction = ImeAction.Done,
-                        numeric = false,
+                        kind = SecretKind.CODE_OR_RECOVERY,
                     )
                 }
                 state.twoFactorError?.let {
@@ -338,7 +338,7 @@ private fun DisableDialog(state: SecurityUiState, viewModel: SecurityViewModel) 
                     state.code,
                     viewModel::onCodeChange,
                     stringResource(R.string.feature_settings_code_or_recovery),
-                    numeric = false,
+                    kind = SecretKind.CODE_OR_RECOVERY,
                 )
                 if (hasPassword) {
                     SecretField(
@@ -392,7 +392,7 @@ private fun RegenerateDialog(state: SecurityUiState, viewModel: SecurityViewMode
                     viewModel::onCodeChange,
                     stringResource(R.string.feature_settings_app_code),
                     imeAction = ImeAction.Done,
-                    numeric = true,
+                    kind = SecretKind.CODE,
                 )
                 state.twoFactorError?.let {
                     Text(

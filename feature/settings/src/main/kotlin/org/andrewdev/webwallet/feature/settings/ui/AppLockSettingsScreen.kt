@@ -108,7 +108,7 @@ fun AppLockSettingsRoute(
                         stringResource(R.string.feature_settings_current_pin),
                         error = if (wrong) stringResource(R.string.feature_settings_wrong_pin) else null,
                         imeAction = ImeAction.Done,
-                        numeric = true,
+                        kind = SecretKind.PIN,
                     )
                 }
             },

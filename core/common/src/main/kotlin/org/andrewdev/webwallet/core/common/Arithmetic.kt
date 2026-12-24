@@ -12,6 +12,10 @@ object Arithmetic {
 
     private val operators = Regex("[-+*/%()×x÷]")
 
+    /** An amount as the text of an amount field: `199.0000` from the server is `199`, `0.5000` is `0.5`. */
+    fun editable(amount: BigDecimal): String =
+        if (amount.signum() == 0) "0" else amount.stripTrailingZeros().toPlainString()
+
     /** Whether the text is more than a plain number: it has an operator, a percent or parentheses. */
     fun isExpression(text: String): Boolean = operators.containsMatchIn(normalize(text).removePrefix("-"))
 

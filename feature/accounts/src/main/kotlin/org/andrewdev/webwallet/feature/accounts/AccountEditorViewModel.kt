@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.andrewdev.webwallet.core.common.Arithmetic
 import org.andrewdev.webwallet.core.data.AccountDraft
 import org.andrewdev.webwallet.core.data.AccountsRepository
 import org.andrewdev.webwallet.core.data.UserRepository
@@ -74,11 +75,11 @@ class AccountEditorViewModel @Inject constructor(
                         name = account.name,
                         type = account.type,
                         currency = account.currency.code,
-                        openingBalanceText = account.openingBalance.toPlainString(),
+                        openingBalanceText = Arithmetic.editable(account.openingBalance),
                         openingBalance = account.openingBalance,
-                        creditLimitText = account.creditLimit?.toPlainString().orEmpty(),
+                        creditLimitText = account.creditLimit?.let(Arithmetic::editable).orEmpty(),
                         creditLimit = account.creditLimit,
-                        interestRateText = account.interestRate?.toPlainString().orEmpty(),
+                        interestRateText = account.interestRate?.let(Arithmetic::editable).orEmpty(),
                         inBudget = account.inBudget,
                         archived = account.archived,
                     )

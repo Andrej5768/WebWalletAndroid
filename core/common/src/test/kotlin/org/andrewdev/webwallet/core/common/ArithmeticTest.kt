@@ -60,4 +60,13 @@ class ArithmeticTest {
         assertFalse(Arithmetic.isExpression("1 200,50"))
         assertFalse(Arithmetic.isExpression("-120"))
     }
+
+    @Test
+    fun `an amount to edit has no trailing zeros`() {
+        assertEquals("199", Arithmetic.editable(BigDecimal("199.0000")))
+        assertEquals("133.45", Arithmetic.editable(BigDecimal("133.4500")))
+        assertEquals("-250.5", Arithmetic.editable(BigDecimal("-250.50")))
+        assertEquals("1200", Arithmetic.editable(BigDecimal("1.2E+3")))
+        assertEquals("0", Arithmetic.editable(BigDecimal("0.0000")))
+    }
 }

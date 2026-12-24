@@ -382,7 +382,19 @@ fun AboutScreen(versionName: String, versionCode: Int, backendUrl: String?, stor
     }
 }
 
-/** A password field of the settings forms. */
+/** What a [SecretField] holds: decides whether the text is masked and which keyboard opens. */
+enum class SecretKind(val masked: Boolean, val keyboard: KeyboardType) {
+    PASSWORD(masked = true, keyboard = KeyboardType.Password),
+    PIN(masked = true, keyboard = KeyboardType.NumberPassword),
+
+    /** A code from the authenticator app: short-lived, so it is shown as typed. */
+    CODE(masked = false, keyboard = KeyboardType.Number),
+
+    /** A code from the app or a recovery code, which has letters. */
+    CODE_OR_RECOVERY(masked = false, keyboard = KeyboardType.Ascii),
+}
+
+/** A password, PIN or code field of the settings forms. */
 @Composable
 fun SecretField(
     value: String,
@@ -391,7 +403,7 @@ fun SecretField(
     modifier: Modifier = Modifier,
     error: String? = null,
     imeAction: ImeAction = ImeAction.Next,
-    numeric: Boolean = false,
+    kind: SecretKind = SecretKind.PASSWORD,
 ) {
     OutlinedTextField(
         value = value,
@@ -400,9 +412,10 @@ fun SecretField(
         isError = error != null,
         supportingText = error?.let { { Text(it) } },
         singleLine = true,
-        visualTransformation = if (numeric) VisualTransformation.None else PasswordVisualTransformation(),
+        visualTransformation = if (kind.masked) PasswordVisualTransformation() else VisualTransformation.None,
         keyboardOptions = KeyboardOptions(
-            keyboardType = if (numeric) KeyboardType.Number else KeyboardType.Password,
+            keyboardType = kind.keyboard,
+            autoCorrectEnabled = false,
             imeAction = imeAction,
         ),
         modifier = modifier.fillMaxWidth().padding(0.dp),
