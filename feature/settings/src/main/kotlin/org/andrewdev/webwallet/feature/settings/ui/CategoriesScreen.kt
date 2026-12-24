@@ -45,7 +45,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.composables.icons.lucide.ArrowDown
-import com.composables.icons.lucide.ArrowLeft
 import com.composables.icons.lucide.ArrowUp
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Plus
@@ -54,6 +53,7 @@ import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import org.andrewdev.webwallet.core.model.Category
 import org.andrewdev.webwallet.core.model.CategoryKind
 import org.andrewdev.webwallet.core.model.CategoryNature
+import org.andrewdev.webwallet.core.ui.BackButton
 import org.andrewdev.webwallet.core.ui.BottomSheetMenu
 import org.andrewdev.webwallet.core.ui.CategoryIcon
 import org.andrewdev.webwallet.core.ui.ColorRow
@@ -113,7 +113,7 @@ fun CategoriesScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.feature_settings_categories)) },
                 navigationIcon = {
-                    IconButton(onClick = actions.back) { Icon(Lucide.ArrowLeft, contentDescription = null) }
+                    BackButton(onClick = actions.back)
                 },
                 actions = {
                     IconButton(onClick = { actions.openEditor(null, state.kind, null) }) {

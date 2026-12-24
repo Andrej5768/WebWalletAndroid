@@ -13,8 +13,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -38,11 +36,10 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.composables.icons.lucide.ArrowLeft
-import com.composables.icons.lucide.Lucide
 import kotlinx.coroutines.launch
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import org.andrewdev.webwallet.core.network.ApiResult
+import org.andrewdev.webwallet.core.ui.BackButton
 import org.andrewdev.webwallet.core.ui.WarnCard
 import org.andrewdev.webwallet.core.ui.WwCard
 import org.andrewdev.webwallet.core.ui.formatters
@@ -115,7 +112,7 @@ fun DataScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.feature_settings_data)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Lucide.ArrowLeft, contentDescription = null) } },
+                navigationIcon = { BackButton(onClick = onBack) },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },

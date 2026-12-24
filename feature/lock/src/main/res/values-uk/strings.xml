@@ -17,7 +17,6 @@
     <string name="feature_lock_biometric">Розблокувати відбитком або обличчям</string>
     <string name="feature_lock_biometric_title">Розблокувати WebWallet</string>
     <string name="feature_lock_biometric_negative">Ввести PIN-код</string>
-    <string name="feature_lock_biometric_invalidated">Біометрія на пристрої змінилася. Розблокуйте PIN-кодом і знову увімкніть біометрію в налаштуваннях.</string>
 
     <string name="feature_lock_offer_title">Захистіть застосунок PIN-кодом</string>
     <string name="feature_lock_offer_text">Під час відкриття застосунок питатиме PIN-код або відбиток. Баланси не побачить той, хто візьме телефон.</string>

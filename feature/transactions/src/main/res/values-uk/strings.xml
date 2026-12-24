@@ -5,7 +5,6 @@
     <string name="feature_transactions_search_placeholder">Отримувач, коментар, сума</string>
     <string name="feature_transactions_close_search">Закрити пошук</string>
     <string name="feature_transactions_filters">Фільтри</string>
-    <string name="feature_transactions_more">Ще</string>
     <string name="feature_transactions_transfer_pairs">Пари переказів</string>
     <string name="feature_transactions_today">Сьогодні</string>
     <string name="feature_transactions_yesterday">Учора</string>
@@ -21,7 +20,6 @@
     </plurals>
     <string name="feature_transactions_no_payee">Без отримувача</string>
     <string name="feature_transactions_uncategorized">Без категорії</string>
-    <string name="feature_transactions_choose_category">Обрати категорію</string>
     <string name="feature_transactions_choose_category_for">Вибрати категорію для «%1$s»</string>
     <string name="feature_transactions_adjustment">Коригування балансу</string>
     <string name="feature_transactions_split">Розділено: %1$s</string>
@@ -32,8 +30,6 @@
     <string name="feature_transactions_delete_title">Видалити операцію?</string>
     <string name="feature_transactions_delete">Видалити</string>
     <string name="feature_transactions_delete_warning">Цю дію не можна скасувати.</string>
-    <string name="feature_transactions_saved">Збережено</string>
-    <string name="feature_transactions_add_another">Додати ще</string>
 
     <string name="feature_transactions_presets_month">Цей місяць</string>
     <string name="feature_transactions_presets_prev_month">Минулий місяць</string>
@@ -42,8 +38,6 @@
     <string name="feature_transactions_presets_twelve_months">12 місяців</string>
     <string name="feature_transactions_presets_all">Усі</string>
     <string name="feature_transactions_presets_custom">Свій період</string>
-    <string name="feature_transactions_period_from">З</string>
-    <string name="feature_transactions_period_to">По</string>
 
     <string name="feature_transactions_filters_account">Рахунок</string>
     <string name="feature_transactions_filters_all_accounts">Усі рахунки</string>
@@ -95,11 +89,9 @@
     <string name="feature_transactions_form_payee">Отримувач</string>
     <string name="feature_transactions_form_payee_placeholder">Почніть вводити назву</string>
     <string name="feature_transactions_form_category">Категорія</string>
-    <string name="feature_transactions_form_category_all">Усі</string>
     <string name="feature_transactions_form_split">Розділити на кілька</string>
     <string name="feature_transactions_form_split_category">Категорія частини</string>
     <string name="feature_transactions_form_split_amount">Сума частини</string>
-    <string name="feature_transactions_form_split_comment">Коментар до частини</string>
     <string name="feature_transactions_form_split_remove">Прибрати частину</string>
     <string name="feature_transactions_form_split_add">Додати частину</string>
     <string name="feature_transactions_form_split_remainder">Нерозподілено: %1$s</string>

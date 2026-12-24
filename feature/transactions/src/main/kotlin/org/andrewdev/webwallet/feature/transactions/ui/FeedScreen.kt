@@ -70,6 +70,7 @@ import org.andrewdev.webwallet.core.model.Transaction
 import org.andrewdev.webwallet.core.model.TransactionType
 import org.andrewdev.webwallet.core.ui.Amount
 import org.andrewdev.webwallet.core.ui.AmountTone
+import org.andrewdev.webwallet.core.ui.BackButton
 import org.andrewdev.webwallet.core.ui.BottomSheetMenu
 import org.andrewdev.webwallet.core.ui.CategoryIcon
 import org.andrewdev.webwallet.core.ui.ConfirmDialog
@@ -222,9 +223,7 @@ fun FeedScreen(
                     title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     navigationIcon = {
                         if (scoped) {
-                            IconButton(
-                                onClick = actions.back,
-                            ) { Icon(Lucide.ArrowLeft, contentDescription = null) }
+                            BackButton(onClick = actions.back)
                         }
                     },
                     actions = {

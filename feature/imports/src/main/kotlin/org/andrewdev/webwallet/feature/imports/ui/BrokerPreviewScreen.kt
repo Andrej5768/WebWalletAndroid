@@ -16,8 +16,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -36,8 +34,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.composables.icons.lucide.ArrowLeft
-import com.composables.icons.lucide.Lucide
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import org.andrewdev.webwallet.core.designsystem.theme.WwTheme
 import org.andrewdev.webwallet.core.model.BrokerOperation
@@ -45,6 +41,7 @@ import org.andrewdev.webwallet.core.model.BrokerOperationStatus
 import org.andrewdev.webwallet.core.model.BrokerOperationType
 import org.andrewdev.webwallet.core.model.BrokerPreview
 import org.andrewdev.webwallet.core.model.BrokerTicker
+import org.andrewdev.webwallet.core.ui.BackButton
 import org.andrewdev.webwallet.core.ui.EmptyState
 import org.andrewdev.webwallet.core.ui.WarnCard
 import org.andrewdev.webwallet.core.ui.WwCard
@@ -100,7 +97,7 @@ private fun BrokerPreviewScreen(state: BrokerUiState, onBack: () -> Unit, viewMo
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.feature_imports_preview_title)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Lucide.ArrowLeft, contentDescription = null) } },
+                navigationIcon = { BackButton(onClick = onBack) },
             )
         },
         bottomBar = {

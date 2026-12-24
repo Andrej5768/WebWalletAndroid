@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -25,10 +23,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.composables.icons.lucide.ArrowLeft
-import com.composables.icons.lucide.Lucide
 import org.andrewdev.webwallet.core.data.TransferPair
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
+import org.andrewdev.webwallet.core.ui.BackButton
 import org.andrewdev.webwallet.core.ui.EmptyState
 import org.andrewdev.webwallet.core.ui.SkeletonList
 import org.andrewdev.webwallet.core.ui.WwCard
@@ -54,7 +51,7 @@ fun TransferPairsRoute(onBack: () -> Unit, onOpen: (Long) -> Unit, viewModel: Fe
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.feature_transactions_transfer_pairs)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Lucide.ArrowLeft, contentDescription = null) } },
+                navigationIcon = { BackButton(onClick = onBack) },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },

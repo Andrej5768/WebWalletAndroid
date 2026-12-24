@@ -5,6 +5,7 @@
     <string name="core_ui_error_too_many">Too many attempts. Try again in a minute.</string>
     <string name="core_ui_error_unavailable">The service is unavailable right now. Please try again later.</string>
     <string name="core_ui_retry">Try again</string>
+    <string name="core_ui_back">Back</string>
     <string name="core_ui_cancel">Cancel</string>
     <string name="core_ui_stale_from">Showing data from %1$s</string>
     <string name="core_ui_stale_offline">Showing data from %1$s · Offline</string>

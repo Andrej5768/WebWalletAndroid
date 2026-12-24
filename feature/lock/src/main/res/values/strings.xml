@@ -15,7 +15,6 @@
     <string name="feature_lock_biometric">Unlock with fingerprint or face</string>
     <string name="feature_lock_biometric_title">Unlock WebWallet</string>
     <string name="feature_lock_biometric_negative">Use PIN</string>
-    <string name="feature_lock_biometric_invalidated">Biometrics changed on this device. Unlock with your PIN and turn biometric unlock on again in Settings.</string>
 
     <string name="feature_lock_offer_title">Protect the app with a PIN</string>
     <string name="feature_lock_offer_text">Ask for a PIN or your fingerprint when the app opens. Balances stay hidden from anyone who picks up the phone.</string>

@@ -4,13 +4,10 @@
     <string name="feature_accounts_add">Add account</string>
     <string name="feature_accounts_available">Available</string>
     <string name="feature_accounts_credit_debt">Loans and credit cards</string>
-    <string name="feature_accounts_people_debt">Debts</string>
     <string name="feature_accounts_show_archived">Show archived</string>
     <string name="feature_accounts_hide_archived">Hide archived</string>
     <string name="feature_accounts_collapse">Collapse group</string>
     <string name="feature_accounts_expand">Expand group</string>
-    <string name="feature_accounts_synced">Synced</string>
-    <string name="feature_accounts_manual">Manual</string>
     <string name="feature_accounts_archived">Archived</string>
     <string name="feature_accounts_differs">Differs from the bank by %1$s</string>
     <string name="feature_accounts_monobank_error">Monobank: could not update</string>

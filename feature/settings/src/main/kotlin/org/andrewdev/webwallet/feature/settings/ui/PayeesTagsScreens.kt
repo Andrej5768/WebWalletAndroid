@@ -37,7 +37,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.composables.icons.lucide.ArrowLeft
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Plus
 import org.andrewdev.webwallet.core.designsystem.theme.PaletteColor
@@ -45,6 +44,7 @@ import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import org.andrewdev.webwallet.core.model.Payee
 import org.andrewdev.webwallet.core.model.Tag
 import org.andrewdev.webwallet.core.network.ApiError
+import org.andrewdev.webwallet.core.ui.BackButton
 import org.andrewdev.webwallet.core.ui.BottomSheetMenu
 import org.andrewdev.webwallet.core.ui.ColorRow
 import org.andrewdev.webwallet.core.ui.ConfirmDialog
@@ -98,7 +98,7 @@ fun PayeesScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.feature_settings_payees)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Lucide.ArrowLeft, contentDescription = null) } },
+                navigationIcon = { BackButton(onClick = onBack) },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -241,7 +241,7 @@ fun TagsScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.feature_settings_tags)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Lucide.ArrowLeft, contentDescription = null) } },
+                navigationIcon = { BackButton(onClick = onBack) },
                 actions = {
                     IconButton(onClick = { creating = true }) {
                         Icon(Lucide.Plus, contentDescription = stringResource(R.string.feature_settings_tags_add))

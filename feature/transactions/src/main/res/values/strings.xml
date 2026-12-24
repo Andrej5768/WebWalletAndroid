@@ -5,7 +5,6 @@
     <string name="feature_transactions_search_placeholder">Payee, comment, amount</string>
     <string name="feature_transactions_close_search">Close search</string>
     <string name="feature_transactions_filters">Filters</string>
-    <string name="feature_transactions_more">More</string>
     <string name="feature_transactions_transfer_pairs">Transfer pairs</string>
     <string name="feature_transactions_today">Today</string>
     <string name="feature_transactions_yesterday">Yesterday</string>
@@ -19,7 +18,6 @@
     </plurals>
     <string name="feature_transactions_no_payee">No payee</string>
     <string name="feature_transactions_uncategorized">No category</string>
-    <string name="feature_transactions_choose_category">Choose a category</string>
     <string name="feature_transactions_choose_category_for">Choose a category for “%1$s”</string>
     <string name="feature_transactions_adjustment">Balance correction</string>
     <string name="feature_transactions_split">Split: %1$s</string>
@@ -30,8 +28,6 @@
     <string name="feature_transactions_delete_title">Delete the transaction?</string>
     <string name="feature_transactions_delete">Delete</string>
     <string name="feature_transactions_delete_warning">This cannot be undone.</string>
-    <string name="feature_transactions_saved">Saved</string>
-    <string name="feature_transactions_add_another">Add another</string>
 
     <string name="feature_transactions_presets_month">This month</string>
     <string name="feature_transactions_presets_prev_month">Last month</string>
@@ -40,8 +36,6 @@
     <string name="feature_transactions_presets_twelve_months">12 months</string>
     <string name="feature_transactions_presets_all">All</string>
     <string name="feature_transactions_presets_custom">Custom period</string>
-    <string name="feature_transactions_period_from">From</string>
-    <string name="feature_transactions_period_to">To</string>
 
     <string name="feature_transactions_filters_account">Account</string>
     <string name="feature_transactions_filters_all_accounts">All accounts</string>
@@ -93,11 +87,9 @@
     <string name="feature_transactions_form_payee">Payee</string>
     <string name="feature_transactions_form_payee_placeholder">Start typing a name</string>
     <string name="feature_transactions_form_category">Category</string>
-    <string name="feature_transactions_form_category_all">All</string>
     <string name="feature_transactions_form_split">Split into several</string>
     <string name="feature_transactions_form_split_category">Part category</string>
     <string name="feature_transactions_form_split_amount">Part amount</string>
-    <string name="feature_transactions_form_split_comment">Part comment</string>
     <string name="feature_transactions_form_split_remove">Remove part</string>
     <string name="feature_transactions_form_split_add">Add part</string>
     <string name="feature_transactions_form_split_remainder">Unassigned: %1$s</string>

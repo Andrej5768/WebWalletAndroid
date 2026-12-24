@@ -5,6 +5,7 @@
     <string name="core_ui_error_too_many">Забагато спроб. Спробуйте за хвилину.</string>
     <string name="core_ui_error_unavailable">Сервіс зараз недоступний. Спробуйте трохи пізніше.</string>
     <string name="core_ui_retry">Спробувати ще раз</string>
+    <string name="core_ui_back">Назад</string>
     <string name="core_ui_cancel">Скасувати</string>
     <string name="core_ui_stale_from">Дані станом на %1$s</string>
     <string name="core_ui_stale_offline">Дані станом на %1$s · Офлайн</string>

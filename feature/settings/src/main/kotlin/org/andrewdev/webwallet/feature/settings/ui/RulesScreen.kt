@@ -42,7 +42,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.composables.icons.lucide.ArrowLeft
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Plus
 import com.composables.icons.lucide.X
@@ -51,6 +50,7 @@ import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import org.andrewdev.webwallet.core.model.Category
 import org.andrewdev.webwallet.core.model.Rule
 import org.andrewdev.webwallet.core.network.ApiResult
+import org.andrewdev.webwallet.core.ui.BackButton
 import org.andrewdev.webwallet.core.ui.BottomSheetMenu
 import org.andrewdev.webwallet.core.ui.CategoryIcon
 import org.andrewdev.webwallet.core.ui.ConfirmDialog
@@ -110,7 +110,7 @@ fun RulesScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.feature_settings_rules)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Lucide.ArrowLeft, contentDescription = null) } },
+                navigationIcon = { BackButton(onClick = onBack) },
                 actions = {
                     IconButton(onClick = { openEditor(null) }) {
                         Icon(Lucide.Plus, contentDescription = stringResource(R.string.feature_settings_rules_add))

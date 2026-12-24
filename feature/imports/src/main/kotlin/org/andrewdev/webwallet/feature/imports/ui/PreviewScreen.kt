@@ -141,7 +141,16 @@ private fun PreviewScreen(state: PreviewUiState, onBack: () -> Unit, viewModel: 
                 },
                 navigationIcon = {
                     IconButton(onClick = if (state.selected.isEmpty()) onBack else viewModel::clearSelection) {
-                        Icon(if (state.selected.isEmpty()) Lucide.ArrowLeft else Lucide.X, contentDescription = null)
+                        Icon(
+                            if (state.selected.isEmpty()) Lucide.ArrowLeft else Lucide.X,
+                            contentDescription = stringResource(
+                                if (state.selected.isEmpty()) {
+                                    org.andrewdev.webwallet.core.ui.R.string.core_ui_back
+                                } else {
+                                    org.andrewdev.webwallet.core.ui.R.string.core_ui_cancel
+                                },
+                            ),
+                        )
                     }
                 },
                 actions = {

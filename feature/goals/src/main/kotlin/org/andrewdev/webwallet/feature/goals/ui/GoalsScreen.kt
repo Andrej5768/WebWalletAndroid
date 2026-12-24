@@ -16,7 +16,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.PrimaryScrollableTabRow
@@ -45,7 +44,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.composables.icons.lucide.ArrowLeft
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Plus
 import org.andrewdev.webwallet.core.datastore.CalculatorInputs
@@ -56,6 +54,7 @@ import org.andrewdev.webwallet.core.designsystem.theme.WwTheme
 import org.andrewdev.webwallet.core.model.Goal
 import org.andrewdev.webwallet.core.model.GoalStatus
 import org.andrewdev.webwallet.core.ui.Amount
+import org.andrewdev.webwallet.core.ui.BackButton
 import org.andrewdev.webwallet.core.ui.BottomSheetMenu
 import org.andrewdev.webwallet.core.ui.ConfirmDialog
 import org.andrewdev.webwallet.core.ui.EmptyState
@@ -122,7 +121,7 @@ fun GoalsScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.feature_goals_title)) },
                 navigationIcon = {
-                    IconButton(onClick = actions.back) { Icon(Lucide.ArrowLeft, contentDescription = null) }
+                    BackButton(onClick = actions.back)
                 },
             )
         },

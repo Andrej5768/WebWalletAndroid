@@ -29,7 +29,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.composables.icons.lucide.ArrowLeft
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Plus
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
@@ -39,6 +38,7 @@ import org.andrewdev.webwallet.core.model.Recurring
 import org.andrewdev.webwallet.core.model.TransactionType
 import org.andrewdev.webwallet.core.ui.Amount
 import org.andrewdev.webwallet.core.ui.AmountTone
+import org.andrewdev.webwallet.core.ui.BackButton
 import org.andrewdev.webwallet.core.ui.EmptyState
 import org.andrewdev.webwallet.core.ui.ErrorState
 import org.andrewdev.webwallet.core.ui.Figure
@@ -76,7 +76,7 @@ fun RecurringListScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.feature_transactions_recurring_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Lucide.ArrowLeft, contentDescription = null) }
+                    BackButton(onClick = onBack)
                 },
                 actions = {
                     IconButton(onClick = { onOpen(null) }) {

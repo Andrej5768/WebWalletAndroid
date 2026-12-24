@@ -4,13 +4,10 @@
     <string name="feature_accounts_add">Додати рахунок</string>
     <string name="feature_accounts_available">Доступно</string>
     <string name="feature_accounts_credit_debt">Кредити й кредитки</string>
-    <string name="feature_accounts_people_debt">Борги</string>
     <string name="feature_accounts_show_archived">Показати архівні</string>
     <string name="feature_accounts_hide_archived">Сховати архівні</string>
     <string name="feature_accounts_collapse">Згорнути групу</string>
     <string name="feature_accounts_expand">Розгорнути групу</string>
-    <string name="feature_accounts_synced">Синхронізовано</string>
-    <string name="feature_accounts_manual">Вручну</string>
     <string name="feature_accounts_archived">Архівний</string>
     <string name="feature_accounts_differs">Розбіжність із банком %1$s</string>
     <string name="feature_accounts_monobank_error">Monobank: не вдалося оновити</string>

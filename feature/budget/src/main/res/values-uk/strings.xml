@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="feature_budget_title">Бюджет</string>
     <string name="feature_budget_more">Інші дії</string>
     <string name="feature_budget_copy_previous">Як минулого місяця</string>
     <string name="feature_budget_copy_previous_body">Кожна категорія без плану цього місяця отримає свій план минулого місяця.</string>

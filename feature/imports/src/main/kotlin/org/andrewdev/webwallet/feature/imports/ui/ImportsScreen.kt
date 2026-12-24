@@ -17,7 +17,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -49,7 +48,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.composables.icons.lucide.ArrowLeft
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.RefreshCw
 import kotlinx.coroutines.launch
@@ -66,6 +64,7 @@ import org.andrewdev.webwallet.core.model.SyncMode
 import org.andrewdev.webwallet.core.model.TransactionType
 import org.andrewdev.webwallet.core.model.UploadFile
 import org.andrewdev.webwallet.core.network.ApiError
+import org.andrewdev.webwallet.core.ui.BackButton
 import org.andrewdev.webwallet.core.ui.ConfirmDialog
 import org.andrewdev.webwallet.core.ui.DatePickerDialogOf
 import org.andrewdev.webwallet.core.ui.ErrorState
@@ -194,7 +193,7 @@ private fun ImportsScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.feature_imports_title)) },
-                navigationIcon = { IconButton(onClick = back) { Icon(Lucide.ArrowLeft, contentDescription = null) } },
+                navigationIcon = { BackButton(onClick = back) },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },

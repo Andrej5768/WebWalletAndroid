@@ -45,7 +45,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.composables.icons.lucide.ArrowLeft
 import com.composables.icons.lucide.ChevronDown
 import com.composables.icons.lucide.ChevronRight
 import com.composables.icons.lucide.Lucide
@@ -66,6 +65,7 @@ import org.andrewdev.webwallet.core.model.SpendingReport
 import org.andrewdev.webwallet.core.network.ApiError
 import org.andrewdev.webwallet.core.ui.Amount
 import org.andrewdev.webwallet.core.ui.AmountTone
+import org.andrewdev.webwallet.core.ui.BackButton
 import org.andrewdev.webwallet.core.ui.CategoryIcon
 import org.andrewdev.webwallet.core.ui.ChartColumn
 import org.andrewdev.webwallet.core.ui.ChartLine
@@ -126,7 +126,7 @@ fun ReportsScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.feature_reports_title)) },
                 navigationIcon = {
-                    IconButton(onClick = actions.back) { Icon(Lucide.ArrowLeft, contentDescription = null) }
+                    BackButton(onClick = actions.back)
                 },
             )
         },
