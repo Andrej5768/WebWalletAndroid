@@ -4,13 +4,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.andrewdev.webwallet.core.common.KyivClock
+import org.andrewdev.webwallet.core.common.WhileUiSubscribed
 import org.andrewdev.webwallet.core.data.AccountsRepository
 import org.andrewdev.webwallet.core.data.CatalogRepository
 import org.andrewdev.webwallet.core.data.RecurringRepository
@@ -82,7 +82,7 @@ class PlannedViewModel @Inject constructor(
             today = clock.today(),
             busy = running,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), PlannedUiState.EMPTY)
+    }.stateIn(viewModelScope, WhileUiSubscribed, PlannedUiState.EMPTY)
 
     fun toggleExpanded() = expanded.update { !it }
 
@@ -117,8 +117,6 @@ class PlannedViewModel @Inject constructor(
     }
 
     companion object {
-        private const val STOP_TIMEOUT_MS = 5_000L
-
         /** Upcoming payments shown when the group is collapsed, besides the overdue ones. */
         private const val NEAREST = 3
 

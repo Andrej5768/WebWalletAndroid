@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
@@ -14,6 +13,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.andrewdev.webwallet.core.auth.AppLock
 import org.andrewdev.webwallet.core.auth.AuthRepository
+import org.andrewdev.webwallet.core.common.WhileUiSubscribed
 import org.andrewdev.webwallet.core.data.TwoFactorSetup
 import org.andrewdev.webwallet.core.data.UserRepository
 import org.andrewdev.webwallet.core.datastore.LanguageSetting
@@ -25,8 +25,6 @@ import org.andrewdev.webwallet.core.model.User
 import org.andrewdev.webwallet.core.network.ApiError
 import org.andrewdev.webwallet.core.network.ApiResult
 import javax.inject.Inject
-
-private const val STOP_TIMEOUT_MS = 5_000L
 
 // --- Profile (docs/04 §14)
 
@@ -183,7 +181,7 @@ class SecurityViewModel @Inject constructor(
 
     val uiState: StateFlow<SecurityUiState> = combine(form, users.user, lock.settings) { current, user, lockData ->
         current.copy(user = user.dataOrNull, lock = lockData)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), SecurityUiState())
+    }.stateIn(viewModelScope, WhileUiSubscribed, SecurityUiState())
 
     fun onCurrentPasswordChange(value: String) = form.update {
         it.copy(
@@ -392,7 +390,7 @@ class AppLockSettingsViewModel @Inject constructor(private val lock: AppLock) : 
 
     val settings: StateFlow<LockData> = lock.settings.stateIn(
         viewModelScope,
-        SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+        WhileUiSubscribed,
         LockData(),
     )
 
@@ -421,7 +419,7 @@ class PrivacyViewModel @Inject constructor(private val settings: SettingsStore) 
 
     val data: StateFlow<SettingsData> = settings.data.stateIn(
         viewModelScope,
-        SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+        WhileUiSubscribed,
         SettingsData(),
     )
 

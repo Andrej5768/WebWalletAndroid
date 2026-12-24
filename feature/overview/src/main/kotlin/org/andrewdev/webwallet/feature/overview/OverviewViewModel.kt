@@ -4,12 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.andrewdev.webwallet.core.common.KyivClock
+import org.andrewdev.webwallet.core.common.WhileUiSubscribed
 import org.andrewdev.webwallet.core.data.AccountsRepository
 import org.andrewdev.webwallet.core.data.BankDifference
 import org.andrewdev.webwallet.core.data.BudgetRepository
@@ -147,7 +147,7 @@ class OverviewViewModel @Inject constructor(
                 refreshing = summary.isRefreshing || accountList.isRefreshing,
             )
         }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), OverviewUiState.Loading)
+    }.stateIn(viewModelScope, WhileUiSubscribed, OverviewUiState.Loading)
 
     init {
         viewModelScope.launch { overdue.value = (overview.overdueCount() as? ApiResult.Ok)?.value ?: 0 }
@@ -186,7 +186,6 @@ class OverviewViewModel @Inject constructor(
 
     companion object {
         private const val RECENT_COUNT = 6
-        private const val STOP_TIMEOUT_MS = 5_000L
     }
 }
 

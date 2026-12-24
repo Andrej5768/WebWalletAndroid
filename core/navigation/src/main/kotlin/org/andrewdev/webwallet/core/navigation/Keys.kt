@@ -29,12 +29,6 @@ enum class CheckMailPurpose { REGISTERED, RESET_PASSWORD }
 
 @Serializable data class UnsubscribeKey(val user: String, val token: String) : NavKey
 
-// First-run screens after sign-in
-
-@Serializable data object ConsentKey : NavKey
-
-@Serializable data object LockOfferKey : NavKey
-
 // Lock (docs/04 §2)
 
 enum class PinSetupMode { CREATE, CHANGE }
@@ -140,12 +134,6 @@ data class TransactionEditorKey(
 @Serializable data object TagsSettingsKey : NavKey
 
 @Serializable data object DataSettingsKey : NavKey
-
-@Serializable data object TwoFactorSetupKey : NavKey
-
-@Serializable data class RecoveryCodesKey(val codes: List<String>) : NavKey
-
-@Serializable data object ChangePasswordKey : NavKey
 
 /** Keeping a demo sandbox as an account: email, password and name. */
 @Serializable data object ClaimDemoKey : NavKey

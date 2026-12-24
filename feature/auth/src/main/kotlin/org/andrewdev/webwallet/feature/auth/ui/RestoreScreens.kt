@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.andrewdev.webwallet.core.common.KyivClock
 import org.andrewdev.webwallet.core.designsystem.theme.WebWalletTheme
 import org.andrewdev.webwallet.core.ui.formatters
 import org.andrewdev.webwallet.core.ui.message
@@ -24,7 +25,6 @@ import org.andrewdev.webwallet.feature.auth.RestoreViewModel
 import org.andrewdev.webwallet.feature.auth.UnsubscribeViewModel
 import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
 
 /** The ISO instant of the problem as a long date in the UI language; the raw text when it cannot be read. */
 @Composable
@@ -32,7 +32,7 @@ private fun deletionDate(iso: String): String {
     val date = formatters.date
     return runCatching {
         date.long(
-            LocalDate.ofInstant(Instant.parse(iso), ZoneId.of("Europe/Kyiv")),
+            LocalDate.ofInstant(Instant.parse(iso), KyivClock.ZONE),
         )
     }.getOrDefault(iso)
 }

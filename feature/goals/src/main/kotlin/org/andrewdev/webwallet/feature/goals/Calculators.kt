@@ -2,7 +2,6 @@ package org.andrewdev.webwallet.feature.goals
 
 import kotlin.math.max
 import kotlin.math.pow
-import kotlin.math.roundToInt
 
 /** The web's `goals/fire.ts`, ported 1:1: FIRE, FYM and the compound interest calculator (docs/04 §10.2). */
 object Calculators {
@@ -228,6 +227,4 @@ object Calculators {
             savingsRate = if (income > 0) (income - expense) / income else null,
         )
     }
-
-    fun Double.roundedToInt(): Int = roundToInt()
 }

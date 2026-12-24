@@ -1,20 +1,13 @@
 package org.andrewdev.webwallet.feature.goals.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -35,19 +28,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.X
-import org.andrewdev.webwallet.core.designsystem.icons.CategoryIcons
-import org.andrewdev.webwallet.core.designsystem.theme.PaletteColor
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import org.andrewdev.webwallet.core.ui.AccountTypeIcon
+import org.andrewdev.webwallet.core.ui.ColorRow
 import org.andrewdev.webwallet.core.ui.DatePickerDialogOf
-import org.andrewdev.webwallet.core.ui.IconTile
+import org.andrewdev.webwallet.core.ui.IconGrid
 import org.andrewdev.webwallet.core.ui.MoneyField
 import org.andrewdev.webwallet.core.ui.formatters
 import org.andrewdev.webwallet.core.ui.message
@@ -221,64 +212,6 @@ fun GoalEditorScreen(state: GoalEditorUiState, callbacks: GoalEditorCallbacks) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun IconGrid(selected: String?, color: String?, id: Long, onPick: (String?) -> Unit) {
-    val dark = isSystemInDarkTheme()
-    val palette = PaletteColor.of(color, id)
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-    ) {
-        CategoryIcons.byName.forEach { (name, icon) ->
-            val chosen = name == selected
-            Box(
-                modifier = Modifier
-                    .clip(MaterialTheme.shapes.medium)
-                    .then(
-                        if (chosen) {
-                            Modifier.border(
-                                2.dp,
-                                palette.color(dark),
-                                MaterialTheme.shapes.medium,
-                            )
-                        } else {
-                            Modifier
-                        },
-                    )
-                    .clickable { onPick(if (chosen) null else name) },
-            ) {
-                IconTile(icon, tint = palette.color(dark), container = palette.container(dark))
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ColorRow(selected: String?, onPick: (String?) -> Unit) {
-    val dark = isSystemInDarkTheme()
-    val outline = MaterialTheme.colorScheme.onSurface
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-    ) {
-        PaletteColor.entries.forEach { palette ->
-            val chosen = palette.key == selected
-            Box(
-                modifier = Modifier
-                    .size(SWATCH)
-                    .clip(CircleShape)
-                    .then(if (chosen) Modifier.border(3.dp, outline, CircleShape) else Modifier)
-                    .padding(if (chosen) 4.dp else 0.dp)
-                    .clip(CircleShape)
-                    .background(palette.color(dark))
-                    .clickable { onPick(if (chosen) null else palette.key) },
-            )
-        }
-    }
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AccountSheet(
@@ -352,5 +285,4 @@ private fun PickerField(
     )
 }
 
-private val SWATCH = 36.dp
 private val CURRENCIES = listOf("UAH", "USD", "EUR", "PLN", "GBP", "CZK", "CHF")

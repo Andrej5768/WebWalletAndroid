@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
@@ -13,6 +12,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.andrewdev.webwallet.core.common.KyivClock
+import org.andrewdev.webwallet.core.common.WhileUiSubscribed
 import org.andrewdev.webwallet.core.data.AccountsRepository
 import org.andrewdev.webwallet.core.data.CacheState
 import org.andrewdev.webwallet.core.data.GoalsRepository
@@ -103,7 +103,7 @@ class GoalsViewModel @Inject constructor(
             state.errorOrNull != null && !state.isRefreshing -> GoalsUiState.Error(state.errorOrNull!!)
             else -> GoalsUiState.Loading
         }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), GoalsUiState.Loading)
+    }.stateIn(viewModelScope, WhileUiSubscribed, GoalsUiState.Loading)
 
     fun refresh() = goals.invalidate()
 
@@ -132,8 +132,6 @@ class GoalsViewModel @Inject constructor(
     }
 
     companion object {
-        private const val STOP_TIMEOUT_MS = 5_000L
-
         /** Money that can be spent at once; deposits, investments and debts are not (web FYM). */
         val LIQUID_BY_DEFAULT = setOf(AccountType.CASH, AccountType.CARD, AccountType.FOP, AccountType.SAVINGS)
     }

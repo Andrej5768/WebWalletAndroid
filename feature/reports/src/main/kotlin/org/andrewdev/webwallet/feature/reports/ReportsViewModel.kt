@@ -7,13 +7,13 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import org.andrewdev.webwallet.core.common.KyivClock
+import org.andrewdev.webwallet.core.common.WhileUiSubscribed
 import org.andrewdev.webwallet.core.data.CacheState
 import org.andrewdev.webwallet.core.data.CatalogRepository
 import org.andrewdev.webwallet.core.data.ReportsRepository
@@ -149,7 +149,7 @@ class ReportsViewModel @Inject constructor(
             netWorth = data.netWorth,
             payees = data.payees,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ReportsUiState())
+    }.stateIn(viewModelScope, WhileUiSubscribed, ReportsUiState())
 
     val analyticsState: StateFlow<AnalyticsUiState> = analytics.flatMapLatest { state ->
         val today = clock.today()
@@ -177,7 +177,7 @@ class ReportsViewModel @Inject constructor(
                 },
             )
         }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), AnalyticsUiState())
+    }.stateIn(viewModelScope, WhileUiSubscribed, AnalyticsUiState())
 
     fun setTab(value: ReportTab) {
         savedState[KEY_TAB] = value.name
@@ -220,7 +220,6 @@ class ReportsViewModel @Inject constructor(
     companion object {
         private const val KEY_TAB = "tab"
         private const val KEY_PRESET = "preset"
-        private const val STOP_TIMEOUT_MS = 5_000L
         private const val DEFAULT_TREND_LINES = 3
         const val MAX_TREND_LINES = 5
     }

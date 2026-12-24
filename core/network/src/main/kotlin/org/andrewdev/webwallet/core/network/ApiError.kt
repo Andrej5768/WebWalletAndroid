@@ -109,8 +109,6 @@ sealed interface ApiResult<out T> {
     val valueOrNull: T? get() = (this as? Ok)?.value
 
     val errorOrNull: ApiError? get() = (this as? Err)?.error
-
-    val isOk: Boolean get() = this is Ok
 }
 
 inline fun <T, R> ApiResult<T>.map(transform: (T) -> R): ApiResult<R> = when (this) {

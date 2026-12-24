@@ -7,7 +7,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
@@ -15,6 +14,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.andrewdev.webwallet.core.common.KyivClock
+import org.andrewdev.webwallet.core.common.WhileUiSubscribed
 import org.andrewdev.webwallet.core.data.AccountsRepository
 import org.andrewdev.webwallet.core.data.ImportsRepository
 import org.andrewdev.webwallet.core.data.SharedFileInbox
@@ -32,11 +32,10 @@ import org.andrewdev.webwallet.core.model.TransactionType
 import org.andrewdev.webwallet.core.model.UploadFile
 import org.andrewdev.webwallet.core.network.ApiError
 import org.andrewdev.webwallet.core.network.ApiResult
+import org.andrewdev.webwallet.core.network.map
 import java.time.LocalDate
 import java.util.UUID
 import javax.inject.Inject
-
-private const val STOP_TIMEOUT_MS = 5_000L
 
 /** The connect sheet of Monobank: the form, or the wait for the approval in the bank app. */
 sealed interface ConnectStep {
@@ -121,7 +120,7 @@ class ImportsViewModel @Inject constructor(
 
     val uiState: StateFlow<ImportsUiState> = combine(state, accounts.accounts) { s, a ->
         s.copy(accounts = a.dataOrNull.orEmpty().filter { !it.archived })
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ImportsUiState())
+    }.stateIn(viewModelScope, WhileUiSubscribed, ImportsUiState())
 
     init {
         refresh()
@@ -415,14 +414,14 @@ class ImportsViewModel @Inject constructor(
         val bank = { preview: ImportPreview -> PreviewReady.Bank(preview.id) }
         return when (source) {
             FileSource.PRIVATBANK -> forms.privatFile?.let {
-                imports.previewPrivatBank(it, forms.privatAccountId).toReady(bank)
+                imports.previewPrivatBank(it, forms.privatAccountId).map(bank)
             }
             FileSource.MONOBANK_PDF -> forms.monoFile?.let {
-                imports.previewMonobankPdf(it, forms.monoAccountId).toReady(bank)
+                imports.previewMonobankPdf(it, forms.monoAccountId).map(bank)
             }
             FileSource.ZENMONEY -> when (forms.zenMode) {
-                ZenMode.TOKEN -> imports.previewZenMoneyToken(forms.zenToken).toReady(bank)
-                ZenMode.FILE -> forms.zenFile?.let { imports.previewZenMoneyFile(it).toReady(bank) }
+                ZenMode.TOKEN -> imports.previewZenMoneyToken(forms.zenToken).map(bank)
+                ZenMode.FILE -> forms.zenFile?.let { imports.previewZenMoneyFile(it).map(bank) }
             }
             FileSource.FREEDOM -> listOfNotNull(
                 forms.freedomTrades,
@@ -431,7 +430,7 @@ class ImportsViewModel @Inject constructor(
                 imports.previewFreedom(
                     it,
                     forms.freedomAccountId,
-                ).toReady { preview -> PreviewReady.Broker(preview.id) }
+                ).map { preview -> PreviewReady.Broker(preview.id) }
             }
         }
     }
@@ -444,12 +443,6 @@ class ImportsViewModel @Inject constructor(
         FileSource.ZENMONEY -> forms.copy(zenFile = null)
         FileSource.FREEDOM -> forms.copy(freedomTrades = null, freedomCash = null)
     }
-
-    private inline fun <T> ApiResult<T>.toReady(transform: (T) -> PreviewReady): ApiResult<PreviewReady> =
-        when (this) {
-            is ApiResult.Ok -> ApiResult.Ok(transform(value))
-            is ApiResult.Err -> this
-        }
 
     companion object {
         private const val KEY_AUTH = "monobankAuthId"

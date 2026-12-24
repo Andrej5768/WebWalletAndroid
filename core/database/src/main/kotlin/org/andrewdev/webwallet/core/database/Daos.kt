@@ -122,9 +122,6 @@ interface TransactionDao {
     @Query("DELETE FROM feed_pages WHERE filterKey = :filterKey AND page > :page")
     suspend fun dropPagesAfter(filterKey: String, page: Int)
 
-    @Query("DELETE FROM feed_pages")
-    suspend fun clearPages()
-
     /** Keeps the feed cache to the last viewed filter sets. */
     @Query(
         "DELETE FROM feed_pages WHERE filterKey NOT IN " +
@@ -146,7 +143,4 @@ interface JsonCacheDao {
 
     @Query("DELETE FROM json_cache WHERE `key` = :key")
     suspend fun delete(key: String)
-
-    @Query("DELETE FROM json_cache WHERE `key` LIKE :prefix || '%'")
-    suspend fun deleteByPrefix(prefix: String)
 }

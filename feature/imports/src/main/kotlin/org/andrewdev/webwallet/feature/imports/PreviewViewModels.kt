@@ -4,12 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.andrewdev.webwallet.core.common.WhileUiSubscribed
 import org.andrewdev.webwallet.core.data.AccountsRepository
 import org.andrewdev.webwallet.core.data.CatalogRepository
 import org.andrewdev.webwallet.core.data.ImportsRepository
@@ -28,7 +28,6 @@ import org.andrewdev.webwallet.core.network.ErrorCode
 import java.util.UUID
 import javax.inject.Inject
 
-private const val STOP_TIMEOUT_MS = 5_000L
 private const val HTTP_NOT_FOUND = 404
 
 /** The preview is gone on the server (an hour passed) or with the process (the broker's). */
@@ -98,7 +97,7 @@ class ImportPreviewViewModel @Inject constructor(
             tags = t.dataOrNull.orEmpty(),
             accounts = a.dataOrNull.orEmpty().filter { !it.archived },
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), PreviewUiState())
+    }.stateIn(viewModelScope, WhileUiSubscribed, PreviewUiState())
 
     init {
         // The suggested tags of a row arrive as ids; the rows show and send names.

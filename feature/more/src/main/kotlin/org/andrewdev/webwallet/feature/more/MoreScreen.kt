@@ -48,13 +48,13 @@ import com.composables.icons.lucide.Settings
 import com.composables.icons.lucide.Target
 import com.composables.icons.lucide.TrendingUp
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.andrewdev.webwallet.core.auth.AppLock
 import org.andrewdev.webwallet.core.auth.SessionManager
+import org.andrewdev.webwallet.core.common.WhileUiSubscribed
 import org.andrewdev.webwallet.core.data.UserRepository
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import org.andrewdev.webwallet.core.designsystem.theme.WebWalletTheme
@@ -74,7 +74,7 @@ class MoreViewModel @Inject constructor(
 
     val uiState: StateFlow<MoreUiState> = combine(users.user, lock.settings) { user, lockData ->
         MoreUiState(user = user.dataOrNull, lockEnabled = lockData.enabled)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), MoreUiState())
+    }.stateIn(viewModelScope, WhileUiSubscribed, MoreUiState())
 
     fun lockNow() {
         viewModelScope.launch { lock.lockNow() }
@@ -82,10 +82,6 @@ class MoreViewModel @Inject constructor(
 
     fun signOut() {
         viewModelScope.launch { session.signOut() }
-    }
-
-    companion object {
-        private const val STOP_TIMEOUT_MS = 5_000L
     }
 }
 

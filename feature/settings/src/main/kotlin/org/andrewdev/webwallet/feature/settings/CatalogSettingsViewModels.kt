@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
@@ -13,6 +12,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.andrewdev.webwallet.core.common.WhileUiSubscribed
 import org.andrewdev.webwallet.core.data.CacheState
 import org.andrewdev.webwallet.core.data.CatalogRepository
 import org.andrewdev.webwallet.core.data.RulesRepository
@@ -29,8 +29,6 @@ import org.andrewdev.webwallet.core.network.ApiError
 import org.andrewdev.webwallet.core.network.ApiResult
 import java.util.UUID
 import javax.inject.Inject
-
-private const val STOP_TIMEOUT_MS = 5_000L
 
 // --- categories
 
@@ -58,7 +56,7 @@ class CategoriesViewModel @Inject constructor(private val catalog: CatalogReposi
             error = (state as? CacheState.Missing)?.error,
             busy = running,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), CategoriesUiState())
+    }.stateIn(viewModelScope, WhileUiSubscribed, CategoriesUiState())
 
     fun setKind(value: CategoryKind) = kind.update { value }
 
@@ -265,7 +263,7 @@ class RulesViewModel @Inject constructor(
             error = (state as? CacheState.Missing)?.error,
             applying = busy,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), RulesUiState())
+    }.stateIn(viewModelScope, WhileUiSubscribed, RulesUiState())
 
     fun refresh() = rules.invalidate()
 
@@ -385,7 +383,7 @@ class PayeesViewModel @Inject constructor(private val catalog: CatalogRepository
             loading = state is CacheState.Missing && state.loading,
             error = (state as? CacheState.Missing)?.error,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), PayeesUiState())
+    }.stateIn(viewModelScope, WhileUiSubscribed, PayeesUiState())
 
     fun setQuery(value: String) = query.update { value }
 
@@ -418,7 +416,7 @@ class TagsViewModel @Inject constructor(private val catalog: CatalogRepository) 
             loading = state is CacheState.Missing && state.loading,
             error = (state as? CacheState.Missing)?.error,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), TagsUiState())
+    }.stateIn(viewModelScope, WhileUiSubscribed, TagsUiState())
 
     fun refresh() = catalog.invalidate()
 

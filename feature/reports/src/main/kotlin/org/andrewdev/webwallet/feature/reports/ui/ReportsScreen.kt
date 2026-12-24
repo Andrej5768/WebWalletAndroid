@@ -142,7 +142,7 @@ fun ReportsScreen(
                     contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.sm),
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                 ) {
-                    items(PRESETS) { preset ->
+                    items(PeriodPreset.entries) { preset ->
                         FilterChip(
                             selected = state.preset == preset,
                             onClick = {
@@ -674,15 +674,6 @@ fun presetName(preset: PeriodPreset): String = stringResource(
     },
 )
 
-private val PRESETS = listOf(
-    PeriodPreset.MONTH,
-    PeriodPreset.PREV_MONTH,
-    PeriodPreset.QUARTER,
-    PeriodPreset.YEAR,
-    PeriodPreset.TWELVE_MONTHS,
-    PeriodPreset.ALL,
-    PeriodPreset.CUSTOM,
-)
 private const val TOP_SLICES = 8
 private const val SHARE_SCALE = 4
 private const val MANY_MONTHS = 8

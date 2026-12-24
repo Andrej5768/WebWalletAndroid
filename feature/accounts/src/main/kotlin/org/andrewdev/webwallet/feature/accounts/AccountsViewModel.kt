@@ -3,11 +3,11 @@ package org.andrewdev.webwallet.feature.accounts
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import org.andrewdev.webwallet.core.common.WhileUiSubscribed
 import org.andrewdev.webwallet.core.data.AccountsRepository
 import org.andrewdev.webwallet.core.data.CacheState
 import org.andrewdev.webwallet.core.data.OverviewRepository
@@ -93,7 +93,7 @@ class AccountsViewModel @Inject constructor(
                 )
             }
         }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), AccountsUiState.Loading)
+    }.stateIn(viewModelScope, WhileUiSubscribed, AccountsUiState.Loading)
 
     fun refresh() {
         accounts.invalidate()
@@ -129,8 +129,6 @@ class AccountsViewModel @Inject constructor(
     }
 
     companion object {
-        private const val STOP_TIMEOUT_MS = 5_000L
-
         /** The web's `groupAccounts`: by group in order, archived last and only on request. */
         fun groupAccounts(all: List<Account>, showArchived: Boolean, collapsed: Set<String>): List<AccountGroupRow> {
             val active = all.filter { !it.archived }

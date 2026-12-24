@@ -11,7 +11,6 @@ import com.composables.icons.lucide.Bus
 import com.composables.icons.lucide.CalendarCheck
 import com.composables.icons.lucide.Car
 import com.composables.icons.lucide.CarTaxiFront
-import com.composables.icons.lucide.CircleHelp
 import com.composables.icons.lucide.Clapperboard
 import com.composables.icons.lucide.Coffee
 import com.composables.icons.lucide.Coins
@@ -133,9 +132,6 @@ object CategoryIcons {
     )
 
     val fallback: ImageVector = Lucide.Tag
-
-    /** The icon of a category without one: a dashed tile with a question mark, drawn by `CategoryIcon` in M1. */
-    val uncategorised: ImageVector = Lucide.CircleHelp
 
     operator fun get(name: String?): ImageVector = name?.let(byName::get) ?: fallback
 }

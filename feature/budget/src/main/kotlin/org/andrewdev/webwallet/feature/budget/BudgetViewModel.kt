@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
@@ -16,6 +15,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.andrewdev.webwallet.core.common.KyivClock
+import org.andrewdev.webwallet.core.common.WhileUiSubscribed
 import org.andrewdev.webwallet.core.data.BudgetRepository
 import org.andrewdev.webwallet.core.data.CacheState
 import org.andrewdev.webwallet.core.data.CatalogRepository
@@ -94,7 +94,7 @@ class BudgetViewModel @Inject constructor(
             state.errorOrNull != null && !state.isRefreshing -> BudgetUiState.Error(month, state.errorOrNull!!)
             else -> BudgetUiState.Loading(month)
         }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), BudgetUiState.Loading(monthState.value))
+    }.stateIn(viewModelScope, WhileUiSubscribed, BudgetUiState.Loading(monthState.value))
 
     fun setMonth(month: YearMonth) {
         savedState[KEY_MONTH] = month.toString()
@@ -168,6 +168,5 @@ class BudgetViewModel @Inject constructor(
 
     companion object {
         private const val KEY_MONTH = "month"
-        private const val STOP_TIMEOUT_MS = 5_000L
     }
 }

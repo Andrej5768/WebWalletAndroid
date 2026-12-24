@@ -27,7 +27,6 @@ import com.composables.icons.lucide.ArrowLeft
 import com.composables.icons.lucide.Lucide
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
@@ -35,6 +34,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.andrewdev.webwallet.core.auth.AuthRepository
+import org.andrewdev.webwallet.core.common.KyivClock
+import org.andrewdev.webwallet.core.common.WhileUiSubscribed
 import org.andrewdev.webwallet.core.data.UserRepository
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import org.andrewdev.webwallet.core.model.User
@@ -43,7 +44,6 @@ import org.andrewdev.webwallet.core.network.ApiResult
 import org.andrewdev.webwallet.core.ui.WarnCard
 import org.andrewdev.webwallet.core.ui.formatters
 import org.andrewdev.webwallet.core.ui.message
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 
@@ -52,11 +52,7 @@ import javax.inject.Inject
 class DemoBannerViewModel @Inject constructor(users: UserRepository) : ViewModel() {
     val demoUser: StateFlow<User?> = users.user
         .map { state -> state.dataOrNull?.takeIf { it.demo } }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
-
-    companion object {
-        private const val STOP_TIMEOUT_MS = 5_000L
-    }
+        .stateIn(viewModelScope, WhileUiSubscribed, null)
 }
 
 /** Over the pages of a demo sandbox: when the data disappears and the way to keep it. */
@@ -66,7 +62,7 @@ fun DemoBanner(onKeep: () -> Unit, viewModel: DemoBannerViewModel = hiltViewMode
     val demo = user ?: return
     val f = formatters
     val date = demo.demoExpiresAt?.let { expires ->
-        val local = expires.atZone(ZoneId.of("Europe/Kyiv"))
+        val local = expires.atZone(KyivClock.ZONE)
         f.date.short(local.toLocalDate(), f.today) + ", " + local.format(DateTimeFormatter.ofPattern("HH:mm"))
     }
     WarnCard(

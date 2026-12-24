@@ -312,8 +312,8 @@ class EditorViewModel @Inject constructor(
         if (last < 0 || remainder.signum() == 0) return@update current
         val row = current.splits[last]
         val amount = (row.amount ?: BigDecimal.ZERO) + remainder
-        onSplitRowChange(last, row.copy(amountText = amount.toPlainString(), amount = amount))
-        state.value
+        val filled = row.copy(amountText = amount.toPlainString(), amount = amount)
+        current.copy(splits = current.splits.toMutableList().also { it[last] = filled }, dirty = true)
     }
 
     fun onTagsChange(names: List<String>) = state.update { it.copy(tagNames = names, dirty = true) }

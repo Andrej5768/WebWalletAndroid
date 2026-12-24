@@ -1,14 +1,8 @@
 package org.andrewdev.webwallet.feature.settings.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,7 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -46,7 +39,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -58,18 +50,17 @@ import com.composables.icons.lucide.ArrowUp
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Plus
 import com.composables.icons.lucide.X
-import org.andrewdev.webwallet.core.designsystem.icons.CategoryIcons
-import org.andrewdev.webwallet.core.designsystem.theme.PaletteColor
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import org.andrewdev.webwallet.core.model.Category
 import org.andrewdev.webwallet.core.model.CategoryKind
 import org.andrewdev.webwallet.core.model.CategoryNature
 import org.andrewdev.webwallet.core.ui.BottomSheetMenu
 import org.andrewdev.webwallet.core.ui.CategoryIcon
+import org.andrewdev.webwallet.core.ui.ColorRow
 import org.andrewdev.webwallet.core.ui.ConfirmDialog
 import org.andrewdev.webwallet.core.ui.EmptyState
 import org.andrewdev.webwallet.core.ui.ErrorState
-import org.andrewdev.webwallet.core.ui.IconTile
+import org.andrewdev.webwallet.core.ui.IconGrid
 import org.andrewdev.webwallet.core.ui.MenuItem
 import org.andrewdev.webwallet.core.ui.SkeletonList
 import org.andrewdev.webwallet.core.ui.message
@@ -497,63 +488,3 @@ internal fun SwitchRow(title: String, hint: String?, checked: Boolean, onChange:
         Switch(checked = checked, onCheckedChange = onChange)
     }
 }
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun IconGrid(selected: String?, color: String?, id: Long, onPick: (String?) -> Unit) {
-    val dark = isSystemInDarkTheme()
-    val palette = PaletteColor.of(color, id)
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-    ) {
-        CategoryIcons.byName.forEach { (name, icon) ->
-            val chosen = name == selected
-            Box(
-                modifier = Modifier
-                    .clip(MaterialTheme.shapes.medium)
-                    .then(
-                        if (chosen) {
-                            Modifier.border(
-                                2.dp,
-                                palette.color(dark),
-                                MaterialTheme.shapes.medium,
-                            )
-                        } else {
-                            Modifier
-                        },
-                    )
-                    .clickable { onPick(if (chosen) null else name) },
-            ) {
-                IconTile(icon, tint = palette.color(dark), container = palette.container(dark))
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun ColorRow(selected: String?, onPick: (String?) -> Unit) {
-    val dark = isSystemInDarkTheme()
-    val outline = MaterialTheme.colorScheme.onSurface
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-    ) {
-        PaletteColor.entries.forEach { palette ->
-            val chosen = palette.key == selected
-            Box(
-                modifier = Modifier
-                    .size(SWATCH)
-                    .clip(CircleShape)
-                    .then(if (chosen) Modifier.border(3.dp, outline, CircleShape) else Modifier)
-                    .padding(if (chosen) 4.dp else 0.dp)
-                    .clip(CircleShape)
-                    .background(palette.color(dark))
-                    .clickable { onPick(if (chosen) null else palette.key) },
-            )
-        }
-    }
-}
-
-private val SWATCH = 36.dp

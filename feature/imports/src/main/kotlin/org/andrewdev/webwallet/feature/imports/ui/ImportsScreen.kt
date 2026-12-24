@@ -53,6 +53,7 @@ import com.composables.icons.lucide.ArrowLeft
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.RefreshCw
 import kotlinx.coroutines.launch
+import org.andrewdev.webwallet.core.common.KyivClock
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import org.andrewdev.webwallet.core.designsystem.theme.WwTheme
 import org.andrewdev.webwallet.core.model.Account
@@ -539,7 +540,7 @@ private fun ConnectSheet(state: ImportsUiState, callbacks: ImportsCallbacks) {
 @Composable
 private fun ConnectForm(state: ImportsUiState, manual: Boolean, callbacks: ImportsCallbacks) {
     val context = LocalContext.current
-    val today = remember { LocalDate.now(java.time.ZoneId.of("Europe/Kyiv")) }
+    val today = remember { LocalDate.now(KyivClock.ZONE) }
     val earliest = today.minusYears(HISTORY_YEARS).plusDays(1)
     var token by rememberSaveable { mutableStateOf("") }
     var since by rememberSaveable { mutableStateOf(today.minusYears(1).toString()) }

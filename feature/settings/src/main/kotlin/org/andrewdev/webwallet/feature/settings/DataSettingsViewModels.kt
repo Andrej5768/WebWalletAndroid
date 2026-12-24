@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -13,6 +12,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.andrewdev.webwallet.core.auth.SessionManager
+import org.andrewdev.webwallet.core.common.WhileUiSubscribed
 import org.andrewdev.webwallet.core.data.AccountDataRepository
 import org.andrewdev.webwallet.core.data.AccountsRepository
 import org.andrewdev.webwallet.core.data.CacheState
@@ -26,8 +26,6 @@ import org.andrewdev.webwallet.core.network.ApiError
 import org.andrewdev.webwallet.core.network.ApiResult
 import java.time.OffsetDateTime
 import javax.inject.Inject
-
-private const val STOP_TIMEOUT_MS = 5_000L
 
 // --- notifications
 
@@ -70,7 +68,7 @@ class NotificationsViewModel @Inject constructor(
             linkPending = isPending && telegram.dataOrNull?.linked != true,
             saving = isSaving,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), NotificationsUiState())
+    }.stateIn(viewModelScope, WhileUiSubscribed, NotificationsUiState())
 
     fun refresh() = notifications.invalidate()
 
@@ -150,7 +148,7 @@ class DataViewModel @Inject constructor(
     private val state = MutableStateFlow(DataUiState())
 
     val uiState: StateFlow<DataUiState> = combine(state, user.user) { s, u -> s.copy(user = u.dataOrNull) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), DataUiState())
+        .stateIn(viewModelScope, WhileUiSubscribed, DataUiState())
 
     /** Downloads the archive; the caller writes the bytes where the user chose. */
     fun export(onResult: (ApiResult<ByteArray>) -> Unit) {

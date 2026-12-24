@@ -48,6 +48,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.andrewdev.webwallet.core.common.KyivClock
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import org.andrewdev.webwallet.core.designsystem.theme.WwTheme
 import org.andrewdev.webwallet.core.model.UploadFile
@@ -56,14 +57,12 @@ import org.andrewdev.webwallet.feature.imports.R
 import java.time.Instant
 import java.time.LocalTime
 import java.time.OffsetDateTime
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 /** The backend refuses larger uploads; checked here to say so before sending. */
 private const val MAX_UPLOAD_BYTES = 20L * 1024 * 1024
 private const val TICK_MS = 1_000L
 
-private val KYIV: ZoneId = ZoneId.of("Europe/Kyiv")
 private val HHMM: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
 /** Why a picked file was not taken. */
@@ -240,7 +239,7 @@ fun TimeButton(label: @Composable (String) -> String, time: LocalTime, onTime: (
 @Composable
 fun dateTime(value: OffsetDateTime?): String {
     if (value == null) return stringResource(R.string.feature_imports_none)
-    val local = value.atZoneSameInstant(KYIV)
+    val local = value.atZoneSameInstant(KyivClock.ZONE)
     return formatters.date.dayMonth(local.toLocalDate()) + " " + local.format(HHMM)
 }
 

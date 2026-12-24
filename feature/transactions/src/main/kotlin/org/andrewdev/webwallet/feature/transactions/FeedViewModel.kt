@@ -7,7 +7,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
@@ -18,6 +17,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.andrewdev.webwallet.core.common.KyivClock
+import org.andrewdev.webwallet.core.common.WhileUiSubscribed
 import org.andrewdev.webwallet.core.data.AccountsRepository
 import org.andrewdev.webwallet.core.data.CacheState
 import org.andrewdev.webwallet.core.data.CatalogRepository
@@ -146,15 +146,15 @@ class FeedViewModel @Inject constructor(
 
     val accountsList: StateFlow<List<Account>> = accounts.accounts
         .combine(filtersState) { state, _ -> state.dataOrNull.orEmpty() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+        .stateIn(viewModelScope, WhileUiSubscribed, emptyList())
 
     val payees: StateFlow<List<Payee>> = catalog.payees
         .combine(filtersState) { state, _ -> state.dataOrNull.orEmpty() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+        .stateIn(viewModelScope, WhileUiSubscribed, emptyList())
 
     val tags: StateFlow<List<Tag>> = catalog.tags
         .combine(filtersState) { state, _ -> state.dataOrNull.orEmpty() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+        .stateIn(viewModelScope, WhileUiSubscribed, emptyList())
 
     val uiState: StateFlow<FeedUiState> = activeFilter.flatMapLatest { filter ->
         loadPairs(filter.period)
@@ -209,7 +209,7 @@ class FeedViewModel @Inject constructor(
                 }
             }
         }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), FeedUiState.Loading)
+    }.stateIn(viewModelScope, WhileUiSubscribed, FeedUiState.Loading)
 
     init {
         viewModelScope.launch { filtersState.collect { savedState[KEY_FILTERS] = it } }
@@ -297,7 +297,6 @@ class FeedViewModel @Inject constructor(
         private const val KEY_FILTERS = "filters"
         private const val KEY_QUERY = "query"
         private const val SEARCH_DEBOUNCE_MS = 300L
-        private const val STOP_TIMEOUT_MS = 5_000L
 
         /** Groups a page (newest first) by date; the day total leaves transfers out, as the web does. */
         fun groupByDay(transactions: List<Transaction>): List<DayGroup> =
