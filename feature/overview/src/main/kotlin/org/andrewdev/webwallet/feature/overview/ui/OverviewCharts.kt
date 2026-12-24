@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -27,8 +29,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import org.andrewdev.webwallet.core.common.staggerDelayMillis
 import org.andrewdev.webwallet.core.data.Forecast
 import org.andrewdev.webwallet.core.data.MonthIncomeExpense
 import org.andrewdev.webwallet.core.data.MonthSpending
@@ -49,6 +53,7 @@ import org.andrewdev.webwallet.core.ui.ProgressBar
 import org.andrewdev.webwallet.core.ui.WarnCard
 import org.andrewdev.webwallet.core.ui.WwCard
 import org.andrewdev.webwallet.core.ui.formatters
+import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.overview.R
 import java.math.BigDecimal
 import java.time.YearMonth
@@ -80,7 +85,7 @@ internal fun ForecastCard(
                 Text(
                     stringResource(R.string.feature_overview_forecast_title),
                     style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).sectionHeading(),
                 )
                 TextButton(onClick = { editing = true }) {
                     Text(
@@ -102,7 +107,7 @@ internal fun ForecastCard(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Amount(forecast.balance, currency, tone = AmountTone.BySign)
+                    Amount(forecast.balance, currency, tone = AmountTone.BySign, animated = true)
                 }
                 if (last != null) {
                     Column(horizontalAlignment = Alignment.End) {
@@ -114,7 +119,7 @@ internal fun ForecastCard(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Amount(last.balance, currency, tone = AmountTone.BySign)
+                        Amount(last.balance, currency, tone = AmountTone.BySign, animated = true)
                     }
                 }
             }
@@ -183,7 +188,14 @@ internal fun ForecastCard(
                 )
                 forecast.events.take(MAX_EVENTS).forEach { event ->
                     Row(
-                        modifier = Modifier.fillMaxWidth().clickable(onClick = onPlanned),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = ROW)
+                            .clickable(
+                                role = Role.Button,
+                                onClickLabel = stringResource(R.string.feature_overview_to_transactions),
+                                onClick = onPlanned,
+                            ),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
@@ -229,12 +241,13 @@ private fun MinimumSheet(minimum: BigDecimal?, currency: String, onSave: (BigDec
     var value by remember { mutableStateOf(minimum) }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
-            modifier = Modifier.padding(horizontal = Spacing.lg).padding(bottom = Spacing.xxl),
+            modifier = Modifier.imePadding().padding(horizontal = Spacing.lg).padding(bottom = Spacing.xxl),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             Text(
                 stringResource(R.string.feature_overview_forecast_minimum_label),
                 style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.sectionHeading(),
             )
             Text(
                 stringResource(R.string.feature_overview_forecast_minimum_hint),
@@ -282,10 +295,17 @@ internal fun TopCategoriesCard(
     if (rows.isEmpty()) return
     WwCard {
         Column(modifier = Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            Text(stringResource(R.string.feature_overview_top_categories), style = MaterialTheme.typography.titleSmall)
-            rows.forEach { row ->
+            Text(
+                stringResource(R.string.feature_overview_top_categories),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.sectionHeading(),
+            )
+            rows.forEachIndexed { index, row ->
                 Row(
-                    modifier = Modifier.fillMaxWidth().clickable { onCategory(row.categoryId, row.name, month) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = ROW)
+                        .clickable(role = Role.Button) { onCategory(row.categoryId, row.name, month) },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     CategoryIcon(categoriesById[row.categoryId], size = ICON)
@@ -307,6 +327,7 @@ internal fun TopCategoriesCard(
                             share = row.share.toFloat(),
                             modifier = Modifier.padding(top = Spacing.xs),
                             height = HEIGHT,
+                            delayMillis = staggerDelayMillis(index),
                         )
                     }
                 }
@@ -322,7 +343,11 @@ internal fun SixMonthsCard(months: List<MonthIncomeExpense>) {
     if (months.isEmpty()) return
     WwCard {
         Column(modifier = Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            Text(stringResource(R.string.feature_overview_six_months), style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(R.string.feature_overview_six_months),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.sectionHeading(),
+            )
             ColumnChart(
                 columns = months.map { ChartColumn(listOf(it.income.toFloat(), it.expense.toFloat()), it.month) },
                 colors = listOf(WwTheme.colors.income, WwTheme.colors.expense),
@@ -358,17 +383,19 @@ private fun Legend(color: Color, text: String) {
 internal fun EnvelopesCard(budget: BudgetMonth, progress: Float?, onBudget: () -> Unit) {
     val f = formatters
     val currency = budget.currency.code
-    val envelopes = budget.flatten()
-        .filter { it.children.isEmpty() && (it.assigned.signum() != 0 || it.activity.signum() != 0) }
-        .sortedBy { it.activity }
-        .take(TOP_ENVELOPES)
+    val envelopes = remember(budget) {
+        budget.flatten()
+            .filter { it.children.isEmpty() && (it.assigned.signum() != 0 || it.activity.signum() != 0) }
+            .sortedBy { it.activity }
+            .take(TOP_ENVELOPES)
+    }
     WwCard(onClick = onBudget) {
         Column(modifier = Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(R.string.feature_overview_envelopes),
                     style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).sectionHeading(),
                 )
                 Text(
                     stringResource(R.string.feature_overview_all_envelopes),
@@ -383,7 +410,7 @@ internal fun EnvelopesCard(budget: BudgetMonth, progress: Float?, onBudget: () -
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            envelopes.forEach { row ->
+            envelopes.forEachIndexed { index, row ->
                 val spent = row.activity.negate()
                 val budgeted = row.available + spent
                 val share = when {
@@ -412,6 +439,7 @@ internal fun EnvelopesCard(budget: BudgetMonth, progress: Float?, onBudget: () -
                     },
                     marker = progress,
                     height = HEIGHT,
+                    delayMillis = staggerDelayMillis(index),
                 )
             }
             if (progress != null) {
@@ -431,5 +459,6 @@ private const val TOP_ENVELOPES = 4
 private const val MONTH_LABEL = 3
 private val ICON = 28.dp
 private val HEIGHT = 4.dp
+private val ROW = 48.dp
 private val CHART_HEIGHT = 140.dp
 private val DOT = 10.dp

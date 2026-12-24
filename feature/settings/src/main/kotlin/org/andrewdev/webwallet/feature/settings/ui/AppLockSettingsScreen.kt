@@ -9,7 +9,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -17,7 +16,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -25,6 +23,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.andrewdev.webwallet.core.auth.AppLock
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
+import org.andrewdev.webwallet.core.ui.SwitchRow
+import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.settings.AppLockSettingsViewModel
 import org.andrewdev.webwallet.feature.settings.R
 
@@ -60,7 +60,11 @@ fun AppLockSettingsRoute(
         if (biometricAvailable) {
             SwitchRow(stringResource(R.string.feature_settings_biometric), lock.biometric, viewModel::setBiometric)
         }
-        Text(stringResource(R.string.feature_settings_timeout), style = MaterialTheme.typography.titleSmall)
+        Text(
+            stringResource(R.string.feature_settings_timeout),
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.sectionHeading(),
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             AppLock.TIMEOUT_CHOICES_MINUTES.forEach { minutes ->
                 FilterChip(
@@ -129,13 +133,5 @@ fun AppLockSettingsRoute(
                 ) { Text(stringResource(R.string.feature_settings_cancel)) }
             },
         )
-    }
-}
-
-@Composable
-private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-        Switch(checked = checked, onCheckedChange = onChange)
     }
 }

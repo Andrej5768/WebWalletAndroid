@@ -1,6 +1,5 @@
 package org.andrewdev.webwallet.feature.goals.ui
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -8,10 +7,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -23,7 +23,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SuggestionChip
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -46,6 +45,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Plus
+import org.andrewdev.webwallet.core.common.staggerDelayMillis
 import org.andrewdev.webwallet.core.datastore.CalculatorInputs
 import org.andrewdev.webwallet.core.designsystem.icons.CategoryIcons
 import org.andrewdev.webwallet.core.designsystem.theme.PaletteColor
@@ -67,10 +67,12 @@ import org.andrewdev.webwallet.core.ui.ProgressBar
 import org.andrewdev.webwallet.core.ui.RingProgress
 import org.andrewdev.webwallet.core.ui.SkeletonList
 import org.andrewdev.webwallet.core.ui.StaleBanner
+import org.andrewdev.webwallet.core.ui.SwitchRow
 import org.andrewdev.webwallet.core.ui.WarnCard
 import org.andrewdev.webwallet.core.ui.WwCard
 import org.andrewdev.webwallet.core.ui.formatters
 import org.andrewdev.webwallet.core.ui.rememberErrorReporter
+import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.goals.GoalsActions
 import org.andrewdev.webwallet.feature.goals.GoalsUiState
 import org.andrewdev.webwallet.feature.goals.GoalsViewModel
@@ -194,12 +196,12 @@ private fun GoalsList(
                             f.money.format(summary.target, currency),
                         ),
                         modifier = Modifier.weight(1f),
-                    ) { Amount(summary.saved, currency) }
+                    ) { Amount(summary.saved, currency, animated = true) }
                     Figure(
                         label = stringResource(R.string.feature_goals_monthly),
                         note = stringResource(R.string.feature_goals_monthly_note),
                         modifier = Modifier.weight(1f),
-                    ) { Amount(summary.monthlyNeeded, currency) }
+                    ) { Amount(summary.monthlyNeeded, currency, animated = true) }
                 }
                 val savings = state.averages.monthlySavings
                 Figure(
@@ -214,7 +216,13 @@ private fun GoalsList(
                     } else {
                         stringResource(R.string.feature_goals_average_savings_empty)
                     },
-                ) { Amount(BigDecimal(savings ?: 0.0).setScale(0, java.math.RoundingMode.HALF_UP), state.baseCurrency) }
+                ) {
+                    Amount(
+                        BigDecimal(savings ?: 0.0).setScale(0, java.math.RoundingMode.HALF_UP),
+                        state.baseCurrency,
+                        animated = true,
+                    )
+                }
             }
         }
         if (summary.unconvertedCurrencies.isNotEmpty()) {
@@ -236,9 +244,10 @@ private fun GoalsList(
                 )
             }
         }
-        items(summary.goals, key = { it.id }) { goal ->
+        itemsIndexed(summary.goals, key = { _, goal -> goal.id }) { index, goal ->
             GoalCard(
                 goal = goal,
+                index = index,
                 accountName = goal.accountId?.let { state.accountsById[it]?.name },
                 busy = goal.id in state.busy,
                 onClick = { sheet = GoalSheet.Menu(goal) },
@@ -301,10 +310,10 @@ private fun GoalsList(
 }
 
 @Composable
-private fun GoalCard(goal: Goal, accountName: String?, busy: Boolean, onClick: () -> Unit) {
+private fun GoalCard(goal: Goal, index: Int, accountName: String?, busy: Boolean, onClick: () -> Unit) {
     val f = formatters
     val currency = goal.currency.code
-    val dark = isSystemInDarkTheme()
+    val dark = WwTheme.isDark
     val palette = PaletteColor.of(goal.color, goal.id)
     val icon = CategoryIcons[goal.icon]
     val share = goal.progress.toFloat()
@@ -347,7 +356,7 @@ private fun GoalCard(goal: Goal, accountName: String?, busy: Boolean, onClick: (
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Amount(goal.saved, currency, style = WwTheme.type.amountM)
+                Amount(goal.saved, currency, style = WwTheme.type.amountM, animated = true)
                 Spacer(Modifier.width(Spacing.xs))
                 Text(
                     stringResource(R.string.feature_goals_progress, f.money.format(goal.targetAmount, currency)),
@@ -357,7 +366,12 @@ private fun GoalCard(goal: Goal, accountName: String?, busy: Boolean, onClick: (
                 Spacer(Modifier.weight(1f))
                 SuggestionChip(onClick = onClick, label = { Text(statusName(goal.status)) }, enabled = !busy)
             }
-            ProgressBar(share = share, color = palette.color(dark), marker = paceShare)
+            ProgressBar(
+                share = share,
+                color = palette.color(dark),
+                marker = paceShare,
+                delayMillis = staggerDelayMillis(index),
+            )
             Text(
                 paceText(goal),
                 style = MaterialTheme.typography.bodySmall,
@@ -426,12 +440,13 @@ private fun ContributionSheet(goal: Goal, onSubmit: (BigDecimal, UUID) -> Unit, 
     val f = formatters
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
-            modifier = Modifier.padding(horizontal = Spacing.lg).padding(bottom = Spacing.xxl),
+            modifier = Modifier.imePadding().padding(horizontal = Spacing.lg).padding(bottom = Spacing.xxl),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             Text(
                 stringResource(R.string.feature_goals_contribution_title, goal.name),
                 style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.sectionHeading(),
             )
             Text(
                 stringResource(
@@ -453,14 +468,12 @@ private fun ContributionSheet(goal: Goal, onSubmit: (BigDecimal, UUID) -> Unit, 
                 imeAction = ImeAction.Done,
                 autoFocus = true,
             )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.feature_goals_contribution_withdraw),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.weight(1f),
-                )
-                Switch(checked = withdraw, onCheckedChange = { withdraw = it })
-            }
+            SwitchRow(
+                label = stringResource(R.string.feature_goals_contribution_withdraw),
+                checked = withdraw,
+                onCheckedChange = { withdraw = it },
+                style = MaterialTheme.typography.bodyMedium,
+            )
             Button(
                 onClick = { amount?.let { onSubmit(if (withdraw) it.negate() else it, key) } },
                 enabled = (amount?.signum() ?: 0) > 0,

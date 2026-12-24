@@ -186,4 +186,8 @@
     <string name="feature_imports_broker_result_duplicates">Already in the ledger</string>
     <string name="feature_imports_broker_result_instruments">Instruments created by hand</string>
     <string name="feature_imports_broker_result_accounts">Accounts created</string>
+    <string name="feature_imports_remove_file">Remove the file</string>
+    <string name="feature_imports_select">Select</string>
+    <string name="feature_imports_include">Import this operation</string>
+    <string name="feature_imports_remove_tag">Remove the tag</string>
 </resources>

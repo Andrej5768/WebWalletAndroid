@@ -5,7 +5,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -20,12 +23,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import org.andrewdev.webwallet.core.ui.BottomSheetMenu
 import org.andrewdev.webwallet.core.ui.MenuItem
 import org.andrewdev.webwallet.core.ui.MoneyField
 import org.andrewdev.webwallet.core.ui.formatters
+import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.budget.Envelope
 import org.andrewdev.webwallet.feature.budget.R
 import java.math.BigDecimal
@@ -49,12 +54,13 @@ internal fun AssignSheet(
     val save = { value?.let(onSave) }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
-            modifier = Modifier.padding(horizontal = Spacing.lg).padding(bottom = Spacing.xxl),
+            modifier = Modifier.imePadding().padding(horizontal = Spacing.lg).padding(bottom = Spacing.xxl),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             Text(
                 stringResource(R.string.feature_budget_assign_title, envelope.name),
                 style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.sectionHeading(),
             )
             MoneyField(
                 text = text,
@@ -122,10 +128,18 @@ internal fun MoveSheet(
     val canMove = from != null && to != null && !same && (amount?.signum() ?: 0) > 0 && !busy
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
-            modifier = Modifier.padding(horizontal = Spacing.lg).padding(bottom = Spacing.xxl),
+            modifier = Modifier
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Spacing.lg)
+                .padding(bottom = Spacing.xxl),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            Text(stringResource(R.string.feature_budget_move), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.feature_budget_move),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.sectionHeading(),
+            )
             EnvelopePicker(
                 label = stringResource(R.string.feature_budget_move_from),
                 envelope = source,
@@ -209,6 +223,6 @@ private fun EnvelopePicker(
             disabledBorderColor = MaterialTheme.colorScheme.outline,
             disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
         ),
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        modifier = Modifier.fillMaxWidth().clickable(role = Role.DropdownList, onClick = onClick),
     )
 }

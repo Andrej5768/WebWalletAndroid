@@ -3,6 +3,7 @@ package org.andrewdev.webwallet.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -24,8 +25,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -77,6 +80,7 @@ import org.andrewdev.webwallet.core.navigation.TagsSettingsKey
 import org.andrewdev.webwallet.core.navigation.TransactionEditorKey
 import org.andrewdev.webwallet.core.navigation.TransactionsKey
 import org.andrewdev.webwallet.core.navigation.TransferPairsKey
+import org.andrewdev.webwallet.core.ui.ArrivalScope
 import org.andrewdev.webwallet.feature.accounts.ui.AccountEditorRoute
 import org.andrewdev.webwallet.feature.accounts.ui.AccountsActions
 import org.andrewdev.webwallet.feature.accounts.ui.AccountsRoute
@@ -153,6 +157,8 @@ fun MainScaffold(deepLink: DeepLink.Main?, onDeepLinkConsumed: () -> Unit) {
     // The system back from a tab root goes to the overview, then exits
     BackHandler(enabled = stack.size == 1 && tab != 0) { tab = 0 }
 
+    // Every screen is one visit: its figures and charts arrive when it opens, not when it is scrolled
+    val arrivals = remember { NavEntryDecorator<NavKey> { entry -> ArrivalScope { entry.Content() } } }
     val savedText = stringResource(R.string.app_saved)
     val addAnotherText = stringResource(R.string.app_add_another)
     val openEditor: (TransactionEditorKey) -> Unit = { stack.add(it) }
@@ -169,7 +175,10 @@ fun MainScaffold(deepLink: DeepLink.Main?, onDeepLinkConsumed: () -> Unit) {
                                 if (tab == index) stacks[index].popToRoot() else tab = index
                             },
                             icon = { Icon(tabIcon(key), contentDescription = null) },
-                            label = { Text(tabName(key)) },
+                            label = {
+                                // One line whatever the font scale: a label never breaks in the middle of a word
+                                Text(tabName(key), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                            },
                         )
                     }
                 }
@@ -186,7 +195,8 @@ fun MainScaffold(deepLink: DeepLink.Main?, onDeepLinkConsumed: () -> Unit) {
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-        Column(modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
+        // The bars are consumed first, so the keyboard adds only what it covers beyond them: no double inset
+        Column(modifier = Modifier.padding(padding).consumeWindowInsets(padding).imePadding()) {
             if (stack.size == 1) DemoBanner(onKeep = { stack.add(ClaimDemoKey) })
             NavDisplay(
                 backStack = stack,
@@ -195,6 +205,7 @@ fun MainScaffold(deepLink: DeepLink.Main?, onDeepLinkConsumed: () -> Unit) {
                 entryDecorators = listOf(
                     rememberSaveableStateHolderNavEntryDecorator(),
                     rememberViewModelStoreNavEntryDecorator(),
+                    arrivals,
                 ),
                 entryProvider = entryProvider {
                     entry<OverviewKey> {

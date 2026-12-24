@@ -11,10 +11,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,8 +48,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.composables.icons.lucide.Check
 import com.composables.icons.lucide.FileText
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.X
@@ -125,9 +138,19 @@ fun FileField(
                     file.name,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f).padding(start = Spacing.sm).clickable { launcher.launch(mimeTypes) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .clickable(
+                            onClickLabel = stringResource(R.string.feature_imports_choose_file),
+                            role = Role.Button,
+                        ) { launcher.launch(mimeTypes) }
+                        .padding(start = Spacing.sm)
+                        .wrapContentHeight(),
                 )
-                IconButton(onClick = { onFile(null) }) { Icon(Lucide.X, contentDescription = null) }
+                IconButton(onClick = { onFile(null) }) {
+                    Icon(Lucide.X, contentDescription = stringResource(R.string.feature_imports_remove_file))
+                }
             }
         }
     }
@@ -144,7 +167,12 @@ fun ChoiceField(
     warn: Boolean = false,
 ) {
     Column(
-        modifier = modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = Spacing.xs),
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(vertical = Spacing.xs),
+        verticalArrangement = Arrangement.Center,
     ) {
         Text(
             label,
@@ -176,36 +204,66 @@ fun <T> PickerSheet(
     onDismiss: () -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
+    val shown = remember(options, query) {
+        if (query.isBlank()) options else options.filter { it.label.contains(query.trim(), true) }
+    }
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        Text(
-            title,
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm),
-        )
-        if (options.size > SEARCH_FROM) {
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
+        Column(modifier = Modifier.imePadding()) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm),
             )
-        }
-        val shown = if (query.isBlank()) options else options.filter { it.label.contains(query.trim(), true) }
-        LazyColumn(contentPadding = PaddingValues(bottom = Spacing.xxl)) {
-            items(shown) { option ->
-                ListItem(
-                    headlineContent = { Text(option.label) },
-                    supportingContent = option.supporting?.let { { Text(it) } },
-                    trailingContent = if (option.value == selected) ({ Text("✓") }) else null,
-                    modifier = Modifier
-                        .clickable {
-                            onPick(option.value)
-                            onDismiss()
-                        }
-                        .padding(start = if (option.indent) Spacing.xl else 0.dp),
+            if (options.size > SEARCH_FROM) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
                 )
             }
+            LazyColumn(contentPadding = PaddingValues(bottom = Spacing.xxl)) {
+                items(shown) { option ->
+                    PickerRow(option, chosen = option.value == selected) {
+                        onPick(option.value)
+                        onDismiss()
+                    }
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun <T> PickerRow(option: PickerOption<T>, chosen: Boolean, onClick: () -> Unit) {
+    ListItem(
+        headlineContent = { Text(option.label) },
+        supportingContent = option.supporting?.let { { Text(it) } },
+        trailingContent = if (chosen) ({ Icon(Lucide.Check, contentDescription = null) }) else null,
+        modifier = Modifier
+            .selectable(selected = chosen, role = Role.RadioButton, onClick = onClick)
+            .padding(start = if (option.indent) Spacing.xl else 0.dp),
+    )
+}
+
+/** A checkbox with its text as one control: a tap anywhere in the row flips it. */
+@Composable
+internal fun CheckRow(
+    text: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    style: TextStyle = MaterialTheme.typography.bodySmall,
+) {
+    Row(
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .toggleable(value = checked, role = Role.Checkbox, onValueChange = onCheckedChange),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Checkbox(checked = checked, onCheckedChange = null, modifier = Modifier.size(48.dp).wrapContentSize())
+        Text(text, style = style)
     }
 }
 

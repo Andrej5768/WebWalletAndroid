@@ -36,6 +36,7 @@ import org.andrewdev.webwallet.core.ui.ConfirmDialog
 import org.andrewdev.webwallet.core.ui.Logo
 import org.andrewdev.webwallet.core.ui.PinDots
 import org.andrewdev.webwallet.core.ui.PinKeypad
+import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.lock.LockUiState
 import org.andrewdev.webwallet.feature.lock.LockViewModel
 import org.andrewdev.webwallet.feature.lock.R
@@ -94,7 +95,11 @@ fun LockScreen(
             Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.height(Spacing.sm))
-        Text(stringResource(R.string.feature_lock_enter_pin), style = MaterialTheme.typography.titleMedium)
+        Text(
+            stringResource(R.string.feature_lock_enter_pin),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.sectionHeading(),
+        )
         Spacer(Modifier.height(Spacing.xl))
         PinDots(entered = state.pin.length, max = AppLock.MAX_PIN_LENGTH, error = state.wrong)
         Spacer(Modifier.height(Spacing.md))

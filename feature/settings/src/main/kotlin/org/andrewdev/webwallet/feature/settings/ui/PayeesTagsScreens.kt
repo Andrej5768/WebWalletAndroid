@@ -2,17 +2,18 @@ package org.andrewdev.webwallet.feature.settings.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -34,6 +35,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -41,6 +45,7 @@ import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Plus
 import org.andrewdev.webwallet.core.designsystem.theme.PaletteColor
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
+import org.andrewdev.webwallet.core.designsystem.theme.WwTheme
 import org.andrewdev.webwallet.core.model.Payee
 import org.andrewdev.webwallet.core.model.Tag
 import org.andrewdev.webwallet.core.network.ApiError
@@ -115,6 +120,7 @@ fun PayeesScreen(
                 onValueChange = onQuery,
                 label = { Text(stringResource(R.string.feature_settings_payees_filter)) },
                 singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
             )
             when {
@@ -134,7 +140,10 @@ fun PayeesScreen(
                                     ),
                                 )
                             },
-                            modifier = Modifier.clickable { menuFor = payee },
+                            modifier = Modifier.clickable(
+                                onClickLabel = stringResource(R.string.feature_settings_row_actions),
+                                role = Role.Button,
+                            ) { menuFor = payee },
                         )
                     }
                 }
@@ -186,7 +195,7 @@ private fun NameSheet(title: String, initial: String, onSave: (String) -> Unit, 
     var name by remember { mutableStateOf(initial) }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
-            modifier = Modifier.padding(horizontal = Spacing.lg).padding(bottom = Spacing.xxl),
+            modifier = Modifier.imePadding().padding(horizontal = Spacing.lg).padding(bottom = Spacing.xxl),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             Text(title, style = MaterialTheme.typography.titleMedium)
@@ -195,6 +204,10 @@ private fun NameSheet(title: String, initial: String, onSave: (String) -> Unit, 
                 onValueChange = { name = it },
                 label = { Text(stringResource(R.string.feature_settings_name)) },
                 singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences,
+                    imeAction = ImeAction.Done,
+                ),
                 modifier = Modifier.fillMaxWidth(),
             )
             Button(onClick = { onSave(name) }, enabled = name.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
@@ -236,7 +249,7 @@ fun TagsScreen(
     var editing by remember { mutableStateOf<Tag?>(null) }
     var creating by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<Tag?>(null) }
-    val dark = isSystemInDarkTheme()
+    val dark = WwTheme.isDark
     Scaffold(
         topBar = {
             TopAppBar(
@@ -277,7 +290,10 @@ fun TagsScreen(
                                         .background(PaletteColor.of(tag.color, tag.id).color(dark), CircleShape),
                                 )
                             },
-                            modifier = Modifier.clickable { menuFor = tag },
+                            modifier = Modifier.clickable(
+                                onClickLabel = stringResource(R.string.feature_settings_row_actions),
+                                role = Role.Button,
+                            ) { menuFor = tag },
                         )
                     }
                 }
@@ -337,7 +353,7 @@ private fun TagSheet(tag: Tag?, onSave: (String, String?, UUID, (ApiError?) -> U
     val key = remember { UUID.randomUUID() }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
-            modifier = Modifier.padding(horizontal = Spacing.lg).padding(bottom = Spacing.xxl),
+            modifier = Modifier.imePadding().padding(horizontal = Spacing.lg).padding(bottom = Spacing.xxl),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             Text(
@@ -356,6 +372,7 @@ private fun TagSheet(tag: Tag?, onSave: (String, String?, UUID, (ApiError?) -> U
                 label = { Text(stringResource(R.string.feature_settings_name)) },
                 prefix = { Text("#") },
                 singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 modifier = Modifier.fillMaxWidth(),
             )
             ColorRow(selected = color, onPick = { color = it })

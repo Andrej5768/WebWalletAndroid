@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,6 +54,8 @@ fun ApiError.message(): String = when (this) {
 }
 
 private const val HTTP_SERVER_ERROR = 500
+
+private val STALE_TIME = DateTimeFormatter.ofPattern("HH:mm")
 
 /** Centered, illustration-free (docs/05 §5). */
 @Composable
@@ -107,7 +110,7 @@ fun ErrorState(error: ApiError, onRetry: () -> Unit, modifier: Modifier = Modifi
 /** "Showing data from 14:02 · Offline" over stale content (docs/02 §5.2). */
 @Composable
 fun StaleBanner(fetchedAt: Instant?, offline: Boolean, onRetry: () -> Unit, modifier: Modifier = Modifier) {
-    val time = fetchedAt?.let { DateTimeFormatter.ofPattern("HH:mm").format(it.atZone(ZoneId.systemDefault())) }
+    val time = remember(fetchedAt) { fetchedAt?.let { STALE_TIME.format(it.atZone(ZoneId.systemDefault())) } }
     val text = when {
         time != null && offline -> stringResource(R.string.core_ui_stale_offline, time)
         time != null -> stringResource(R.string.core_ui_stale_from, time)

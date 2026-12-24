@@ -183,4 +183,8 @@
     <string name="feature_imports_broker_result_duplicates">Вже були в обліку</string>
     <string name="feature_imports_broker_result_instruments">Інструментів створено вручну</string>
     <string name="feature_imports_broker_result_accounts">Рахунків створено</string>
+    <string name="feature_imports_remove_file">Прибрати файл</string>
+    <string name="feature_imports_select">Вибрати</string>
+    <string name="feature_imports_include">Імпортувати цю операцію</string>
+    <string name="feature_imports_remove_tag">Прибрати тег</string>
 </resources>

@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 
 /**
@@ -100,7 +101,7 @@ fun BottomSheetMenu(title: String?, items: List<MenuItem>, onDismiss: () -> Unit
             Text(
                 title,
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+                modifier = Modifier.sectionHeading().padding(horizontal = Spacing.lg, vertical = Spacing.sm),
             )
         }
         items.forEach { item ->
@@ -109,7 +110,7 @@ fun BottomSheetMenu(title: String?, items: List<MenuItem>, onDismiss: () -> Unit
                 headlineContent = { Text(item.text, color = color) },
                 leadingContent = item.icon?.let { { Icon(it, contentDescription = null, tint = color) } },
                 colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                modifier = Modifier.clickable {
+                modifier = Modifier.clickable(role = Role.Button) {
                     onDismiss()
                     item.onClick()
                 },

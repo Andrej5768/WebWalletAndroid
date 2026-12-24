@@ -5,9 +5,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -17,6 +21,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -33,6 +38,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -57,6 +63,7 @@ import org.andrewdev.webwallet.core.ui.MenuItem
 import org.andrewdev.webwallet.core.ui.MoneyField
 import org.andrewdev.webwallet.core.ui.formatters
 import org.andrewdev.webwallet.core.ui.message
+import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.transactions.PlannedActions
 import org.andrewdev.webwallet.feature.transactions.PlannedRow
 import org.andrewdev.webwallet.feature.transactions.PlannedUiState
@@ -93,7 +100,7 @@ fun PlannedGroup(state: PlannedUiState, actions: PlannedActions) {
                     state.total,
                 ),
                 style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).sectionHeading(),
             )
         }
         state.days.forEach { (_, rows) ->
@@ -165,7 +172,12 @@ private fun PlannedRowItem(row: PlannedRow, state: PlannedUiState, onClick: () -
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(enabled = !busy, onClick = onClick)
+            .clickable(
+                enabled = !busy,
+                onClickLabel = stringResource(R.string.feature_transactions_actions),
+                role = Role.Button,
+                onClick = onClick,
+            )
             .drawBehind {
                 val color = if (occurrence.overdue) warn else outline
                 drawLine(
@@ -279,12 +291,17 @@ private fun ConfirmSheet(
     val f = formatters
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
-            modifier = Modifier.padding(horizontal = Spacing.lg).padding(bottom = Spacing.xxl),
+            modifier = Modifier
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Spacing.lg)
+                .padding(bottom = Spacing.xxl),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             Text(
                 stringResource(R.string.feature_transactions_planned_confirm_title, occurrence.name),
                 style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.sectionHeading(),
             )
             Text(
                 stringResource(R.string.feature_transactions_planned_confirm_hint),
@@ -309,12 +326,12 @@ private fun ConfirmSheet(
                 readOnly = true,
                 enabled = false,
                 label = { Text(stringResource(R.string.feature_transactions_form_date)) },
-                colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                colors = OutlinedTextFieldDefaults.colors(
                     disabledTextColor = MaterialTheme.colorScheme.onSurface,
                     disabledBorderColor = MaterialTheme.colorScheme.outline,
                     disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 ),
-                modifier = Modifier.fillMaxWidth().clickable { pickDate = true },
+                modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { pickDate = true },
             )
             Button(
                 onClick = { amount?.let { onConfirm(date, it) } },
@@ -353,7 +370,7 @@ private fun LinkSheet(
             Text(
                 stringResource(R.string.feature_transactions_planned_link),
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(horizontal = Spacing.lg),
+                modifier = Modifier.sectionHeading().padding(horizontal = Spacing.lg),
             )
             Text(
                 stringResource(
@@ -448,9 +465,9 @@ private fun CandidateRow(
             Text(transaction.payee?.name ?: category ?: transaction.comment.orEmpty())
         },
         supportingContent = { Text("${f.date.short(transaction.date, state.today)} · $notes") },
-        leadingContent = { RadioButton(selected = selected, onClick = onSelect) },
+        leadingContent = { RadioButton(selected = selected, onClick = null) },
         trailingContent = { Amount(transaction.amount, transaction.currency.code) },
-        modifier = Modifier.clickable(onClick = onSelect),
+        modifier = Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onSelect),
     )
 }
 

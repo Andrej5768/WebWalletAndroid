@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -45,6 +46,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -68,6 +72,7 @@ import org.andrewdev.webwallet.core.ui.WarnCard
 import org.andrewdev.webwallet.core.ui.WwCard
 import org.andrewdev.webwallet.core.ui.formatters
 import org.andrewdev.webwallet.core.ui.message
+import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.imports.ImportPreviewViewModel
 import org.andrewdev.webwallet.feature.imports.PreviewEdits
 import org.andrewdev.webwallet.feature.imports.PreviewFilter
@@ -91,8 +96,9 @@ fun ImportPreviewRoute(
         viewModel.discard()
         onClose()
     }
+    // Leaving a preview drops it on the server; once it is imported there is nothing left to guard.
     BackHandler(
-        enabled = !state.confirming,
+        enabled = !state.confirming && state.result == null,
     ) { if (state.selected.isNotEmpty()) viewModel.clearSelection() else leave() }
     val result = state.result
     if (result != null) {
@@ -314,12 +320,16 @@ private fun PreviewRowCard(
     var pickPair by remember { mutableStateOf(false) }
     var addTag by remember { mutableStateOf(false) }
     val signed = if (operation.type == TransactionType.EXPENSE) operation.amount.negate() else operation.amount
+    val includeLabel = stringResource(R.string.feature_imports_include)
     WwCard(
         modifier = Modifier
             .alpha(if (edit.include && !duplicate) 1f else DIMMED)
-            .combinedClickable(enabled = !duplicate, onClick = {
-                if (state.selected.isNotEmpty()) onSelect()
-            }, onLongClick = onSelect),
+            .combinedClickable(
+                enabled = !duplicate,
+                onLongClickLabel = stringResource(R.string.feature_imports_select),
+                onClick = { if (state.selected.isNotEmpty()) onSelect() },
+                onLongClick = onSelect,
+            ),
     ) {
         Column(Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -355,7 +365,7 @@ private fun PreviewRowCard(
                     checked = edit.include && !duplicate,
                     onCheckedChange = { include -> onChange { it.copy(include = include) } },
                     enabled = !duplicate,
-                    modifier = Modifier.padding(start = Spacing.sm),
+                    modifier = Modifier.padding(start = Spacing.sm).semantics { contentDescription = includeLabel },
                 )
             }
             if (duplicate) {
@@ -387,19 +397,14 @@ private fun PreviewRowCard(
             if (edit.type != TransactionType.TRANSFER) {
                 val pairing = PreviewEdits.canPair(operation, edit)
                 if (pairing) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(
-                            checked = edit.pair != null,
-                            onCheckedChange = { on ->
-                                val first = operation.transferSuggestions.first()
-                                onChange { it.copy(pair = if (on) TransferHalf.of(first) else null) }
-                            },
-                        )
-                        Text(
-                            stringResource(R.string.feature_imports_pair_with),
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
+                    CheckRow(
+                        text = stringResource(R.string.feature_imports_pair_with),
+                        checked = edit.pair != null,
+                        onCheckedChange = { on ->
+                            val first = operation.transferSuggestions.first()
+                            onChange { it.copy(pair = if (on) TransferHalf.of(first) else null) }
+                        },
+                    )
                 }
                 if (pairing && edit.pair != null) {
                     val chosen = operation.transferSuggestions.firstOrNull { TransferHalf.of(it) == edit.pair }
@@ -424,16 +429,11 @@ private fun PreviewRowCard(
                         warn = uncategorized,
                     )
                     if (edit.categoryChanged && edit.categoryId != null && operation.payee != null) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(
-                                checked = edit.rememberRule,
-                                onCheckedChange = { on -> onChange { it.copy(rememberRule = on) } },
-                            )
-                            Text(
-                                stringResource(R.string.feature_imports_remember_rule),
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                        }
+                        CheckRow(
+                            text = stringResource(R.string.feature_imports_remember_rule),
+                            checked = edit.rememberRule,
+                            onCheckedChange = { on -> onChange { it.copy(rememberRule = on) } },
+                        )
                     }
                 }
             }
@@ -443,7 +443,9 @@ private fun PreviewRowCard(
                         selected = false,
                         onClick = { onChange { it.copy(tags = it.tags - tag) } },
                         label = { Text(tag) },
-                        trailingIcon = { Icon(Lucide.X, contentDescription = null) },
+                        trailingIcon = {
+                            Icon(Lucide.X, contentDescription = stringResource(R.string.feature_imports_remove_tag))
+                        },
                     )
                 }
                 TextButton(onClick = { addTag = true }) { Text(stringResource(R.string.feature_imports_add_tag)) }
@@ -576,6 +578,7 @@ private fun TagDialog(known: List<String>, onAdd: (String) -> Unit, onDismiss: (
                     onValueChange = { name = it },
                     label = { Text(stringResource(R.string.feature_imports_tag_name)) },
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                     (if (name.isBlank()) known.take(MAX_TAG_HINTS) else matches).forEach { tag ->
@@ -622,12 +625,15 @@ fun ResultScreen(
     onLink: () -> Unit,
     onClose: () -> Unit,
 ) {
-    BackHandler(onBack = onClose)
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(title) },
-                navigationIcon = { IconButton(onClick = onClose) { Icon(Lucide.X, contentDescription = null) } },
+                navigationIcon = {
+                    IconButton(onClick = onClose) {
+                        Icon(Lucide.X, contentDescription = stringResource(R.string.feature_imports_result_close))
+                    }
+                },
             )
         },
     ) { padding ->
@@ -661,6 +667,7 @@ fun ResultScreen(
                 Text(
                     stringResource(R.string.feature_imports_result_warnings),
                     style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.sectionHeading(),
                 )
                 warnings.forEach { WarnCard(it) }
             }

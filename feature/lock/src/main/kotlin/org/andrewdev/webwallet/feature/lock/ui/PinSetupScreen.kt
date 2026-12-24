@@ -16,7 +16,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -39,6 +38,8 @@ import org.andrewdev.webwallet.core.designsystem.theme.WebWalletTheme
 import org.andrewdev.webwallet.core.ui.Logo
 import org.andrewdev.webwallet.core.ui.PinDots
 import org.andrewdev.webwallet.core.ui.PinKeypad
+import org.andrewdev.webwallet.core.ui.SwitchRow
+import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.lock.PinSetupStep
 import org.andrewdev.webwallet.feature.lock.PinSetupUiState
 import org.andrewdev.webwallet.feature.lock.PinSetupViewModel
@@ -125,6 +126,7 @@ private fun ColumnScope.PinStep(
         ),
         style = MaterialTheme.typography.titleMedium,
         textAlign = TextAlign.Center,
+        modifier = Modifier.sectionHeading(),
     )
     Spacer(Modifier.height(Spacing.xl))
     PinDots(entered = state.pin.length, max = AppLock.MAX_PIN_LENGTH, error = state.mismatch || state.wrongCurrent)
@@ -160,17 +162,18 @@ private fun ColumnScope.OptionsStep(
     onTimeoutChange: (Int) -> Unit,
     onDone: () -> Unit,
 ) {
-    Text(stringResource(R.string.feature_lock_setup_options_title), style = MaterialTheme.typography.headlineSmall)
+    Text(
+        stringResource(R.string.feature_lock_setup_options_title),
+        style = MaterialTheme.typography.headlineSmall,
+        modifier = Modifier.sectionHeading(),
+    )
     Spacer(Modifier.height(Spacing.xl))
     if (state.biometricAvailable) {
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(R.string.feature_lock_biometric),
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            Switch(checked = state.biometric, onCheckedChange = onBiometricChange)
-        }
+        SwitchRow(
+            label = stringResource(R.string.feature_lock_biometric),
+            checked = state.biometric,
+            onCheckedChange = onBiometricChange,
+        )
         Spacer(Modifier.height(Spacing.lg))
     }
     Text(
@@ -220,6 +223,7 @@ fun LockOfferScreen(onSetUp: () -> Unit, onNotNow: () -> Unit) {
             stringResource(R.string.feature_lock_offer_title),
             style = MaterialTheme.typography.headlineSmall,
             textAlign = TextAlign.Center,
+            modifier = Modifier.sectionHeading(),
         )
         Spacer(Modifier.height(Spacing.sm))
         Text(

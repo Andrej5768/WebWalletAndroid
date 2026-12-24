@@ -17,4 +17,23 @@
     <string name="core_ui_previous_year">Попередній рік</string>
     <string name="core_ui_next_year">Наступний рік</string>
     <string name="core_ui_ok">Гаразд</string>
+    <string name="core_ui_pin">PIN-код</string>
+    <string name="core_ui_pin_entered">Введено %1$d з %2$d цифр</string>
+    <string name="core_ui_pin_backspace">Стерти останню цифру</string>
+    <string name="core_ui_code_field">Код підтвердження</string>
+    <string name="core_ui_expanded">Розгорнуто</string>
+    <string name="core_ui_collapsed">Згорнуто</string>
+    <string name="core_ui_pick_month">Вибрати місяць</string>
+    <string name="core_ui_color_blue">Синій</string>
+    <string name="core_ui_color_green">Зелений</string>
+    <string name="core_ui_color_orange">Помаранчевий</string>
+    <string name="core_ui_color_violet">Фіолетовий</string>
+    <string name="core_ui_color_teal">Бірюзовий</string>
+    <string name="core_ui_color_pink">Рожевий</string>
+    <string name="core_ui_color_amber">Бурштиновий</string>
+    <string name="core_ui_color_slate">Сіро-синій</string>
+    <string name="core_ui_color_red">Червоний</string>
+    <string name="core_ui_color_indigo">Індиго</string>
+    <string name="core_ui_color_cyan">Блакитний</string>
+    <string name="core_ui_color_lime">Лаймовий</string>
 </resources>

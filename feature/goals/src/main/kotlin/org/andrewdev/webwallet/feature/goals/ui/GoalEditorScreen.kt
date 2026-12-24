@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -29,6 +31,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -42,6 +47,7 @@ import org.andrewdev.webwallet.core.ui.IconGrid
 import org.andrewdev.webwallet.core.ui.MoneyField
 import org.andrewdev.webwallet.core.ui.formatters
 import org.andrewdev.webwallet.core.ui.message
+import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.goals.GoalEditorCallbacks
 import org.andrewdev.webwallet.feature.goals.GoalEditorUiState
 import org.andrewdev.webwallet.feature.goals.GoalEditorViewModel
@@ -125,6 +131,10 @@ fun GoalEditorScreen(state: GoalEditorUiState, callbacks: GoalEditorCallbacks) {
                 }
                 },
                 singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences,
+                    imeAction = ImeAction.Next,
+                ),
                 modifier = Modifier.fillMaxWidth(),
             )
             MoneyField(
@@ -134,6 +144,8 @@ fun GoalEditorScreen(state: GoalEditorUiState, callbacks: GoalEditorCallbacks) {
                 modifier = Modifier.fillMaxWidth(),
                 label = stringResource(R.string.feature_goals_form_target),
                 error = state.fieldErrors["targetAmount"] ?: required.takeIf { state.targetMissing },
+                // With an account the saved amount is not typed, so this is the last field
+                imeAction = if (state.account == null) ImeAction.Next else ImeAction.Done,
             )
             if (state.account == null) {
                 PickerField(
@@ -169,16 +181,25 @@ fun GoalEditorScreen(state: GoalEditorUiState, callbacks: GoalEditorCallbacks) {
                     currency = state.effectiveCurrency,
                     modifier = Modifier.fillMaxWidth(),
                     label = stringResource(R.string.feature_goals_form_saved),
+                    imeAction = ImeAction.Done,
                 )
             }
-            Text(stringResource(R.string.feature_goals_form_icon), style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(R.string.feature_goals_form_icon),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.sectionHeading(),
+            )
             IconGrid(
                 selected = state.icon,
                 color = state.color,
                 id = state.editing?.id ?: 0,
                 onPick = callbacks.onIconChange,
             )
-            Text(stringResource(R.string.feature_goals_form_color), style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(R.string.feature_goals_form_color),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.sectionHeading(),
+            )
             ColorRow(selected = state.color, onPick = callbacks.onColorChange)
             state.error?.let { Text(it.message(), color = MaterialTheme.colorScheme.error) }
         }
@@ -186,6 +207,7 @@ fun GoalEditorScreen(state: GoalEditorUiState, callbacks: GoalEditorCallbacks) {
     if (pickAccount) {
         AccountSheet(
             accounts = state.accounts,
+            selected = state.account?.id,
             onPick = {
                 callbacks.onAccountChange(it)
                 pickAccount = false
@@ -195,6 +217,7 @@ fun GoalEditorScreen(state: GoalEditorUiState, callbacks: GoalEditorCallbacks) {
     }
     if (pickCurrency) {
         CurrencySheet(
+            selected = state.currency,
             onPick = {
                 callbacks.onCurrencyChange(it)
                 pickCurrency = false
@@ -214,21 +237,24 @@ fun GoalEditorScreen(state: GoalEditorUiState, callbacks: GoalEditorCallbacks) {
 @Composable
 private fun AccountSheet(
     accounts: List<org.andrewdev.webwallet.core.model.Account>,
+    selected: Long?,
     onPick: (Long?) -> Unit,
     onDismiss: () -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(modifier = Modifier.padding(bottom = Spacing.xxl)) {
+        Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(bottom = Spacing.xxl)) {
             ListItem(
                 headlineContent = { Text(stringResource(R.string.feature_goals_form_no_account)) },
-                modifier = Modifier.clickable { onPick(null) },
+                modifier = Modifier.selectable(selected = selected == null, role = Role.RadioButton) { onPick(null) },
             )
             accounts.forEach { account ->
                 ListItem(
                     headlineContent = { Text(account.name) },
                     supportingContent = { Text(account.currency.code) },
                     leadingContent = { AccountTypeIcon(account.type, size = 32.dp) },
-                    modifier = Modifier.clickable { onPick(account.id) },
+                    modifier = Modifier.selectable(selected = selected == account.id, role = Role.RadioButton) {
+                        onPick(account.id)
+                    },
                 )
             }
         }
@@ -237,11 +263,16 @@ private fun AccountSheet(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun CurrencySheet(onPick: (String) -> Unit, onDismiss: () -> Unit) {
+private fun CurrencySheet(selected: String, onPick: (String) -> Unit, onDismiss: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(modifier = Modifier.padding(bottom = Spacing.xxl)) {
             CURRENCIES.forEach { code ->
-                ListItem(headlineContent = { Text(code) }, modifier = Modifier.clickable { onPick(code) })
+                ListItem(
+                    headlineContent = { Text(code) },
+                    modifier = Modifier.selectable(selected = selected == code, role = Role.RadioButton) {
+                        onPick(code)
+                    },
+                )
             }
         }
     }
@@ -279,7 +310,7 @@ private fun PickerField(
             disabledLeadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
             disabledTrailingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
         ),
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick),
     )
 }
 

@@ -43,4 +43,6 @@
     <string name="feature_budget_income_no_plan">Без плану</string>
     <string name="feature_budget_income_uncategorized">Без категорії</string>
     <string name="feature_budget_assign_as_received">Як отримано</string>
+    <string name="feature_budget_change_plan">Змінити план</string>
+    <string name="feature_budget_show_transactions">Показати операції</string>
 </resources>

@@ -79,4 +79,5 @@
     <string name="feature_reports_savings_destinations_month">%1$s · %2$s</string>
     <string name="feature_reports_savings_stayed">Stayed on cards and in cash</string>
     <string name="feature_reports_savings_no_destinations">No transfers to deposits or savings accounts in the month</string>
+    <string name="feature_reports_show_transactions">Show transactions</string>
 </resources>

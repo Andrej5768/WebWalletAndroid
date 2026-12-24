@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -74,6 +75,7 @@ import org.andrewdev.webwallet.core.ui.WwCard
 import org.andrewdev.webwallet.core.ui.formatters
 import org.andrewdev.webwallet.core.ui.message
 import org.andrewdev.webwallet.core.ui.rememberErrorReporter
+import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.imports.ConnectStep
 import org.andrewdev.webwallet.feature.imports.FileSource
 import org.andrewdev.webwallet.feature.imports.ImportsUiState
@@ -248,7 +250,11 @@ private fun MonobankCard(state: ImportsUiState, callbacks: ImportsCallbacks) {
     var confirmDisconnect by remember { mutableStateOf(false) }
     WwCard {
         Column(Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            Text("Monobank", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Monobank",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.sectionHeading(),
+            )
             if (connection == null) {
                 Text(
                     stringResource(R.string.feature_imports_mono_intro),
@@ -500,6 +506,7 @@ private fun ConnectSheet(state: ImportsUiState, callbacks: ImportsCallbacks) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = Spacing.lg)
                 .padding(bottom = Spacing.xxl),
@@ -625,7 +632,7 @@ private fun ConnectForm(state: ImportsUiState, manual: Boolean, callbacks: Impor
 private fun SourceCard(title: String, subtitle: String, content: @Composable () -> Unit) {
     WwCard {
         Column(Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.sectionHeading())
             Hint(subtitle)
             content()
         }

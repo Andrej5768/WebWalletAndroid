@@ -16,6 +16,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.CircularProgressIndicator
@@ -46,10 +48,18 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.composables.icons.lucide.ArrowLeft
@@ -84,6 +94,7 @@ import org.andrewdev.webwallet.core.ui.WarnCard
 import org.andrewdev.webwallet.core.ui.autoFocusOnce
 import org.andrewdev.webwallet.core.ui.formatters
 import org.andrewdev.webwallet.core.ui.rememberErrorReporter
+import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.transactions.DayGroup
 import org.andrewdev.webwallet.feature.transactions.DebtDirection
 import org.andrewdev.webwallet.feature.transactions.FeedFilters
@@ -371,6 +382,7 @@ fun FeedScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SearchBar(query: String, onQueryChange: (String) -> Unit, onClose: () -> Unit) {
+    val keyboard = LocalSoftwareKeyboardController.current
     TopAppBar(
         title = {
             TextField(
@@ -378,6 +390,9 @@ private fun SearchBar(query: String, onQueryChange: (String) -> Unit, onClose: (
                 onValueChange = onQueryChange,
                 placeholder = { Text(stringResource(R.string.feature_transactions_search_placeholder)) },
                 singleLine = true,
+                // The feed already follows the text, so the key only puts the keyboard away
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = Color.Transparent,
                     unfocusedContainerColor = Color.Transparent,
@@ -403,7 +418,12 @@ private fun SearchBar(query: String, onQueryChange: (String) -> Unit, onClose: (
             if (query.isNotEmpty()) {
                 IconButton(
                     onClick = { onQueryChange("") },
-                ) { Icon(Lucide.X, contentDescription = null) }
+                ) {
+                    Icon(
+                        Lucide.X,
+                        contentDescription = stringResource(R.string.feature_transactions_clear_search),
+                    )
+                }
             }
         },
     )
@@ -415,7 +435,7 @@ fun PeriodChips(selected: PeriodPreset, onPick: (PeriodPreset) -> Unit) {
         contentPadding = PaddingValues(horizontal = Spacing.lg),
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
-        items(PeriodPreset.entries) { preset ->
+        items(PeriodPreset.entries, key = { it.name }) { preset ->
             FilterChip(
                 selected = preset == selected,
                 onClick = { onPick(preset) },
@@ -544,7 +564,7 @@ private fun DayHeader(day: DayGroup) {
             ),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).sectionHeading(),
         )
         day.totals.forEach { (currency, amount) ->
             Amount(
@@ -559,20 +579,44 @@ private fun DayHeader(day: DayGroup) {
     }
 }
 
-/** A row of the feed (docs/04 §6.1): the icon, the payee or category, the details line and the signed amount. */
+/**
+ * A row of the feed (docs/04 §6.1): the icon, the payee or category, the details line and the signed amount.
+ * A long press asks to delete the transaction where [onLongClick] is given.
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun TransactionRow(row: FeedRow, onClick: () -> Unit, onCategorize: () -> Unit, onLongClick: () -> Unit = {}) {
+fun TransactionRow(
+    row: FeedRow,
+    onClick: () -> Unit,
+    onCategorize: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
+) {
     val transaction = row.transaction
+    val chooseCategory = stringResource(R.string.feature_transactions_choose_category)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .combinedClickable(
+                role = Role.Button,
+                onLongClickLabel = onLongClick?.let { stringResource(R.string.feature_transactions_delete) },
+                onLongClick = onLongClick,
+                onClick = onClick,
+            )
             .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
-        Box(modifier = if (row.canQuickCategorize) Modifier.clickable(onClick = onCategorize) else Modifier) {
+        Box(
+            modifier = if (row.canQuickCategorize) {
+                Modifier
+                    .touchOutset(TILE_TOUCH_OUTSET)
+                    .clickable(role = Role.Button, onClick = onCategorize)
+                    .semantics { contentDescription = chooseCategory }
+                    .padding(TILE_TOUCH_OUTSET)
+            } else {
+                Modifier
+            },
+        ) {
             when {
                 transaction.isTransfer -> IconTile(
                     Lucide.ArrowLeftRight,
@@ -604,7 +648,7 @@ fun TransactionRow(row: FeedRow, onClick: () -> Unit, onCategorize: () -> Unit, 
                 if (transaction.recurring != null) {
                     Icon(
                         Lucide.Clock,
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.feature_transactions_recurring_glyph),
                         modifier = Modifier.size(12.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -638,6 +682,19 @@ fun TransactionRow(row: FeedRow, onClick: () -> Unit, onCategorize: () -> Unit, 
             }
         }
     }
+}
+
+/** The 40dp tile gets a 48dp touch area out of the row's own padding. */
+private val TILE_TOUCH_OUTSET = 4.dp
+
+/**
+ * Lets what follows be larger than its place in the layout by [by] on every side: a bigger touch area that does
+ * not move the neighbours.
+ */
+private fun Modifier.touchOutset(by: Dp): Modifier = layout { measurable, constraints ->
+    val extra = by.roundToPx()
+    val placeable = measurable.measure(constraints.offset(horizontal = 2 * extra, vertical = 2 * extra))
+    layout(placeable.width - 2 * extra, placeable.height - 2 * extra) { placeable.place(-extra, -extra) }
 }
 
 @Composable
@@ -728,17 +785,20 @@ fun CategoryPickerSheet(
     onDismiss: () -> Unit,
     allowNone: (() -> Unit)? = null,
 ) {
+    val flat = remember(categories) {
+        categories.flatMap { parent -> listOf(parent) + parent.children }.filter { !it.archived }
+    }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Text(
             title,
             style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+            modifier = Modifier.sectionHeading().padding(horizontal = Spacing.lg, vertical = Spacing.sm),
         )
         LazyColumn(contentPadding = PaddingValues(bottom = Spacing.xxl)) {
             if (allowNone != null) {
                 item {
                     Row(
-                        modifier = Modifier.fillMaxWidth().clickable { allowNone() }.padding(
+                        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { allowNone() }.padding(
                             horizontal = Spacing.lg,
                             vertical = Spacing.sm,
                         ),
@@ -750,13 +810,12 @@ fun CategoryPickerSheet(
                     }
                 }
             }
-            val flat = categories.flatMap { parent -> listOf(parent) + parent.children }.filter { !it.archived }
             flat.forEach { category ->
                 item(key = category.id) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { onPick(category) }
+                            .clickable(role = Role.Button) { onPick(category) }
                             .padding(horizontal = Spacing.lg, vertical = Spacing.sm)
                             .padding(start = if (category.parentId != null) Spacing.xxl else 0.dp),
                         verticalAlignment = Alignment.CenterVertically,

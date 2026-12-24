@@ -253,4 +253,5 @@
     <string name="feature_settings_google_unlink">Відключити</string>
     <string name="feature_settings_google_unlink_needs_password">Спершу задайте пароль: без Google акаунт не матиме способу входу.</string>
     <string name="feature_settings_google_unavailable">Вхід через Google зараз недоступний.</string>
+    <string name="feature_settings_row_actions">Дії</string>
 </resources>

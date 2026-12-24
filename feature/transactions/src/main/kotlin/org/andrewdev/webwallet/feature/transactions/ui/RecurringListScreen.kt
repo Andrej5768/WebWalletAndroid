@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -46,6 +47,7 @@ import org.andrewdev.webwallet.core.ui.SkeletonList
 import org.andrewdev.webwallet.core.ui.StaleBanner
 import org.andrewdev.webwallet.core.ui.WwCard
 import org.andrewdev.webwallet.core.ui.formatters
+import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.transactions.R
 import org.andrewdev.webwallet.feature.transactions.RecurringListUiState
 import org.andrewdev.webwallet.feature.transactions.RecurringListViewModel
@@ -151,7 +153,7 @@ private fun RecurringContent(state: RecurringListUiState.Content, onOpen: (Long?
                     stringResource(R.string.feature_transactions_recurring_stopped),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+                    modifier = Modifier.sectionHeading().padding(horizontal = Spacing.lg, vertical = Spacing.sm),
                 )
             }
             items(state.stopped, key = { "stopped-${it.id}" }) { RecurringRow(it, state, onClick = { onOpen(it.id) }) }
@@ -177,7 +179,7 @@ private fun RecurringRow(item: Recurring, state: RecurringListUiState.Content, o
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),

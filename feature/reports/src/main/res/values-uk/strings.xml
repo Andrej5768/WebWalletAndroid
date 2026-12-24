@@ -83,4 +83,5 @@
     <string name="feature_reports_savings_destinations_month">%1$s · %2$s</string>
     <string name="feature_reports_savings_stayed">Лишилося на картках і готівкою</string>
     <string name="feature_reports_savings_no_destinations">Перекази на депозити й накопичувальні рахунки за місяць не знайдено</string>
+    <string name="feature_reports_show_transactions">Показати операції</string>
 </resources>

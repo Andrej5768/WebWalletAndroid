@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -39,6 +40,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -60,6 +64,7 @@ import org.andrewdev.webwallet.core.ui.MenuItem
 import org.andrewdev.webwallet.core.ui.SkeletonList
 import org.andrewdev.webwallet.core.ui.message
 import org.andrewdev.webwallet.core.ui.rememberErrorReporter
+import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.settings.R
 import org.andrewdev.webwallet.feature.settings.RuleConditionType
 import org.andrewdev.webwallet.feature.settings.RuleEditorUiState
@@ -154,7 +159,10 @@ fun RulesScreen(
                                 )
                             },
                             leadingContent = { CategoryIcon(category, size = 32.dp) },
-                            modifier = Modifier.clickable { menuFor = rule },
+                            modifier = Modifier.clickable(
+                                onClickLabel = stringResource(R.string.feature_settings_row_actions),
+                                role = Role.Button,
+                            ) { menuFor = rule },
                         )
                     }
                 }
@@ -260,7 +268,11 @@ fun RuleEditorScreen(
             ).verticalScroll(rememberScrollState()).padding(Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            Text(stringResource(R.string.feature_settings_rules_condition), style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(R.string.feature_settings_rules_condition),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.sectionHeading(),
+            )
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                 RuleConditionType.entries.forEachIndexed { index, type ->
                     SegmentedButton(
@@ -296,6 +308,10 @@ fun RuleEditorScreen(
                 isError = state.valueMissing,
                 supportingText = required.takeIf { state.valueMissing }?.let { { Text(it) } },
                 singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences,
+                    imeAction = ImeAction.Done,
+                ),
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
@@ -316,7 +332,7 @@ fun RuleEditorScreen(
                     },
                     disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 ),
-                modifier = Modifier.fillMaxWidth().clickable { pickCategory = true },
+                modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { pickCategory = true },
             )
             state.error?.let { Text(it.message(), color = MaterialTheme.colorScheme.error) }
         }
@@ -347,14 +363,14 @@ internal fun CategoryTreeSheet(categories: List<Category>, onPick: (Category) ->
                         trailingContent = {
                             SuggestionChip(onClick = { onPick(group) }, label = { Text(kindName(group.kind)) })
                         },
-                        modifier = Modifier.clickable { onPick(group) },
+                        modifier = Modifier.clickable(role = Role.Button) { onPick(group) },
                     )
                 }
                 items(group.children, key = { it.id }) { child ->
                     ListItem(
                         headlineContent = { Text(child.name) },
                         leadingContent = { CategoryIcon(child, size = 28.dp) },
-                        modifier = Modifier.padding(start = Spacing.xl).clickable { onPick(child) },
+                        modifier = Modifier.clickable(role = Role.Button) { onPick(child) }.padding(start = Spacing.xl),
                     )
                 }
             }

@@ -43,3 +43,6 @@ internal val DarkWwColors = WwColors(
 )
 
 val LocalWwColors = staticCompositionLocalOf { LightWwColors }
+
+/** The theme in force: the palette colours pick their light or dark variant by it, not by the system setting. */
+val LocalWwDark = staticCompositionLocalOf { false }

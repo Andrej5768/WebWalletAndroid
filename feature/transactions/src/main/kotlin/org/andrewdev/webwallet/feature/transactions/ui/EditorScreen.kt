@@ -6,9 +6,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -33,7 +35,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -46,7 +47,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -59,6 +62,7 @@ import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import org.andrewdev.webwallet.core.designsystem.theme.WebWalletTheme
 import org.andrewdev.webwallet.core.model.Account
 import org.andrewdev.webwallet.core.model.AccountType
+import org.andrewdev.webwallet.core.model.Category
 import org.andrewdev.webwallet.core.model.CurrencyCode
 import org.andrewdev.webwallet.core.model.Transaction
 import org.andrewdev.webwallet.core.model.TransactionSource
@@ -70,6 +74,7 @@ import org.andrewdev.webwallet.core.ui.DatePickerDialogOf
 import org.andrewdev.webwallet.core.ui.EmptyState
 import org.andrewdev.webwallet.core.ui.MoneyField
 import org.andrewdev.webwallet.core.ui.SkeletonList
+import org.andrewdev.webwallet.core.ui.SwitchRow
 import org.andrewdev.webwallet.core.ui.formatters
 import org.andrewdev.webwallet.core.ui.message
 import org.andrewdev.webwallet.feature.transactions.DebtDirection
@@ -172,7 +177,8 @@ fun EditorScreen(state: EditorUiState, callbacks: EditorCallbacks) {
     var confirmSplitTransfer by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     val close = { if (state.dirty) confirmDiscard = true else callbacks.onClose() }
-    BackHandler(onBack = close)
+    // Only a changed form holds the back gesture, so a clean one keeps the predictive back animation
+    BackHandler(enabled = state.dirty, onBack = close)
     Scaffold(
         topBar = {
             TopAppBar(
@@ -489,29 +495,20 @@ private fun EditorForm(state: EditorUiState, callbacks: EditorCallbacks, modifie
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                 )
-                Text(
-                    stringResource(R.string.feature_transactions_form_split),
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                Switch(
+                // As wide as its label and switch, so the caption keeps the rest of the line
+                SwitchRow(
+                    label = stringResource(R.string.feature_transactions_form_split),
                     checked = state.split,
                     onCheckedChange = callbacks.onSplitChange,
-                    modifier = Modifier.padding(start = Spacing.sm),
+                    modifier = Modifier.width(IntrinsicSize.Max),
+                    style = MaterialTheme.typography.bodySmall,
                 )
             }
             if (!state.split) {
-                val selected = state.categoriesOfKind.flatMap { it.flatten() }.firstOrNull { it.id == state.categoryId }
-                Row(
-                    modifier = Modifier.fillMaxWidth().clickable { pickCategory = true }.padding(vertical = Spacing.xs),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.md),
-                ) {
-                    CategoryIcon(selected, size = 32.dp)
-                    Text(
-                        selected?.name ?: stringResource(R.string.feature_transactions_uncategorized),
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
+                val selected = remember(state.categories, state.type, state.categoryId) {
+                    state.categoriesOfKind.flatMap { it.flatten() }.firstOrNull { it.id == state.categoryId }
                 }
+                CategoryRow(selected, onClick = { pickCategory = true })
             } else {
                 SplitEditor(state, callbacks)
             }
@@ -521,23 +518,23 @@ private fun EditorForm(state: EditorUiState, callbacks: EditorCallbacks, modifie
             PayeeField(state, callbacks.onPayeeChange)
         }
         // Tags
-        TagsField(state.tagNames, state.tags.map { it.name }, callbacks.onTagsChange)
+        val knownTags = remember(state.tags) { state.tags.map { it.name } }
+        TagsField(state.tagNames, knownTags, callbacks.onTagsChange)
         OutlinedTextField(
             value = state.comment,
             onValueChange = callbacks.onCommentChange,
             label = { Text(stringResource(R.string.feature_transactions_form_comment)) },
             minLines = 2,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             modifier = Modifier.fillMaxWidth(),
         )
         if (state.categorized && !state.imported) {
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.feature_transactions_form_foreign),
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                Switch(checked = state.foreign, onCheckedChange = callbacks.onForeignChange)
-            }
+            SwitchRow(
+                label = stringResource(R.string.feature_transactions_form_foreign),
+                checked = state.foreign,
+                onCheckedChange = callbacks.onForeignChange,
+                style = MaterialTheme.typography.bodyMedium,
+            )
             if (state.foreign) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
@@ -599,6 +596,30 @@ private fun EditorForm(state: EditorUiState, callbacks: EditorCallbacks, modifie
     }
 }
 
+/** The chosen category of an unsplit transaction; a tap opens the picker. */
+@Composable
+private fun CategoryRow(selected: Category?, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clickable(
+                onClickLabel = stringResource(R.string.feature_transactions_choose_category),
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .padding(vertical = Spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+    ) {
+        CategoryIcon(selected, size = 32.dp)
+        Text(
+            selected?.name ?: stringResource(R.string.feature_transactions_uncategorized),
+            style = MaterialTheme.typography.bodyLarge,
+        )
+    }
+}
+
 /** The validation messages of the form, resolved once. */
 private class FormTexts(val amountRequired: String, val accountRequired: String, val toAccountRequired: String)
 
@@ -646,7 +667,7 @@ private fun AccountField(
         ),
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
+            .clickable(role = Role.DropdownList, onClick = onClick),
     )
 }
 
@@ -694,6 +715,10 @@ private fun PayeeField(state: EditorUiState, onChange: (String) -> Unit) {
                 null
             },
             singleLine = true,
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Words,
+                imeAction = ImeAction.Next,
+            ),
             modifier = Modifier
                 .fillMaxWidth()
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),
@@ -726,13 +751,21 @@ private fun TagsField(selected: List<String>, known: List<String>, onChange: (Li
                         onChange(selected - name)
                     }, label = {
                         Text(name)
-                    }, trailingIcon = { Icon(Lucide.X, contentDescription = null, modifier = Modifier.padding(0.dp)) })
+                    }, trailingIcon = {
+                        Icon(
+                            Lucide.X,
+                            contentDescription = stringResource(R.string.feature_transactions_remove_tag),
+                            modifier = Modifier.padding(0.dp),
+                        )
+                    })
                 }
             }
         }
-        val suggestions = known.filter {
-            typing.isNotBlank() && it.contains(typing.trim(), ignoreCase = true) && it !in selected
-        }.take(MAX_SUGGESTIONS)
+        val suggestions = remember(known, typing, selected) {
+            known.filter {
+                typing.isNotBlank() && it.contains(typing.trim(), ignoreCase = true) && it !in selected
+            }.take(MAX_SUGGESTIONS)
+        }
         var expanded by remember { mutableStateOf(false) }
         ExposedDropdownMenuBox(expanded = expanded && suggestions.isNotEmpty(), onExpandedChange = { expanded = it }) {
             OutlinedTextField(
@@ -778,7 +811,10 @@ private fun TagsField(selected: List<String>, known: List<String>, onChange: (Li
 private fun SplitEditor(state: EditorUiState, callbacks: EditorCallbacks) {
     val f = formatters
     var pickFor by remember { mutableStateOf<Int?>(null) }
-    val byId = state.categoriesOfKind.flatMap { it.flatten() }.associateBy { it.id }
+    val byId = remember(state.categories, state.type) {
+        state.categoriesOfKind.flatMap { it.flatten() }.associateBy { it.id }
+    }
+    val chooseCategory = stringResource(R.string.feature_transactions_choose_category)
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         state.splits.forEachIndexed { index, row ->
             Row(
@@ -786,7 +822,10 @@ private fun SplitEditor(state: EditorUiState, callbacks: EditorCallbacks) {
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
                 Row(
-                    modifier = Modifier.weight(1f).clickable { pickFor = index },
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .clickable(onClickLabel = chooseCategory, role = Role.Button) { pickFor = index },
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                 ) {

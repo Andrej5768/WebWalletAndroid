@@ -2,7 +2,6 @@ package org.andrewdev.webwallet.core.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -20,13 +19,14 @@ import com.composables.icons.lucide.Lucide
 import org.andrewdev.webwallet.core.designsystem.icons.AccountTypeIcons
 import org.andrewdev.webwallet.core.designsystem.icons.CategoryIcons
 import org.andrewdev.webwallet.core.designsystem.theme.PaletteColor
+import org.andrewdev.webwallet.core.designsystem.theme.WwTheme
 import org.andrewdev.webwallet.core.model.AccountType
 import org.andrewdev.webwallet.core.model.Category
 
 /** The tile of a category: its palette colour behind its Lucide glyph; no category shows a dashed question mark. */
 @Composable
 fun CategoryIcon(category: Category?, modifier: Modifier = Modifier, size: Dp = 40.dp) {
-    val dark = isSystemInDarkTheme()
+    val dark = WwTheme.isDark
     if (category == null) {
         Box(
             modifier = modifier
@@ -51,7 +51,7 @@ fun CategoryIcon(category: Category?, modifier: Modifier = Modifier, size: Dp = 
 /** The tile of an account type, coloured as docs/05 §1.4 says. */
 @Composable
 fun AccountTypeIcon(type: AccountType, modifier: Modifier = Modifier, size: Dp = 40.dp) {
-    val dark = isSystemInDarkTheme()
+    val dark = WwTheme.isDark
     val palette = type.palette
     IconTile(type.icon, palette.color(dark), palette.container(dark), modifier, size)
 }

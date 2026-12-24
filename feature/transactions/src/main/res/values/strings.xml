@@ -255,4 +255,9 @@
     <string name="feature_transactions_recurring_stop">Stop</string>
     <string name="feature_transactions_recurring_delete_title">Delete the payment “%1$s”?</string>
     <string name="feature_transactions_recurring_delete_text">The transactions that paid it stay.</string>
+    <string name="feature_transactions_remove_tag">Remove tag</string>
+    <string name="feature_transactions_clear_search">Clear</string>
+    <string name="feature_transactions_recurring_glyph">Recurring payment</string>
+    <string name="feature_transactions_choose_category">Choose category</string>
+    <string name="feature_transactions_actions">Actions</string>
 </resources>

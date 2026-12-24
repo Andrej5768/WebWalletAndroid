@@ -3,15 +3,14 @@ package org.andrewdev.webwallet.feature.settings.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -27,7 +26,6 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -37,9 +35,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -63,8 +63,10 @@ import org.andrewdev.webwallet.core.ui.ErrorState
 import org.andrewdev.webwallet.core.ui.IconGrid
 import org.andrewdev.webwallet.core.ui.MenuItem
 import org.andrewdev.webwallet.core.ui.SkeletonList
+import org.andrewdev.webwallet.core.ui.SwitchRow
 import org.andrewdev.webwallet.core.ui.message
 import org.andrewdev.webwallet.core.ui.rememberErrorReporter
+import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.settings.CategoriesActions
 import org.andrewdev.webwallet.feature.settings.CategoriesUiState
 import org.andrewdev.webwallet.feature.settings.CategoriesViewModel
@@ -107,7 +109,7 @@ fun CategoriesScreen(
 ) {
     var menuFor by remember { mutableStateOf<Category?>(null) }
     var deleting by remember { mutableStateOf<Category?>(null) }
-    val flat = state.groups.flatMap { listOf(it) + it.children }
+    val flat = remember(state.groups) { state.groups.flatMap { listOf(it) + it.children } }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -257,8 +259,13 @@ private fun CategoryRow(category: Category, child: Boolean, busy: Set<Long>, onC
         },
         leadingContent = { CategoryIcon(category, size = if (child) 28.dp else 36.dp) },
         modifier = Modifier
-            .padding(start = if (child) Spacing.xl else 0.dp)
-            .clickable(enabled = category.id !in busy, onClick = onClick),
+            .clickable(
+                enabled = category.id !in busy,
+                onClickLabel = stringResource(R.string.feature_settings_row_actions),
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .padding(start = if (child) Spacing.xl else 0.dp),
     )
 }
 
@@ -370,6 +377,10 @@ fun CategoryEditorScreen(
                 }
                 },
                 singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences,
+                    imeAction = ImeAction.Done,
+                ),
                 modifier = Modifier.fillMaxWidth(),
             )
             Text(
@@ -393,9 +404,15 @@ fun CategoryEditorScreen(
                     disabledBorderColor = MaterialTheme.colorScheme.outline,
                     disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 ),
-                modifier = Modifier.fillMaxWidth().clickable(enabled = !state.parentLocked) { pickParent = true },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(enabled = !state.parentLocked, role = Role.Button) { pickParent = true },
             )
-            Text(stringResource(R.string.feature_settings_categories_icon), style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(R.string.feature_settings_categories_icon),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.sectionHeading(),
+            )
             Text(
                 stringResource(R.string.feature_settings_categories_inherits_icon),
                 style = MaterialTheme.typography.bodySmall,
@@ -405,12 +422,14 @@ fun CategoryEditorScreen(
             Text(
                 stringResource(R.string.feature_settings_categories_color),
                 style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.sectionHeading(),
             )
             ColorRow(selected = state.color, onPick = onColorChange)
             if (state.kind == CategoryKind.EXPENSE) {
                 Text(
                     stringResource(R.string.feature_settings_categories_necessity_label),
                     style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.sectionHeading(),
                 )
                 Text(
                     stringResource(R.string.feature_settings_categories_necessity_help),
@@ -428,27 +447,27 @@ fun CategoryEditorScreen(
                     }
                 }
                 SwitchRow(
-                    title = stringResource(R.string.feature_settings_categories_carry_over_switch),
-                    hint = stringResource(R.string.feature_settings_categories_carry_over_help),
+                    label = stringResource(R.string.feature_settings_categories_carry_over_switch),
                     checked = state.carryOver,
-                    onChange = onCarryOverChange,
+                    onCheckedChange = onCarryOverChange,
+                    hint = stringResource(R.string.feature_settings_categories_carry_over_help),
                 )
             }
             SwitchRow(
-                title = stringResource(R.string.feature_settings_categories_archived_switch),
-                hint = stringResource(R.string.feature_settings_categories_archived_help),
+                label = stringResource(R.string.feature_settings_categories_archived_switch),
                 checked = state.archived,
-                onChange = onArchivedChange,
+                onCheckedChange = onArchivedChange,
+                hint = stringResource(R.string.feature_settings_categories_archived_help),
             )
             state.error?.let { Text(it.message(), color = MaterialTheme.colorScheme.error) }
         }
     }
     if (pickParent) {
         ModalBottomSheet(onDismissRequest = { pickParent = false }) {
-            Column(modifier = Modifier.padding(bottom = Spacing.xxl)) {
+            Column(modifier = Modifier.padding(bottom = Spacing.xxl).verticalScroll(rememberScrollState())) {
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.feature_settings_categories_no_parent)) },
-                    modifier = Modifier.clickable {
+                    modifier = Modifier.selectable(selected = state.parent == null, role = Role.RadioButton) {
                         onParentChange(null)
                         pickParent = false
                     },
@@ -457,7 +476,10 @@ fun CategoryEditorScreen(
                     ListItem(
                         headlineContent = { Text(group.name) },
                         leadingContent = { CategoryIcon(group, size = 32.dp) },
-                        modifier = Modifier.clickable {
+                        modifier = Modifier.selectable(
+                            selected = state.parent?.id == group.id,
+                            role = Role.RadioButton,
+                        ) {
                             onParentChange(group.id)
                             pickParent = false
                         },
@@ -465,26 +487,5 @@ fun CategoryEditorScreen(
                 }
             }
         }
-    }
-}
-
-@Composable
-internal fun SwitchRow(title: String, hint: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().clickable { onChange(!checked) },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            if (hint != null) {
-                Text(
-                    hint,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        Spacer(Modifier.width(Spacing.sm))
-        Switch(checked = checked, onCheckedChange = onChange)
     }
 }

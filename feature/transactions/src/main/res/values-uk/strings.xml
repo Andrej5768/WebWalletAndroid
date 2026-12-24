@@ -287,4 +287,9 @@
     <string name="feature_transactions_recurring_stop">Зупинити</string>
     <string name="feature_transactions_recurring_delete_title">Видалити платіж «%1$s»?</string>
     <string name="feature_transactions_recurring_delete_text">Операції, якими його сплачено, залишаться.</string>
+    <string name="feature_transactions_remove_tag">Прибрати тег</string>
+    <string name="feature_transactions_clear_search">Очистити</string>
+    <string name="feature_transactions_recurring_glyph">Регулярний платіж</string>
+    <string name="feature_transactions_choose_category">Вибрати категорію</string>
+    <string name="feature_transactions_actions">Дії</string>
 </resources>

@@ -9,10 +9,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -31,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -40,6 +42,7 @@ import com.composables.icons.lucide.ArrowLeftRight
 import com.composables.icons.lucide.CopyPlus
 import com.composables.icons.lucide.EllipsisVertical
 import com.composables.icons.lucide.Lucide
+import org.andrewdev.webwallet.core.common.staggerDelayMillis
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import org.andrewdev.webwallet.core.designsystem.theme.WebWalletTheme
 import org.andrewdev.webwallet.core.designsystem.theme.WwTheme
@@ -64,6 +67,7 @@ import org.andrewdev.webwallet.core.ui.WarnCard
 import org.andrewdev.webwallet.core.ui.WwCard
 import org.andrewdev.webwallet.core.ui.formatters
 import org.andrewdev.webwallet.core.ui.rememberErrorReporter
+import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.budget.BudgetModel
 import org.andrewdev.webwallet.feature.budget.BudgetUiState
 import org.andrewdev.webwallet.feature.budget.BudgetViewModel
@@ -315,10 +319,11 @@ private fun BudgetContent(
         }
         state.groups.forEach { group ->
             if (!group.single) item(key = "group-${group.categoryId}") { GroupHeader(group, currency) }
-            items(group.envelopes, key = { "envelope-${it.categoryId}" }) { envelope ->
+            itemsIndexed(group.envelopes, key = { _, row -> "envelope-${row.categoryId}" }) { index, envelope ->
                 EnvelopeCard(
                     envelope = envelope,
                     state = state,
+                    index = index,
                     onCategory = { onCategory(envelope) },
                     onAssign = { onAssign(envelope) },
                 )
@@ -342,7 +347,13 @@ private fun ReadyCard(data: BudgetMonth) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Amount(ready, data.currency.code, style = WwTheme.type.amountL, tone = AmountTone.BySign)
+            Amount(
+                ready,
+                data.currency.code,
+                style = WwTheme.type.amountL,
+                tone = AmountTone.BySign,
+                animated = true,
+            )
             Text(
                 stringResource(hint),
                 style = MaterialTheme.typography.bodySmall,
@@ -358,18 +369,18 @@ private fun FiguresCard(data: BudgetMonth) {
     WwCard {
         Row(modifier = Modifier.fillMaxWidth()) {
             Figure(label = stringResource(R.string.feature_budget_inflow), modifier = Modifier.weight(1f)) {
-                Amount(data.inflow, currency)
+                Amount(data.inflow, currency, animated = true)
             }
             Figure(label = stringResource(R.string.feature_budget_assigned), modifier = Modifier.weight(1f)) {
-                Amount(data.assigned, currency)
+                Amount(data.assigned, currency, animated = true)
             }
         }
         Row(modifier = Modifier.fillMaxWidth()) {
             Figure(label = stringResource(R.string.feature_budget_spent), modifier = Modifier.weight(1f)) {
-                Amount(data.activity.negate(), currency)
+                Amount(data.activity.negate(), currency, animated = true)
             }
             Figure(label = stringResource(R.string.feature_budget_available), modifier = Modifier.weight(1f)) {
-                Amount(data.available, currency, tone = AmountTone.BySign)
+                Amount(data.available, currency, tone = AmountTone.BySign, animated = true)
             }
         }
     }
@@ -384,7 +395,7 @@ private fun GroupHeader(group: EnvelopeGroup, currency: String) {
         Text(
             group.name,
             style = MaterialTheme.typography.titleSmall,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).sectionHeading(),
         )
         Amount(group.available, currency, style = MaterialTheme.typography.titleSmall, tone = AmountTone.BySign)
     }
@@ -394,6 +405,7 @@ private fun GroupHeader(group: EnvelopeGroup, currency: String) {
 private fun EnvelopeCard(
     envelope: Envelope,
     state: BudgetUiState.Content,
+    index: Int,
     onCategory: () -> Unit,
     onAssign: () -> Unit,
 ) {
@@ -408,7 +420,17 @@ private fun EnvelopeCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CategoryIcon(state.categoriesById[envelope.categoryId], size = ICON_SIZE)
                 Spacer(Modifier.width(Spacing.sm))
-                Column(modifier = Modifier.weight(1f).clickable(onClick = onCategory)) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable(
+                            role = Role.Button,
+                            onClickLabel = stringResource(R.string.feature_budget_show_transactions),
+                            onClick = onCategory,
+                        )
+                        .heightIn(min = TOUCH_TARGET),
+                    verticalArrangement = Arrangement.Center,
+                ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             envelope.name,
@@ -445,16 +467,13 @@ private fun EnvelopeCard(
                     f.money.format(envelope.spent, currency),
                     f.money.format(envelope.assigned, currency),
                 ),
+                delayMillis = staggerDelayMillis(index),
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
+                PlanLink(
                     stringResource(R.string.feature_budget_plan_value, f.money.format(envelope.assigned, currency)),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (pending) MaterialTheme.colorScheme.onSurfaceVariant else WwTheme.colors.accentText,
-                    modifier = Modifier.clickable(
-                        enabled = !pending,
-                        onClick = onAssign,
-                    ).padding(vertical = Spacing.xs),
+                    pending = pending,
+                    onClick = onAssign,
                 )
                 Spacer(Modifier.width(Spacing.md))
                 Text(
@@ -468,6 +487,7 @@ private fun EnvelopeCard(
 }
 
 private val ICON_SIZE = 32.dp
+internal val TOUCH_TARGET = 48.dp
 
 @PreviewLightDark
 @Composable

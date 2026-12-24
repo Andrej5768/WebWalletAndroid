@@ -43,4 +43,6 @@
     <string name="feature_budget_income_no_plan">No plan</string>
     <string name="feature_budget_income_uncategorized">No category</string>
     <string name="feature_budget_assign_as_received">As received</string>
+    <string name="feature_budget_change_plan">Change the plan</string>
+    <string name="feature_budget_show_transactions">Show transactions</string>
 </resources>

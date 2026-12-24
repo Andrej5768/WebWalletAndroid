@@ -8,13 +8,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -33,7 +36,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.composables.icons.lucide.Check
+import com.composables.icons.lucide.Lucide
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import org.andrewdev.webwallet.core.model.Account
 import org.andrewdev.webwallet.core.model.Category
@@ -42,6 +48,7 @@ import org.andrewdev.webwallet.core.model.Period
 import org.andrewdev.webwallet.core.model.Tag
 import org.andrewdev.webwallet.core.model.TransactionType
 import org.andrewdev.webwallet.core.ui.AccountTypeIcon
+import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.transactions.FeedFilters
 import org.andrewdev.webwallet.feature.transactions.R
 import java.time.Instant
@@ -73,7 +80,11 @@ fun FilterSheet(
             modifier = Modifier.padding(horizontal = Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
-            Text(stringResource(R.string.feature_transactions_filters), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.feature_transactions_filters),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.sectionHeading(),
+            )
             if (!lockAccount) {
                 PickerField(
                     label = stringResource(R.string.feature_transactions_filters_account),
@@ -85,8 +96,9 @@ fun FilterSheet(
             }
             PickerField(
                 label = stringResource(R.string.feature_transactions_filters_category),
-                value = options.categories.flatMap { it.flatten() }.firstOrNull { it.id == draft.categoryId }?.name
-                    ?: stringResource(R.string.feature_transactions_filters_all_categories),
+                value = remember(options.categories, draft.categoryId) {
+                    options.categories.flatMap { it.flatten() }.firstOrNull { it.id == draft.categoryId }?.name
+                } ?: stringResource(R.string.feature_transactions_filters_all_categories),
                 onClick = { picking = "category" },
             )
             if (draft.payeeId == null || !lockAccount) {
@@ -155,7 +167,7 @@ fun FilterSheet(
         "payee" -> NamedPickerSheet(
             title = stringResource(R.string.feature_transactions_filters_payee),
             none = stringResource(R.string.feature_transactions_filters_all_payees),
-            items = options.payees.map { it.id to it.name },
+            items = remember(options.payees) { options.payees.map { it.id to it.name } },
             onPick = {
                 draft = draft.copy(payeeId = it)
                 picking = null
@@ -165,7 +177,7 @@ fun FilterSheet(
         "tag" -> NamedPickerSheet(
             title = stringResource(R.string.feature_transactions_filters_tag),
             none = stringResource(R.string.feature_transactions_filters_all_tags),
-            items = options.tags.map { it.id to it.name },
+            items = remember(options.tags) { options.tags.map { it.id to it.name } },
             onPick = {
                 draft = draft.copy(tagId = it)
                 picking = null
@@ -200,7 +212,7 @@ private fun PickerField(label: String, value: String, onClick: () -> Unit) {
         ),
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
+            .clickable(role = Role.DropdownList, onClick = onClick),
     )
 }
 
@@ -218,9 +230,13 @@ fun AccountPickerSheet(
         LazyColumn(contentPadding = PaddingValues(bottom = Spacing.xxl)) {
             if (allowNone) {
                 item {
-                    ListItem(headlineContent = {
-                        Text(stringResource(R.string.feature_transactions_filters_all_accounts))
-                    }, modifier = Modifier.clickable { onPick(null) })
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.feature_transactions_filters_all_accounts)) },
+                        trailingContent = if (selected == null) ({ PickedMark() }) else null,
+                        modifier = Modifier.selectable(selected = selected == null, role = Role.RadioButton) {
+                            onPick(null)
+                        },
+                    )
                 }
             }
             items(accounts, key = { it.id }) { account ->
@@ -228,12 +244,20 @@ fun AccountPickerSheet(
                     headlineContent = { Text(account.name) },
                     supportingContent = { Text(account.currency.code) },
                     leadingContent = { AccountTypeIcon(account.type, size = 32.dp) },
-                    trailingContent = if (account.id == selected) ({ Text("✓") }) else null,
-                    modifier = Modifier.clickable { onPick(account.id) },
+                    trailingContent = if (account.id == selected) ({ PickedMark() }) else null,
+                    modifier = Modifier.selectable(selected = account.id == selected, role = Role.RadioButton) {
+                        onPick(account.id)
+                    },
                 )
             }
         }
     }
+}
+
+/** The mark of the chosen row; the row itself says that it is selected. */
+@Composable
+private fun PickedMark() {
+    Icon(Lucide.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -246,28 +270,36 @@ fun NamedPickerSheet(
     onDismiss: () -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
+    val shown = remember(items, query) { items.filter { it.second.contains(query.trim(), ignoreCase = true) } }
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        Text(
-            title,
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm),
-        )
-        OutlinedTextField(
-            value = query,
-            onValueChange = { query = it },
-            label = { Text(stringResource(R.string.feature_transactions_search)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
-        )
-        LazyColumn(contentPadding = PaddingValues(bottom = Spacing.xxl)) {
-            if (none != null && query.isBlank()) {
-                item { ListItem(headlineContent = { Text(none) }, modifier = Modifier.clickable { onPick(null) }) }
-            }
-            items(
-                items.filter { it.second.contains(query.trim(), ignoreCase = true) },
-                key = { it.first },
-            ) { (id, name) ->
-                ListItem(headlineContent = { Text(name) }, modifier = Modifier.clickable { onPick(id) })
+        Column(modifier = Modifier.imePadding()) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.sectionHeading().padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+            )
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                label = { Text(stringResource(R.string.feature_transactions_search)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
+            )
+            LazyColumn(contentPadding = PaddingValues(bottom = Spacing.xxl)) {
+                if (none != null && query.isBlank()) {
+                    item {
+                        ListItem(
+                            headlineContent = { Text(none) },
+                            modifier = Modifier.clickable(role = Role.Button) { onPick(null) },
+                        )
+                    }
+                }
+                items(shown, key = { it.first }) { (id, name) ->
+                    ListItem(
+                        headlineContent = { Text(name) },
+                        modifier = Modifier.clickable(role = Role.Button) { onPick(id) },
+                    )
+                }
             }
         }
     }

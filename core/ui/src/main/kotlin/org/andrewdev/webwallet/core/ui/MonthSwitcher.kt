@@ -2,11 +2,13 @@ package org.andrewdev.webwallet.core.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -22,7 +24,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.ChevronLeft
 import com.composables.icons.lucide.ChevronRight
 import com.composables.icons.lucide.Lucide
@@ -40,11 +45,19 @@ fun MonthSwitcher(month: YearMonth, onMonth: (YearMonth) -> Unit, modifier: Modi
         IconButton(onClick = { onMonth(month.minusMonths(1)) }) {
             Icon(Lucide.ChevronLeft, contentDescription = stringResource(R.string.core_ui_previous_month))
         }
-        Text(
-            f.date.month(month),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.clickable { picking = true }.padding(horizontal = Spacing.xs),
-        )
+        Box(
+            modifier = Modifier
+                .heightIn(min = 48.dp)
+                .clip(MaterialTheme.shapes.small)
+                .clickable(
+                    onClickLabel = stringResource(R.string.core_ui_pick_month),
+                    role = Role.Button,
+                ) { picking = true }
+                .padding(horizontal = Spacing.xs),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(f.date.month(month), style = MaterialTheme.typography.titleMedium)
+        }
         IconButton(onClick = { onMonth(month.plusMonths(1)) }) {
             Icon(Lucide.ChevronRight, contentDescription = stringResource(R.string.core_ui_next_month))
         }

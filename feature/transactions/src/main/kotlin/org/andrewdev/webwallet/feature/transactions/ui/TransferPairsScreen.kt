@@ -2,6 +2,7 @@ package org.andrewdev.webwallet.feature.transactions.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -72,7 +73,7 @@ fun TransferPairsRoute(onBack: () -> Unit, onOpen: (Long) -> Unit, viewModel: Fe
                 return@Column
             }
             LazyColumn(
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(Spacing.lg),
+                contentPadding = PaddingValues(Spacing.lg),
                 verticalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
                 items(pairs, key = { "${it.expenseId}-${it.incomeId}" }) { pair: TransferPair ->

@@ -27,6 +27,9 @@ sealed interface AmountTone {
 /**
  * A formatted amount with tabular digits (docs/05 §5): expense red, income green, transfer neutral, always with
  * its sign when [signed]; TalkBack reads the formatted text, which says the currency in words enough.
+ *
+ * A headline figure may be [animated]: it counts to its value when it arrives and whenever the value changes, each
+ * frame through the same formatter. TalkBack and the colour always follow the final value.
  */
 @Composable
 fun Amount(
@@ -39,9 +42,14 @@ fun Amount(
     decimals: Int = 2,
     compact: Boolean = false,
     color: Color = Color.Unspecified,
+    animated: Boolean = false,
 ) {
     val money = formatters.money
-    val text = if (compact) money.formatCompact(amount, currency) else money.format(amount, currency, signed, decimals)
+    val format = { value: BigDecimal ->
+        if (compact) money.formatCompact(value, currency) else money.format(value, currency, signed, decimals)
+    }
+    val final = format(amount)
+    val text = if (animated) format(rememberArrivingAmount(amount).value) else final
     val colors = WwTheme.colors
     val resolved = when {
         color != Color.Unspecified -> color
@@ -61,6 +69,6 @@ fun Amount(
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         softWrap = false,
-        modifier = modifier.semantics { contentDescription = text.replace('\u00a0', ' ') },
+        modifier = modifier.semantics { contentDescription = final.replace('\u00a0', ' ') },
     )
 }

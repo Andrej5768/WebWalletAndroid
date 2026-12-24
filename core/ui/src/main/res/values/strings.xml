@@ -17,4 +17,23 @@
     <string name="core_ui_previous_year">Previous year</string>
     <string name="core_ui_next_year">Next year</string>
     <string name="core_ui_ok">OK</string>
+    <string name="core_ui_pin">PIN</string>
+    <string name="core_ui_pin_entered">%1$d of %2$d digits entered</string>
+    <string name="core_ui_pin_backspace">Delete the last digit</string>
+    <string name="core_ui_code_field">Verification code</string>
+    <string name="core_ui_expanded">Expanded</string>
+    <string name="core_ui_collapsed">Collapsed</string>
+    <string name="core_ui_pick_month">Choose a month</string>
+    <string name="core_ui_color_blue">Blue</string>
+    <string name="core_ui_color_green">Green</string>
+    <string name="core_ui_color_orange">Orange</string>
+    <string name="core_ui_color_violet">Violet</string>
+    <string name="core_ui_color_teal">Teal</string>
+    <string name="core_ui_color_pink">Pink</string>
+    <string name="core_ui_color_amber">Amber</string>
+    <string name="core_ui_color_slate">Slate grey</string>
+    <string name="core_ui_color_red">Red</string>
+    <string name="core_ui_color_indigo">Indigo</string>
+    <string name="core_ui_color_cyan">Cyan</string>
+    <string name="core_ui_color_lime">Lime</string>
 </resources>

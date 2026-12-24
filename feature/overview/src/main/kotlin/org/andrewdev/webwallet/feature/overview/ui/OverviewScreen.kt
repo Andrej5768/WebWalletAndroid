@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.DropdownMenu
@@ -34,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -65,6 +67,7 @@ import org.andrewdev.webwallet.core.ui.StaleBanner
 import org.andrewdev.webwallet.core.ui.WarnCard
 import org.andrewdev.webwallet.core.ui.WwCard
 import org.andrewdev.webwallet.core.ui.formatters
+import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.overview.OverviewUiState
 import org.andrewdev.webwallet.feature.overview.OverviewViewModel
 import org.andrewdev.webwallet.feature.overview.R
@@ -224,7 +227,15 @@ private fun Hero(summary: AccountSummary, mode: BalanceMode, onMode: (BalanceMod
     }
     WwCard {
         Column(modifier = Modifier.padding(Spacing.lg)) {
-            Row(modifier = Modifier.clickable { menu = true }, verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .clickable(
+                        role = Role.Button,
+                        onClickLabel = stringResource(R.string.feature_overview_balance_mode),
+                    ) { menu = true },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
                     balanceModeName(mode),
                     style = MaterialTheme.typography.bodyMedium,
@@ -232,7 +243,7 @@ private fun Hero(summary: AccountSummary, mode: BalanceMode, onMode: (BalanceMod
                 )
                 Icon(
                     Lucide.ChevronDown,
-                    contentDescription = stringResource(R.string.feature_overview_balance_mode),
+                    contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -256,7 +267,13 @@ private fun Hero(summary: AccountSummary, mode: BalanceMode, onMode: (BalanceMod
                     }
                 }
             }
-            Amount(value, summary.currency.code, style = WwTheme.type.amountL, tone = AmountTone.BySign)
+            Amount(
+                value,
+                summary.currency.code,
+                style = WwTheme.type.amountL,
+                tone = AmountTone.BySign,
+                animated = true,
+            )
             if (summary.unconvertedCurrencies.isNotEmpty()) {
                 Text(
                     stringResource(R.string.feature_overview_unconverted, summary.unconvertedCurrencies.joinToString()),
@@ -293,7 +310,7 @@ private fun MonthCard(month: MonthFigures?, summary: AccountSummary?, onBudget: 
     WwCard {
         Row(modifier = Modifier.fillMaxWidth()) {
             Figure(label = stringResource(R.string.feature_overview_income), modifier = Modifier.weight(1f)) {
-                Amount(month?.income ?: BigDecimal.ZERO, currency, color = WwTheme.colors.income)
+                Amount(month?.income ?: BigDecimal.ZERO, currency, color = WwTheme.colors.income, animated = true)
             }
             Figure(
                 label = stringResource(R.string.feature_overview_expense),
@@ -305,7 +322,7 @@ private fun MonthCard(month: MonthFigures?, summary: AccountSummary?, onBudget: 
                     )
                 },
             ) {
-                Amount(month?.expense ?: BigDecimal.ZERO, currency, color = WwTheme.colors.expense)
+                Amount(month?.expense ?: BigDecimal.ZERO, currency, color = WwTheme.colors.expense, animated = true)
             }
         }
         summary?.let {
@@ -314,7 +331,7 @@ private fun MonthCard(month: MonthFigures?, summary: AccountSummary?, onBudget: 
                 onClick = onBudget,
                 note = stringResource(R.string.feature_overview_to_budget),
             ) {
-                Amount(it.readyToAssign, it.currency.code, tone = AmountTone.BySign)
+                Amount(it.readyToAssign, it.currency.code, tone = AmountTone.BySign, animated = true)
             }
         }
     }
@@ -331,7 +348,7 @@ private fun RecentCard(state: OverviewUiState.Content, actions: OverviewActions)
                 Text(
                     stringResource(R.string.feature_overview_recent),
                     style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).sectionHeading(),
                 )
                 TextButton(
                     onClick = actions.openTransactions,
@@ -365,7 +382,7 @@ private fun RecentRow(transaction: Transaction, state: OverviewUiState.Content, 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = Spacing.md, vertical = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),

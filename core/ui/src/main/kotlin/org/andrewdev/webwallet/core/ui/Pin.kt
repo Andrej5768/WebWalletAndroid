@@ -6,8 +6,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -25,8 +26,12 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -38,7 +43,16 @@ import org.andrewdev.webwallet.core.designsystem.theme.WwTheme
 /** The dots above the keypad: one per entered digit, up to [max]. */
 @Composable
 fun PinDots(entered: Int, max: Int, modifier: Modifier = Modifier, error: Boolean = false) {
-    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+    val name = stringResource(R.string.core_ui_pin)
+    val progress = stringResource(R.string.core_ui_pin_entered, entered, max)
+    Row(
+        modifier = modifier.semantics {
+            contentDescription = name
+            stateDescription = progress
+            liveRegion = LiveRegionMode.Polite
+        },
+        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+    ) {
         repeat(max) { index ->
             val filled = index < entered
             val color = when {
@@ -97,7 +111,7 @@ fun PinKeypad(
                 onDigit('0')
             }
             FilledTonalIconButton(onClick = onBackspace, enabled = enabled, modifier = Modifier.size(KEY_SIZE.dp)) {
-                Icon(Lucide.Delete, contentDescription = null)
+                Icon(Lucide.Delete, contentDescription = stringResource(R.string.core_ui_pin_backspace))
             }
         }
     }
@@ -111,6 +125,8 @@ private fun Key(text: String, enabled: Boolean, onClick: () -> Unit) {
 }
 
 private const val KEY_SIZE = 72
+private const val CODE_BOX_WIDTH = 44
+private const val CODE_BOX_HEIGHT = 52
 
 /**
  * Six boxes for a TOTP code (docs/03 §3.2): one text field styled as boxes, so paste and autofill work; calls
@@ -127,17 +143,25 @@ fun CodeField(
     onComplete: (String) -> Unit = {},
 ) {
     LaunchedEffect(code) { if (code.length == length) onComplete(code) }
+    val name = stringResource(R.string.core_ui_code_field)
+    val progress = stringResource(R.string.core_ui_pin_entered, code.length, length)
     BasicTextField(
         value = code,
         onValueChange = { typed -> onCodeChange(typed.filter { it.isDigit() }.take(length)) },
         modifier = modifier
             .autoFocusOnce()
-            .semantics { contentDescription = code },
+            .semantics {
+                contentDescription = name
+                stateDescription = progress
+            },
         enabled = enabled,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
         decorationBox = {
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            Row(
+                modifier = Modifier.widthIn(max = CODE_BOX_WIDTH.dp * length + Spacing.sm * (length - 1)),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+            ) {
                 repeat(length) { index ->
                     val digit = code.getOrNull(index)?.toString().orEmpty()
                     val active = index == code.length
@@ -148,8 +172,8 @@ fun CodeField(
                     }
                     Box(
                         modifier = Modifier
-                            .width(44.dp)
-                            .size(44.dp, 52.dp)
+                            .weight(1f)
+                            .heightIn(min = CODE_BOX_HEIGHT.dp)
                             .clip(MaterialTheme.shapes.medium)
                             .border(if (active) 2.dp else 1.dp, border, MaterialTheme.shapes.medium),
                         contentAlignment = Alignment.Center,

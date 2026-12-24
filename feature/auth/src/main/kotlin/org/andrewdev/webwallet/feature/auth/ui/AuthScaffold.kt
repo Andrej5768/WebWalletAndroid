@@ -38,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -51,6 +52,7 @@ import com.composables.icons.lucide.SunMoon
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import org.andrewdev.webwallet.core.ui.Logo
 import org.andrewdev.webwallet.core.ui.WwCard
+import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.auth.R
 
 const val PRIVACY_URL = "https://wallet.andrew-dev.org/privacy"
@@ -96,7 +98,12 @@ fun AuthScaffold(
         Spacer(Modifier.height(Spacing.lg))
         Logo()
         Spacer(Modifier.height(Spacing.lg))
-        Text(title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+        Text(
+            title,
+            style = MaterialTheme.typography.headlineSmall,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.sectionHeading(),
+        )
         if (subtitle != null) {
             Spacer(Modifier.height(Spacing.xs))
             Text(
@@ -146,7 +153,12 @@ fun EmailField(
         isError = error != null,
         supportingText = error?.let { { Text(it) } },
         singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = imeAction),
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.None,
+            autoCorrectEnabled = false,
+            keyboardType = KeyboardType.Email,
+            imeAction = imeAction,
+        ),
         keyboardActions = KeyboardActions(onDone = { onDone() }),
         modifier = modifier
             .fillMaxWidth()
@@ -175,7 +187,11 @@ fun PasswordField(
         supportingText = (error ?: supporting)?.let { { Text(it) } },
         singleLine = true,
         visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = imeAction),
+        keyboardOptions = KeyboardOptions(
+            autoCorrectEnabled = false,
+            keyboardType = KeyboardType.Password,
+            imeAction = imeAction,
+        ),
         keyboardActions = KeyboardActions(onDone = { onDone() }, onNext = { onDone() }),
         trailingIcon = {
             IconButton(onClick = { visible = !visible }) {

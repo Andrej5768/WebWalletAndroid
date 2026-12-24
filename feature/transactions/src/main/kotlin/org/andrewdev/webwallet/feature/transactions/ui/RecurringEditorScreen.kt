@@ -8,9 +8,11 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -26,7 +28,6 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -40,6 +41,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -54,8 +58,10 @@ import org.andrewdev.webwallet.core.ui.AccountTypeIcon
 import org.andrewdev.webwallet.core.ui.ConfirmDialog
 import org.andrewdev.webwallet.core.ui.DatePickerDialogOf
 import org.andrewdev.webwallet.core.ui.MoneyField
+import org.andrewdev.webwallet.core.ui.SwitchRow
 import org.andrewdev.webwallet.core.ui.formatters
 import org.andrewdev.webwallet.core.ui.message
+import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.transactions.EndMode
 import org.andrewdev.webwallet.feature.transactions.R
 import org.andrewdev.webwallet.feature.transactions.RecurringEditorCallbacks
@@ -190,6 +196,10 @@ private fun TemplateFields(state: RecurringEditorUiState, callbacks: RecurringEd
         isError = state.nameMissing || "name" in state.fieldErrors,
         supportingText = (state.fieldErrors["name"] ?: required.takeIf { state.nameMissing })?.let { { Text(it) } },
         singleLine = true,
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.Sentences,
+            imeAction = ImeAction.Next,
+        ),
         modifier = Modifier.fillMaxWidth(),
     )
     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
@@ -236,14 +246,17 @@ private fun TemplateFields(state: RecurringEditorUiState, callbacks: RecurringEd
         )
     }
     SwitchRow(
-        text = stringResource(R.string.feature_transactions_recurring_variable),
+        label = stringResource(R.string.feature_transactions_recurring_variable),
         checked = state.variableAmount,
-        onChange = callbacks.onVariableChange,
+        onCheckedChange = callbacks.onVariableChange,
+        style = MaterialTheme.typography.bodyMedium,
     )
     if (!state.isTransfer) {
         PickerField(
             label = stringResource(R.string.feature_transactions_form_category),
-            value = state.categories.flatMap { it.flatten() }.firstOrNull { it.id == state.categoryId }?.name.orEmpty(),
+            value = remember(state.categories, state.categoryId) {
+                state.categories.flatMap { it.flatten() }.firstOrNull { it.id == state.categoryId }?.name.orEmpty()
+            },
             onClick = { pickCategory = true },
         )
         OutlinedTextField(
@@ -251,6 +264,10 @@ private fun TemplateFields(state: RecurringEditorUiState, callbacks: RecurringEd
             onValueChange = callbacks.onPayeeChange,
             label = { Text(stringResource(R.string.feature_transactions_form_payee)) },
             singleLine = true,
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Words,
+                imeAction = ImeAction.Next,
+            ),
             modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -258,6 +275,7 @@ private fun TemplateFields(state: RecurringEditorUiState, callbacks: RecurringEd
         value = state.comment,
         onValueChange = callbacks.onCommentChange,
         label = { Text(stringResource(R.string.feature_transactions_form_comment)) },
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         modifier = Modifier.fillMaxWidth(),
     )
     pickAccount?.let { forSource ->
@@ -314,7 +332,10 @@ private fun ScheduleFields(state: RecurringEditorUiState, callbacks: RecurringEd
             onValueChange = callbacks.onIntervalChange,
             label = { Text(stringResource(R.string.feature_transactions_recurring_every)) },
             singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Number,
+                imeAction = numberFieldAction(state, afterInterval = true),
+            ),
             modifier = Modifier.width(INTERVAL_FIELD_WIDTH),
         )
         Text(unitName(state.frequency, state.interval), style = MaterialTheme.typography.bodyLarge)
@@ -336,7 +357,10 @@ private fun ScheduleFields(state: RecurringEditorUiState, callbacks: RecurringEd
                 label = { Text(stringResource(R.string.feature_transactions_recurring_day_of_month)) },
                 supportingText = { Text(stringResource(R.string.feature_transactions_recurring_short_months)) },
                 singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Number,
+                    imeAction = numberFieldAction(state, afterInterval = false),
+                ),
                 modifier = Modifier.width(INTERVAL_FIELD_WIDTH),
             )
         }
@@ -394,7 +418,7 @@ private fun ScheduleFields(state: RecurringEditorUiState, callbacks: RecurringEd
             onValueChange = callbacks.onCountChange,
             label = { Text(stringResource(R.string.feature_transactions_recurring_count_label)) },
             singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
             modifier = Modifier.width(INTERVAL_FIELD_WIDTH),
         )
     }
@@ -416,6 +440,12 @@ private fun ScheduleFields(state: RecurringEditorUiState, callbacks: RecurringEd
             pickEnd = false
         }, onDismiss = { pickEnd = false })
     }
+}
+
+/** The last number field of the schedule closes the keyboard, the ones before it lead to the next. */
+private fun numberFieldAction(state: RecurringEditorUiState, afterInterval: Boolean): ImeAction {
+    val dayFollows = afterInterval && state.frequency == Frequency.MONTHLY
+    return if (dayFollows || state.endMode == EndMode.COUNT) ImeAction.Next else ImeAction.Done
 }
 
 @Composable
@@ -455,25 +485,18 @@ private fun ModeFields(state: RecurringEditorUiState, callbacks: RecurringEditor
 @Composable
 private fun ModeRow(selected: Boolean, title: String, hint: String, onClick: () -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RadioButton(selected = selected, onClick = onClick)
+        // The row is the control; the padding keeps the place the button's own touch area took
+        RadioButton(selected = selected, onClick = null, modifier = Modifier.padding(RADIO_INSET))
         Column {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-    }
-}
-
-@Composable
-private fun SwitchRow(text: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().clickable { onChange(!checked) },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = onChange)
     }
 }
 
@@ -483,7 +506,7 @@ private fun SectionTitle(text: String) {
         text,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = Spacing.sm),
+        modifier = Modifier.sectionHeading().padding(top = Spacing.sm),
     )
 }
 
@@ -515,7 +538,7 @@ private fun PickerField(
             disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
             disabledLeadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
         ),
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick),
     )
 }
 
@@ -559,6 +582,7 @@ private fun endModeName(mode: EndMode): String = stringResource(
 )
 
 private val INTERVAL_FIELD_WIDTH = 120.dp
+private val RADIO_INSET = 14.dp
 private const val PREVIEW_DATES = 3
 private const val LEAP_YEAR = 2024
 private const val MAX_TOLERANCE = 50f

@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -37,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -68,8 +71,10 @@ import org.andrewdev.webwallet.core.ui.SkeletonList
 import org.andrewdev.webwallet.core.ui.StaleBanner
 import org.andrewdev.webwallet.core.ui.WarnCard
 import org.andrewdev.webwallet.core.ui.WwCard
+import org.andrewdev.webwallet.core.ui.expandable
 import org.andrewdev.webwallet.core.ui.formatters
 import org.andrewdev.webwallet.core.ui.rememberErrorReporter
+import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.accounts.AccountGroupRow
 import org.andrewdev.webwallet.feature.accounts.AccountsUiState
 import org.andrewdev.webwallet.feature.accounts.AccountsViewModel
@@ -279,19 +284,22 @@ private fun GroupHeader(row: AccountGroupRow, baseCurrency: String, onToggle: ()
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onToggle)
+            .heightIn(min = 48.dp)
+            .expandable(expanded = !row.collapsed, onToggle = onToggle)
             .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             if (row.collapsed) Lucide.ChevronRight else Lucide.ChevronDown,
-            contentDescription = stringResource(
-                if (row.collapsed) R.string.feature_accounts_expand else R.string.feature_accounts_collapse,
-            ),
+            contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.padding(Spacing.xs))
-        Text(groupName(row.group), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+        Text(
+            groupName(row.group),
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.weight(1f).sectionHeading(),
+        )
         row.totalInBase?.let { total ->
             Amount(
                 total,
@@ -344,8 +352,16 @@ private fun AccountRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .combinedClickable(onClick = onClick, onLongClick = onMenu)
-            .padding(start = Spacing.lg, end = Spacing.xs, top = Spacing.sm, bottom = Spacing.sm),
+            .heightIn(min = 48.dp)
+            .combinedClickable(
+                role = Role.Button,
+                onClickLabel = stringResource(R.string.feature_accounts_open_transactions),
+                onLongClickLabel = stringResource(R.string.feature_accounts_actions),
+                onClick = onClick,
+                onLongClick = onMenu,
+            )
+            // The menu button is a full 48dp target, so it brings most of the row's height itself.
+            .padding(start = Spacing.lg, end = Spacing.xs, top = Spacing.xs, bottom = Spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
@@ -385,7 +401,7 @@ private fun AccountRow(
                 )
             }
         }
-        IconButton(onClick = onMenu) {
+        IconButton(onClick = onMenu, modifier = Modifier.size(48.dp)) {
             Icon(Lucide.EllipsisVertical, contentDescription = stringResource(R.string.feature_accounts_actions))
         }
     }
@@ -405,13 +421,14 @@ private fun DebtsSection(people: List<DebtPerson>, onPerson: (DebtPerson) -> Uni
         Text(
             stringResource(R.string.feature_accounts_debts_title),
             style = MaterialTheme.typography.titleSmall,
-            modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+            modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm).sectionHeading(),
         )
         (open + if (showSettled) settled else emptyList()).forEach { person ->
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { onPerson(person) }
+                    .heightIn(min = 48.dp)
+                    .clickable(role = Role.Button) { onPerson(person) }
                     .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

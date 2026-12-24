@@ -2,7 +2,6 @@ package org.andrewdev.webwallet.feature.reports.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -40,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -48,6 +50,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.composables.icons.lucide.ChevronDown
 import com.composables.icons.lucide.ChevronRight
 import com.composables.icons.lucide.Lucide
+import org.andrewdev.webwallet.core.common.staggerDelayMillis
 import org.andrewdev.webwallet.core.data.CacheState
 import org.andrewdev.webwallet.core.designsystem.theme.PaletteColor
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
@@ -142,7 +145,7 @@ fun ReportsScreen(
                     contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.sm),
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                 ) {
-                    items(PeriodPreset.entries) { preset ->
+                    items(PeriodPreset.entries, key = { it.name }) { preset ->
                         FilterChip(
                             selected = state.preset == preset,
                             onClick = {
@@ -232,7 +235,7 @@ internal fun Unconverted(currencies: List<String>) {
 private fun SpendingReportView(report: SpendingReport, state: ReportsUiState, actions: ReportsActions) {
     var selected by remember { mutableStateOf<Int?>(null) }
     var expanded by remember { mutableStateOf<Set<Long>>(emptySet()) }
-    val dark = isSystemInDarkTheme()
+    val dark = WwTheme.isDark
     val currency = report.currency.code
     val f = formatters
     val top = report.categories.take(TOP_SLICES)
@@ -272,11 +275,11 @@ private fun SpendingReportView(report: SpendingReport, state: ReportsUiState, ac
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            Amount(report.total, currency, compact = true)
+                            Amount(report.total, currency, compact = true, animated = true)
                         }
                     }
                     Spacer(Modifier.width(Spacing.md))
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                    Column(modifier = Modifier.weight(1f)) {
                         top.forEachIndexed { index, c ->
                             LegendRow(c.name, colorOf(c), f.money.formatPercent(c.share, 0), selected == index) {
                                 selected = index.takeIf { selected != index }
@@ -301,10 +304,11 @@ private fun SpendingReportView(report: SpendingReport, state: ReportsUiState, ac
                 }
             }
         }
-        report.categories.forEach { category ->
+        report.categories.forEachIndexed { index, category ->
             item(key = category.categoryId) {
                 SpendingRow(
                     row = category,
+                    index = index,
                     category = state.categoriesById[category.categoryId],
                     currency = currency,
                     expandable = category.children.isNotEmpty(),
@@ -317,9 +321,10 @@ private fun SpendingReportView(report: SpendingReport, state: ReportsUiState, ac
                 )
             }
             if (category.categoryId in expanded) {
-                items(category.children, key = { "child-${it.categoryId}" }) { child ->
+                itemsIndexed(category.children, key = { _, row -> "child-${row.categoryId}" }) { childIndex, child ->
                     SpendingRow(
                         row = child,
+                        index = childIndex,
                         category = state.categoriesById[child.categoryId],
                         currency = currency,
                         expandable = false,
@@ -348,7 +353,10 @@ private fun SpendingReportView(report: SpendingReport, state: ReportsUiState, ac
 @Composable
 private fun LegendRow(name: String, color: Color, share: String, selected: Boolean, onClick: () -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = TOUCH_TARGET)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(modifier = Modifier.padding(end = Spacing.xs).size(DOT).background(color, CircleShape))
@@ -368,6 +376,7 @@ private fun LegendRow(name: String, color: Color, share: String, selected: Boole
 @Suppress("LongParameterList")
 private fun SpendingRow(
     row: CategorySpending,
+    index: Int,
     category: Category?,
     currency: String,
     expandable: Boolean,
@@ -380,7 +389,12 @@ private fun SpendingRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = if (indent) Spacing.xl else 0.dp)
-            .clickable(onClick = onOpen)
+            .clickable(
+                role = Role.Button,
+                onClickLabel = stringResource(R.string.feature_reports_show_transactions),
+                onClick = onOpen,
+            )
+            .heightIn(min = TOUCH_TARGET)
             .padding(vertical = Spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -396,7 +410,12 @@ private fun SpendingRow(
                 )
                 Amount(row.amount, currency)
             }
-            ProgressBar(share = row.share.toFloat(), modifier = Modifier.padding(top = Spacing.xs), height = 4.dp)
+            ProgressBar(
+                share = row.share.toFloat(),
+                modifier = Modifier.padding(top = Spacing.xs),
+                height = 4.dp,
+                delayMillis = staggerDelayMillis(index),
+            )
         }
         if (expandable) {
             IconButton(onClick = onToggle) {
@@ -418,6 +437,7 @@ private fun SpendingRow(
 private fun IncomeExpenseView(report: IncomeExpenseReport) {
     val f = formatters
     val currency = report.currency.code
+    val newestFirst = remember(report) { report.months.reversed() }
     if (report.months.isEmpty()) {
         EmptyState(title = stringResource(R.string.feature_reports_empty))
         return
@@ -432,15 +452,15 @@ private fun IncomeExpenseView(report: IncomeExpenseReport) {
             WwCard {
                 Row(modifier = Modifier.fillMaxWidth()) {
                     Figure(label = stringResource(R.string.feature_reports_income), modifier = Modifier.weight(1f)) {
-                        Amount(report.income, currency, color = WwTheme.colors.income)
+                        Amount(report.income, currency, color = WwTheme.colors.income, animated = true)
                     }
                     Figure(label = stringResource(R.string.feature_reports_expense), modifier = Modifier.weight(1f)) {
-                        Amount(report.expense, currency, color = WwTheme.colors.expense)
+                        Amount(report.expense, currency, color = WwTheme.colors.expense, animated = true)
                     }
                 }
                 Row(modifier = Modifier.fillMaxWidth()) {
                     Figure(label = stringResource(R.string.feature_reports_net), modifier = Modifier.weight(1f)) {
-                        Amount(report.net, currency, tone = AmountTone.BySign, signed = true)
+                        Amount(report.net, currency, tone = AmountTone.BySign, signed = true, animated = true)
                     }
                     Figure(
                         label = stringResource(R.string.feature_reports_savings_rate),
@@ -470,7 +490,7 @@ private fun IncomeExpenseView(report: IncomeExpenseReport) {
                 }
             }
         }
-        items(report.months.reversed(), key = { it.month }) { month ->
+        items(newestFirst, key = { it.month }) { month ->
             Row(
                 modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.xs),
                 verticalAlignment = Alignment.CenterVertically,
@@ -544,7 +564,7 @@ private fun NetWorthView(report: NetWorthReport) {
                         },
                         modifier = Modifier.weight(1f),
                     ) {
-                        Amount(last.assets, currency)
+                        Amount(last.assets, currency, animated = true)
                     }
                     Figure(
                         label = stringResource(R.string.feature_reports_debts),
@@ -553,11 +573,17 @@ private fun NetWorthView(report: NetWorthReport) {
                         },
                         modifier = Modifier.weight(1f),
                     ) {
-                        Amount(last.liabilities, currency)
+                        Amount(last.liabilities, currency, animated = true)
                     }
                 }
                 Figure(label = stringResource(R.string.feature_reports_net_worth), note = change { it.netWorth }) {
-                    Amount(last.netWorth, currency, style = WwTheme.type.amountL, tone = AmountTone.BySign)
+                    Amount(
+                        last.netWorth,
+                        currency,
+                        style = WwTheme.type.amountL,
+                        tone = AmountTone.BySign,
+                        animated = true,
+                    )
                 }
             }
         }
@@ -595,11 +621,15 @@ private fun PayeesView(report: PayeesReport, actions: ReportsActions) {
     val max = report.payees.maxOf { it.amount }
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(Spacing.lg)) {
         item { Unconverted(report.unconvertedCurrencies) }
-        itemsIndexed(report.payees) { index, payee ->
+        itemsIndexed(report.payees, key = { _, payee -> payee.payeeId }) { index, payee ->
             Row(
-                modifier = Modifier.fillMaxWidth().clickable {
-                    actions.openPayee(payee.payeeId, payee.name)
-                }.padding(vertical = Spacing.sm),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(
+                        role = Role.Button,
+                        onClickLabel = stringResource(R.string.feature_reports_show_transactions),
+                    ) { actions.openPayee(payee.payeeId, payee.name) }
+                    .padding(vertical = Spacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -639,6 +669,7 @@ private fun PayeesView(report: PayeesReport, actions: ReportsActions) {
                         },
                         modifier = Modifier.padding(top = Spacing.xs),
                         height = 4.dp,
+                        delayMillis = staggerDelayMillis(index),
                     )
                 }
             }
@@ -680,3 +711,4 @@ private const val MANY_MONTHS = 8
 private const val MONTH_LABEL = 3
 private val DOT = 10.dp
 private val RANK = 28.dp
+private val TOUCH_TARGET = 48.dp

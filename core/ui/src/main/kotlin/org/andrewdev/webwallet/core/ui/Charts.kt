@@ -16,11 +16,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import org.andrewdev.webwallet.core.common.revealedSweep
 import org.andrewdev.webwallet.core.designsystem.theme.WwTheme
 
 /** One line of a [LineChart]. */
@@ -39,7 +42,8 @@ data class ChartMarker(val value: Float, val color: Color, val dashed: Boolean =
 
 /**
  * A plain line chart (docs/05 §5): lines over an evenly spaced x axis, optional horizontal markers, a grid of four
- * lines. Tap-to-inspect comes from the caller, which knows what the points mean.
+ * lines. Tap-to-inspect comes from the caller, which knows what the points mean. The lines are revealed from left
+ * to right when the chart arrives or its data changes; the grid and the markers stand still.
  */
 @Composable
 @Suppress("CyclomaticComplexMethod")
@@ -60,6 +64,7 @@ fun LineChart(
     val min = all.minOrNull() ?: 0f
     val max = all.maxOrNull() ?: 1f
     val span = (max - min).takeIf { it > 0f } ?: 1f
+    val arrival = rememberArrival(lines)
     Canvas(
         modifier = modifier
             .fillMaxWidth()
@@ -81,39 +86,48 @@ fun LineChart(
             )
         }
         val step = size.width / (count - 1).coerceAtLeast(1)
-        lines.forEach { line ->
-            if (line.values.size < 2) return@forEach
-            val path = Path()
-            line.values.forEachIndexed { index, value ->
-                val point = Offset(step * (line.offset + index), y(value))
-                if (index == 0) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
-            }
-            if (line.filled) {
-                val fill = Path().apply {
-                    addPath(path)
-                    lineTo(step * (line.offset + line.values.size - 1), size.height)
-                    lineTo(step * line.offset, size.height)
-                    close()
-                }
-                drawPath(fill, line.color.copy(alpha = FILL_ALPHA))
-            }
-            drawPath(
-                path,
-                line.color,
-                style = Stroke(
-                    width = LINE_WIDTH,
-                    cap = StrokeCap.Round,
-                    pathEffect = if (line.dashed) PathEffect.dashPathEffect(floatArrayOf(DASH, DASH)) else null,
-                ),
-            )
+        val revealed = arrival.value
+        // The stroke overhangs the canvas by half its width; the clip must not cut it once the chart has arrived
+        val right = if (revealed >= 1f) size.width + LINE_WIDTH else size.width * revealed
+        clipRect(left = -LINE_WIDTH, top = -LINE_WIDTH, right = right, bottom = size.height + LINE_WIDTH) {
+            lines.forEach { line -> if (line.values.size >= 2) drawLine(line, step, ::y) }
         }
     }
+}
+
+private fun DrawScope.drawLine(line: ChartLine, step: Float, y: (Float) -> Float) {
+    val path = Path()
+    line.values.forEachIndexed { index, value ->
+        val point = Offset(step * (line.offset + index), y(value))
+        if (index == 0) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
+    }
+    if (line.filled) {
+        val fill = Path().apply {
+            addPath(path)
+            lineTo(step * (line.offset + line.values.size - 1), size.height)
+            lineTo(step * line.offset, size.height)
+            close()
+        }
+        drawPath(fill, line.color.copy(alpha = FILL_ALPHA))
+    }
+    drawPath(
+        path,
+        line.color,
+        style = Stroke(
+            width = LINE_WIDTH,
+            cap = StrokeCap.Round,
+            pathEffect = if (line.dashed) PathEffect.dashPathEffect(floatArrayOf(DASH, DASH)) else null,
+        ),
+    )
 }
 
 /** One group of a [ColumnChart]: the values side by side at one x position. */
 data class ChartColumn(val values: List<Float>, val label: String)
 
-/** Columns per period (docs/05 §5), the series coloured in order; negative values hang below the zero line. */
+/**
+ * Columns per period (docs/05 §5), the series coloured in order; negative values hang below the zero line. The
+ * columns grow from the zero line when the chart arrives or its data changes.
+ */
 @Composable
 fun ColumnChart(
     columns: List<ChartColumn>,
@@ -129,6 +143,7 @@ fun ColumnChart(
     val min = all.min()
     val max = all.max()
     val span = (max - min).takeIf { it > 0f } ?: 1f
+    val arrival = rememberArrival(columns)
     Canvas(
         modifier = modifier
             .fillMaxWidth()
@@ -136,6 +151,7 @@ fun ColumnChart(
             .let { if (description != null) it.semantics { contentDescription = description } else it },
     ) {
         fun y(value: Float) = size.height - (value - min) / span * size.height
+        val grown = arrival.value
         val zero = y(0f)
         drawLine(grid, Offset(0f, zero), Offset(size.width, zero), GRID_WIDTH)
         if (columns.isEmpty()) return@Canvas
@@ -145,8 +161,9 @@ fun ColumnChart(
         columns.forEachIndexed { index, column ->
             val left = slot * index + slot * (1 - BAR_SHARE) / 2
             column.values.forEachIndexed { s, value ->
-                val top = minOf(y(value), zero)
-                val h = kotlin.math.abs(y(value) - zero)
+                val end = zero + (y(value) - zero) * grown
+                val top = minOf(end, zero)
+                val h = kotlin.math.abs(end - zero)
                 drawRect(colors[s % colors.size], Offset(left + bar * s, top), Size(bar * BAR_GAP, h))
             }
             if (index == selected) {
@@ -156,7 +173,7 @@ fun ColumnChart(
     }
 }
 
-/** A ring with the share filled (docs/05 §5), the text in the middle. */
+/** A ring with the share filled (docs/05 §5), the text in the middle; the share sweeps in when the ring arrives. */
 @Composable
 fun RingProgress(
     share: Float,
@@ -167,6 +184,7 @@ fun RingProgress(
     label: String? = null,
 ) {
     val track = MaterialTheme.colorScheme.surfaceVariant
+    val arrival = rememberArrival(Unit)
     Box(modifier = modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(modifier = Modifier.size(size)) {
             val stroke = Stroke(width = thickness.toPx(), cap = StrokeCap.Round)
@@ -176,7 +194,7 @@ fun RingProgress(
             drawArc(
                 color,
                 START_ANGLE,
-                FULL_SWEEP * share.coerceIn(0f, 1f),
+                FULL_SWEEP * share.coerceIn(0f, 1f) * arrival.value,
                 false,
                 Offset(inset, inset),
                 arc,
@@ -201,7 +219,10 @@ private const val START_ANGLE = -90f
 /** One slice of a [DonutChart]. */
 data class DonutSlice(val value: Float, val color: Color)
 
-/** A ring split into shares (docs/05 §5), the selected slice drawn a little thicker; the text sits in the middle. */
+/**
+ * A ring split into shares (docs/05 §5), the selected slice drawn a little thicker; the text sits in the middle.
+ * The slices sweep round from the top when the chart arrives or its data changes.
+ */
 @Composable
 fun DonutChart(
     slices: List<DonutSlice>,
@@ -213,6 +234,7 @@ fun DonutChart(
 ) {
     val total = slices.sumOf { it.value.toDouble() }.toFloat().takeIf { it > 0f } ?: 1f
     val track = MaterialTheme.colorScheme.surfaceVariant
+    val arrival = rememberArrival(slices)
     Box(modifier = modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(modifier = Modifier.size(size)) {
             val stroke = thickness.toPx()
@@ -220,13 +242,14 @@ fun DonutChart(
             val arc = Size(this.size.width - inset * 2, this.size.height - inset * 2)
             drawArc(track, 0f, FULL_SWEEP, false, Offset(inset, inset), arc, style = Stroke(width = stroke))
             var start = START_ANGLE
+            val limit = START_ANGLE + FULL_SWEEP * arrival.value
             slices.forEachIndexed { index, slice ->
                 val sweep = FULL_SWEEP * slice.value / total
                 val width = if (index == selected) stroke + SELECTED_EXTRA * 2 else stroke
                 drawArc(
                     slice.color,
                     start,
-                    sweep - SLICE_GAP,
+                    revealedSweep(start, sweep - SLICE_GAP, limit),
                     false,
                     Offset(inset, inset),
                     arc,

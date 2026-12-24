@@ -1,13 +1,14 @@
 package org.andrewdev.webwallet.feature.goals.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
@@ -18,15 +19,18 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import org.andrewdev.webwallet.core.datastore.CalculatorInputs
 import org.andrewdev.webwallet.core.datastore.FireInputs
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
@@ -41,9 +45,11 @@ import org.andrewdev.webwallet.core.ui.ColumnChart
 import org.andrewdev.webwallet.core.ui.Figure
 import org.andrewdev.webwallet.core.ui.LineChart
 import org.andrewdev.webwallet.core.ui.ProgressBar
+import org.andrewdev.webwallet.core.ui.SwitchRow
 import org.andrewdev.webwallet.core.ui.WarnCard
 import org.andrewdev.webwallet.core.ui.WwCard
 import org.andrewdev.webwallet.core.ui.formatters
+import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.goals.Calculators
 import org.andrewdev.webwallet.feature.goals.GoalsUiState
 import org.andrewdev.webwallet.feature.goals.GoalsViewModel
@@ -72,6 +78,8 @@ private fun Money(amount: Double, currency: String, big: Boolean = false) {
         currency,
         style = if (big) WwTheme.type.amountL else WwTheme.type.amountM,
         decimals = 0,
+        // Only the result of a calculator counts up; the rows under it stay still
+        animated = big,
     )
 }
 
@@ -82,6 +90,7 @@ private fun NumberField(
     onChange: (String) -> Unit,
     suffix: String? = null,
     hint: String? = null,
+    imeAction: ImeAction = ImeAction.Next,
 ) {
     OutlinedTextField(
         value = value,
@@ -90,7 +99,7 @@ private fun NumberField(
         suffix = suffix?.let { { Text(it) } },
         supportingText = hint?.let { { Text(it) } },
         singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = imeAction),
         modifier = Modifier.fillMaxWidth(),
     )
 }
@@ -139,7 +148,7 @@ internal fun FireTab(state: GoalsUiState.Content, save: SaveInputs) {
                     Text(
                         stringResource(R.string.feature_goals_fire_inputs),
                         style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).sectionHeading(),
                     )
                     TextButton(onClick = { save { it.copy(fire = FireInputs()) } }) {
                         Text(stringResource(R.string.feature_goals_fire_reset))
@@ -190,6 +199,7 @@ internal fun FireTab(state: GoalsUiState.Content, save: SaveInputs) {
                             f.money.formatPercent(BigDecimal(savingsRate), 0),
                         )
                     },
+                    imeAction = ImeAction.Done,
                 )
             }
         }
@@ -237,6 +247,7 @@ internal fun FireTab(state: GoalsUiState.Content, save: SaveInputs) {
                 Text(
                     stringResource(R.string.feature_goals_fire_projection),
                     style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.sectionHeading(),
                 )
                 LineChart(
                     lines = listOf(
@@ -311,7 +322,9 @@ internal fun FymTab(state: GoalsUiState.Content, save: SaveInputs) {
     val currency = state.baseCurrency
     val inputs = state.calculators.fym
     val averages = state.averages
-    val list = state.accounts.filter { it.type != AccountType.CREDIT_CARD && it.type != AccountType.LOAN }
+    val list = remember(state.accounts) {
+        state.accounts.filter { it.type != AccountType.CREDIT_CARD && it.type != AccountType.LOAN }
+    }
     fun liquidOf(account: Account) = inputs.accounts[account.id] ?: (account.type in GoalsViewModel.LIQUID_BY_DEFAULT)
     val liquid = list.filter(::liquidOf).sumOf { maxOf(0.0, it.balanceInBase?.toDouble() ?: 0.0) }
     val incomplete = list.filter(::liquidOf).any { it.balanceInBase == null }
@@ -326,7 +339,11 @@ internal fun FymTab(state: GoalsUiState.Content, save: SaveInputs) {
         ShortHistory(averages.months)
         WwCard {
             Column(modifier = Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                Text(stringResource(R.string.feature_goals_fym_title), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(R.string.feature_goals_fym_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.sectionHeading(),
+                )
                 Text(
                     stringResource(R.string.feature_goals_fym_subtitle),
                     style = MaterialTheme.typography.bodySmall,
@@ -386,6 +403,7 @@ internal fun FymTab(state: GoalsUiState.Content, save: SaveInputs) {
                     } else {
                         null
                     },
+                    imeAction = ImeAction.Done,
                 )
                 if (inputs.expenses != null) {
                     TextButton(onClick = { save { it.copy(fym = it.fym.copy(expenses = null)) } }) {
@@ -440,16 +458,16 @@ internal fun FymTab(state: GoalsUiState.Content, save: SaveInputs) {
                 Text(
                     stringResource(R.string.feature_goals_fym_liquid_title),
                     style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.sectionHeading(),
                 )
                 list.forEach { account ->
                     Row(
-                        modifier = Modifier.fillMaxWidth().clickable {
-                            save {
-                                it.copy(
-                                    fym = it.fym.copy(accounts = it.fym.accounts + (account.id to !liquidOf(account))),
-                                )
-                            }
-                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = ROW)
+                            .toggleable(value = liquidOf(account), role = Role.Checkbox) { on ->
+                                save { it.copy(fym = it.fym.copy(accounts = it.fym.accounts + (account.id to on))) }
+                            },
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Checkbox(checked = liquidOf(account), onCheckedChange = null)
@@ -491,6 +509,7 @@ internal fun CalculatorTab(state: GoalsUiState.Content, save: SaveInputs) {
                 Text(
                     stringResource(R.string.feature_goals_calc_parameters),
                     style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.sectionHeading(),
                 )
                 NumberField(
                     stringResource(R.string.feature_goals_calc_initial),
@@ -540,14 +559,13 @@ internal fun CalculatorTab(state: GoalsUiState.Content, save: SaveInputs) {
                     v.inflation.orEmpty(),
                     { x -> save { it.copy(compound = it.compound.copy(inflation = x)) } },
                     "%",
+                    imeAction = ImeAction.Done,
                 )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.feature_goals_calc_real), modifier = Modifier.weight(1f))
-                    Switch(
-                        checked = v.real,
-                        onCheckedChange = { on -> save { it.copy(compound = it.compound.copy(real = on)) } },
-                    )
-                }
+                SwitchRow(
+                    label = stringResource(R.string.feature_goals_calc_real),
+                    checked = v.real,
+                    onCheckedChange = { on -> save { it.copy(compound = it.compound.copy(real = on)) } },
+                )
             }
         }
         WwCard {
@@ -583,6 +601,7 @@ internal fun CalculatorTab(state: GoalsUiState.Content, save: SaveInputs) {
                     Text(
                         stringResource(R.string.feature_goals_calc_by_year),
                         style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.sectionHeading(),
                     )
                     ColumnChart(
                         columns = result.rows.map {
@@ -625,4 +644,5 @@ private const val PERCENT = 100.0
 private const val DEFAULT_RATE = 4.0
 private const val DEFAULT_RETURN = 5.0
 private const val FEW_MONTHS = 3
+private val ROW = 48.dp
 private val FYM_TARGETS = listOf(6, 12, 24)

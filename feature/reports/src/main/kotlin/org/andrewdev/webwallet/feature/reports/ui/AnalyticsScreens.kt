@@ -1,6 +1,5 @@
 package org.andrewdev.webwallet.feature.reports.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -16,7 +15,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SecondaryScrollableTabRow
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,7 +27,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import org.andrewdev.webwallet.core.common.staggerDelayMillis
 import org.andrewdev.webwallet.core.designsystem.theme.PaletteColor
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import org.andrewdev.webwallet.core.designsystem.theme.WwTheme
@@ -49,8 +50,10 @@ import org.andrewdev.webwallet.core.ui.DatePickerDialogOf
 import org.andrewdev.webwallet.core.ui.Figure
 import org.andrewdev.webwallet.core.ui.LineChart
 import org.andrewdev.webwallet.core.ui.ProgressBar
+import org.andrewdev.webwallet.core.ui.SwitchRow
 import org.andrewdev.webwallet.core.ui.WwCard
 import org.andrewdev.webwallet.core.ui.formatters
+import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.reports.AnalyticsTab
 import org.andrewdev.webwallet.feature.reports.AnalyticsUiState
 import org.andrewdev.webwallet.feature.reports.ComparePeriods
@@ -120,6 +123,7 @@ private fun CashFlowView(report: IncomeExpenseReport) {
             RoundingMode.HALF_UP,
         )
     }
+    val newestFirst = remember(report) { report.months.reversed() }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(Spacing.lg),
@@ -135,6 +139,7 @@ private fun CashFlowView(report: IncomeExpenseReport) {
                     Text(
                         stringResource(R.string.feature_reports_cash_flow_title),
                         style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.sectionHeading(),
                     )
                     Text(
                         stringResource(R.string.feature_reports_cash_flow_subtitle),
@@ -176,7 +181,7 @@ private fun CashFlowView(report: IncomeExpenseReport) {
                 }
             }
         }
-        items(report.months.reversed(), key = { it.month }) { month ->
+        items(newestFirst, key = { it.month }) { month ->
             Row(
                 modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.xs),
                 verticalAlignment = Alignment.CenterVertically,
@@ -205,6 +210,7 @@ private fun CompareView(
     var picking by remember { mutableStateOf<Int?>(null) }
     val labelA = "${f.date.short(report.fromA, f.today)} – ${f.date.short(report.toA, f.today)}"
     val labelB = "${f.date.short(report.fromB, f.today)} – ${f.date.short(report.toB, f.today)}"
+    val biggestFirst = remember(report) { report.categories.sortedByDescending { it.change.abs() } }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(Spacing.lg),
@@ -230,15 +236,11 @@ private fun CompareView(
                     )
                 }
             }
-            Row(
-                modifier = Modifier.fillMaxWidth().clickable {
-                    onSameDate(!state.sameDate)
-                },
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(stringResource(R.string.feature_reports_compare_same_date), modifier = Modifier.weight(1f))
-                Switch(checked = state.sameDate, onCheckedChange = onSameDate)
-            }
+            SwitchRow(
+                label = stringResource(R.string.feature_reports_compare_same_date),
+                checked = state.sameDate,
+                onCheckedChange = onSameDate,
+            )
         }
         item { Unconverted(report.unconvertedCurrencies) }
         item {
@@ -249,14 +251,14 @@ private fun CompareView(
                         note = labelA,
                         modifier = Modifier.weight(1f),
                     ) {
-                        Amount(report.totalA, currency)
+                        Amount(report.totalA, currency, animated = true)
                     }
                     Figure(
                         label = stringResource(R.string.feature_reports_compare_period_b),
                         note = labelB,
                         modifier = Modifier.weight(1f),
                     ) {
-                        Amount(report.totalB, currency)
+                        Amount(report.totalB, currency, animated = true)
                     }
                 }
                 Figure(
@@ -268,6 +270,7 @@ private fun CompareView(
                         currency,
                         signed = true,
                         color = if (report.change.signum() > 0) WwTheme.colors.expense else WwTheme.colors.income,
+                        animated = true,
                     )
                 }
             }
@@ -282,6 +285,7 @@ private fun CompareView(
                         Text(
                             stringResource(R.string.feature_reports_compare_cumulative),
                             style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier.sectionHeading(),
                         )
                         Text(
                             stringResource(R.string.feature_reports_compare_cumulative_hint),
@@ -303,14 +307,18 @@ private fun CompareView(
             }
         }
         item {
-            Text(stringResource(R.string.feature_reports_compare_biggest), style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(R.string.feature_reports_compare_biggest),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.sectionHeading(),
+            )
             Text(
                 stringResource(R.string.feature_reports_compare_legend),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        items(report.categories.sortedByDescending { it.change.abs() }) { row ->
+        items(biggestFirst, key = { "category-${it.categoryId}" }) { row ->
             Row(
                 modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.xs),
                 verticalAlignment = Alignment.CenterVertically,
@@ -353,8 +361,11 @@ private fun CompareView(
 private fun TrendsView(report: TrendsReport, selection: Set<Long?>, onToggle: (Long?) -> Unit) {
     val f = formatters
     val currency = report.currency.code
-    val dark = androidx.compose.foundation.isSystemInDarkTheme()
-    val shown = report.categories.filter { it.categoryId in selection }
+    val dark = WwTheme.isDark
+    val shown = remember(report, selection) { report.categories.filter { it.categoryId in selection } }
+    val anomalies = remember(report) {
+        report.categories.flatMap { trend -> trend.anomalies.map { trend to it } }
+    }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(Spacing.lg),
@@ -370,6 +381,7 @@ private fun TrendsView(report: TrendsReport, selection: Set<Long?>, onToggle: (L
                     Text(
                         stringResource(R.string.feature_reports_trends_title),
                         style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.sectionHeading(),
                     )
                     Text(
                         stringResource(
@@ -405,14 +417,17 @@ private fun TrendsView(report: TrendsReport, selection: Set<Long?>, onToggle: (L
             }
         }
         item {
-            Text(stringResource(R.string.feature_reports_trends_anomalies), style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(R.string.feature_reports_trends_anomalies),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.sectionHeading(),
+            )
             Text(
                 stringResource(R.string.feature_reports_trends_anomalies_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        val anomalies = report.categories.flatMap { trend -> trend.anomalies.map { trend to it } }
         if (anomalies.isEmpty()) {
             item {
                 Text(
@@ -421,7 +436,7 @@ private fun TrendsView(report: TrendsReport, selection: Set<Long?>, onToggle: (L
                 )
             }
         }
-        items(anomalies) { (trend, anomaly) ->
+        items(anomalies, key = { "${it.first.categoryId}-${it.second.month}" }) { (trend, anomaly) ->
             Text(
                 stringResource(
                     R.string.feature_reports_trends_anomaly,
@@ -486,15 +501,15 @@ private fun SavingsView(
                             report.months.size,
                         ),
                         modifier = Modifier.weight(1f),
-                    ) { Amount(report.totalSaved, currency, tone = AmountTone.BySign) }
+                    ) { Amount(report.totalSaved, currency, tone = AmountTone.BySign, animated = true) }
                 }
                 Column(modifier = Modifier.padding(horizontal = Spacing.md).padding(bottom = Spacing.md)) {
-                    Text(
-                        stringResource(R.string.feature_reports_savings_target, f.money.formatPercent(target, 0)),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
+                    val targetLabel =
+                        stringResource(R.string.feature_reports_savings_target, f.money.formatPercent(target, 0))
+                    Text(targetLabel, style = MaterialTheme.typography.bodySmall)
                     Slider(
                         value = target.toFloat(),
+                        modifier = Modifier.semantics { contentDescription = targetLabel },
                         onValueChange = { onTarget(BigDecimal(it.toDouble()).setScale(2, RoundingMode.HALF_UP)) },
                         valueRange = TARGET_MIN..TARGET_MAX,
                         steps = TARGET_STEPS,
@@ -511,6 +526,7 @@ private fun SavingsView(
                     Text(
                         stringResource(R.string.feature_reports_savings_chart),
                         style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.sectionHeading(),
                     )
                     Text(
                         stringResource(R.string.feature_reports_savings_chart_hint),
@@ -549,6 +565,7 @@ private fun SavingsView(
                                 f.date.month(YearMonth.parse(last.month)),
                             ),
                             style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier.sectionHeading(),
                         )
                         Text(
                             stringResource(R.string.feature_reports_savings_rule_hint),
@@ -566,18 +583,21 @@ private fun SavingsView(
                                 needsWants.needs,
                                 currency,
                                 WwTheme.colors.expense,
+                                index = 0,
                             )
                             PartRow(
                                 stringResource(R.string.feature_reports_savings_wants),
                                 needsWants.wants,
                                 currency,
                                 MaterialTheme.colorScheme.primary,
+                                index = 1,
                             )
                             PartRow(
                                 stringResource(R.string.feature_reports_savings_savings_part),
                                 needsWants.savings,
                                 currency,
                                 WwTheme.colors.income,
+                                index = 2,
                             )
                             if (needsWants.unclassified.amount.signum() > 0) {
                                 PartRow(
@@ -585,6 +605,7 @@ private fun SavingsView(
                                     needsWants.unclassified,
                                     currency,
                                     WwTheme.colors.faint,
+                                    index = 3,
                                 )
                             }
                         }
@@ -600,6 +621,7 @@ private fun SavingsView(
                         Text(
                             stringResource(R.string.feature_reports_savings_destinations),
                             style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier.sectionHeading(),
                         )
                         Text(
                             stringResource(
@@ -648,6 +670,7 @@ private fun PartRow(
     part: NeedsWantsPart,
     currency: String,
     color: Color,
+    index: Int,
 ) {
     val f = formatters
     val goal = stringResource(R.string.feature_reports_savings_goal)
@@ -668,6 +691,7 @@ private fun PartRow(
             color = color,
             marker = part.target?.toFloat(),
             height = SMALL_BAR,
+            delayMillis = staggerDelayMillis(index),
         )
     }
 }

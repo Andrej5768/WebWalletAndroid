@@ -8,14 +8,19 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -31,7 +36,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
@@ -47,6 +54,7 @@ import org.andrewdev.webwallet.core.ui.WarnCard
 import org.andrewdev.webwallet.core.ui.WwCard
 import org.andrewdev.webwallet.core.ui.formatters
 import org.andrewdev.webwallet.core.ui.message
+import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.imports.BrokerFilter
 import org.andrewdev.webwallet.feature.imports.BrokerModel
 import org.andrewdev.webwallet.feature.imports.BrokerPreviewViewModel
@@ -68,7 +76,8 @@ fun BrokerPreviewRoute(id: String, onClose: () -> Unit, viewModel: BrokerPreview
         viewModel.discard()
         onClose()
     }
-    BackHandler(enabled = !state.confirming, onBack = leave)
+    // Leaving a preview drops it on the server; once it is imported there is nothing left to guard.
+    BackHandler(enabled = !state.confirming && state.result == null, onBack = leave)
     val result = state.result
     if (result != null) {
         ResultScreen(
@@ -143,6 +152,7 @@ private fun BrokerPreviewScreen(state: BrokerUiState, onBack: () -> Unit, viewMo
                     Text(
                         stringResource(R.string.feature_imports_broker_instruments),
                         style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.sectionHeading(),
                     )
                 }
                 items(preview.instruments, key = { "ticker:${it.ticker}" }) { ticker ->
@@ -249,7 +259,11 @@ private fun TickerCard(
 private fun BrokerFilters(state: BrokerUiState, viewModel: BrokerPreviewViewModel) {
     val fresh = state.preview?.operations.orEmpty().count { it.status == BrokerOperationStatus.NEW }
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        Text(stringResource(R.string.feature_imports_broker_rows), style = MaterialTheme.typography.titleSmall)
+        Text(
+            stringResource(R.string.feature_imports_broker_rows),
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.sectionHeading(),
+        )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             BrokerFilter.entries.forEach { filter ->
                 FilterChip(
@@ -259,13 +273,12 @@ private fun BrokerFilters(state: BrokerUiState, viewModel: BrokerPreviewViewMode
                 )
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(
-                checked = fresh > 0 && state.excluded.isEmpty(),
-                onCheckedChange = { viewModel.includeAll(it) },
-            )
-            Text(stringResource(R.string.feature_imports_select_all))
-        }
+        CheckRow(
+            text = stringResource(R.string.feature_imports_select_all),
+            checked = fresh > 0 && state.excluded.isEmpty(),
+            onCheckedChange = { viewModel.includeAll(it) },
+            style = LocalTextStyle.current,
+        )
     }
 }
 
@@ -341,8 +354,19 @@ private fun OperationRow(operation: BrokerOperation, included: Boolean, onInclud
     } else {
         ""
     }
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Checkbox(checked = fresh && included, onCheckedChange = onInclude, enabled = fresh)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .toggleable(value = fresh && included, enabled = fresh, role = Role.Checkbox, onValueChange = onInclude),
+    ) {
+        Checkbox(
+            checked = fresh && included,
+            onCheckedChange = null,
+            enabled = fresh,
+            modifier = Modifier.size(48.dp).wrapContentSize(),
+        )
         Column(Modifier.weight(1f)) {
             Text(
                 listOfNotNull(type?.let { typeName(it) }?.takeIf { it != title }, title).joinToString(" · "),

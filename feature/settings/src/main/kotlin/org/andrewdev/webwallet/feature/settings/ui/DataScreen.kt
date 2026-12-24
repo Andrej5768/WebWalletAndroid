@@ -6,8 +6,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -32,6 +34,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -40,11 +45,13 @@ import kotlinx.coroutines.launch
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import org.andrewdev.webwallet.core.network.ApiResult
 import org.andrewdev.webwallet.core.ui.BackButton
+import org.andrewdev.webwallet.core.ui.SwitchRow
 import org.andrewdev.webwallet.core.ui.WarnCard
 import org.andrewdev.webwallet.core.ui.WwCard
 import org.andrewdev.webwallet.core.ui.formatters
 import org.andrewdev.webwallet.core.ui.message
 import org.andrewdev.webwallet.core.ui.rememberErrorReporter
+import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.settings.DataUiState
 import org.andrewdev.webwallet.feature.settings.DataViewModel
 import org.andrewdev.webwallet.feature.settings.R
@@ -131,6 +138,7 @@ fun DataScreen(
                     Text(
                         stringResource(R.string.feature_settings_data_export_title),
                         style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.sectionHeading(),
                     )
                     Text(
                         stringResource(R.string.feature_settings_data_export_text),
@@ -146,7 +154,11 @@ fun DataScreen(
                     }
                 }
             }
-            Text(stringResource(R.string.feature_settings_danger_title), style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(R.string.feature_settings_danger_title),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.sectionHeading(),
+            )
             WwCard {
                 Column(
                     modifier = Modifier.padding(Spacing.md),
@@ -237,7 +249,11 @@ private fun ResetSheet(error: String?, busy: Boolean, onSubmit: (String, Boolean
     var keep by remember { mutableStateOf(true) }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
-            modifier = Modifier.padding(horizontal = Spacing.lg).padding(bottom = Spacing.xxl),
+            modifier = Modifier
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Spacing.lg)
+                .padding(bottom = Spacing.xxl),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             Text(
@@ -246,16 +262,20 @@ private fun ResetSheet(error: String?, busy: Boolean, onSubmit: (String, Boolean
             )
             WarnCard(text = stringResource(R.string.feature_settings_danger_reset_warning))
             SwitchRow(
-                title = stringResource(R.string.feature_settings_danger_keep_categories),
-                hint = null,
+                label = stringResource(R.string.feature_settings_danger_keep_categories),
                 checked = keep,
-                onChange = { keep = it },
+                onCheckedChange = { keep = it },
             )
             OutlinedTextField(
                 value = typed,
                 onValueChange = { typed = it },
                 label = { Text(stringResource(R.string.feature_settings_danger_confirm_label, CONFIRM_WORD)) },
                 singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Characters,
+                    autoCorrectEnabled = false,
+                    imeAction = ImeAction.Done,
+                ),
                 modifier = Modifier.fillMaxWidth(),
             )
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -282,7 +302,11 @@ private fun DeleteSheet(
     var secret by remember { mutableStateOf("") }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
-            modifier = Modifier.padding(horizontal = Spacing.lg).padding(bottom = Spacing.xxl),
+            modifier = Modifier
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Spacing.lg)
+                .padding(bottom = Spacing.xxl),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             Text(stringResource(R.string.feature_settings_delete_title), style = MaterialTheme.typography.titleMedium)
@@ -294,6 +318,12 @@ private fun DeleteSheet(
                 onValueChange = { email = it },
                 label = { Text(stringResource(R.string.feature_settings_delete_confirm_email)) },
                 singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.None,
+                    autoCorrectEnabled = false,
+                    keyboardType = KeyboardType.Email,
+                    imeAction = ImeAction.Next,
+                ),
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(

@@ -2,7 +2,6 @@ package org.andrewdev.webwallet.core.designsystem.gallery
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -157,7 +156,7 @@ private fun TypographySection() {
 
 @Composable
 private fun PaletteSection() {
-    val dark = isSystemInDarkTheme()
+    val dark = WwTheme.isDark
     Column {
         SectionTitle(stringResource(R.string.core_designsystem_gallery_palette))
         SwatchGrid(PaletteColor.entries.map { it.key to it.color(dark) })
@@ -206,7 +205,7 @@ private fun ComponentsSection() {
 
 @Composable
 private fun IconsSection() {
-    val dark = isSystemInDarkTheme()
+    val dark = WwTheme.isDark
     val accountIcons = listOf(
         AccountTypeIcons.card,
         AccountTypeIcons.cash,
