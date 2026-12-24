@@ -92,7 +92,7 @@ class ReportsRepository @Inject constructor(
 
     fun compare(fromA: LocalDate, toA: LocalDate, fromB: LocalDate, toB: LocalDate): Flow<CacheState<CompareReport>> =
         observe(
-            key = "analytics:compare:$fromA|$toA|$fromB|$toB",
+            key = "${PREFIX}analytics:compare:$fromA|$toA|$fromB|$toB",
             read = { it.toCompare() },
             fetch = {
                 apiCall {
@@ -108,13 +108,13 @@ class ReportsRepository @Inject constructor(
 
     /** [from] and [to] are months, `yyyy-MM`. */
     fun trends(from: String, to: String): Flow<CacheState<TrendsReport>> = observe(
-        key = "analytics:trends:$from|$to",
+        key = "${PREFIX}analytics:trends:$from|$to",
         read = { it.toTrends() },
         fetch = { apiCall { analyticsApi.trends(from, to) }.map { response -> trendsJson(response) } },
     )
 
     fun savings(from: String, to: String, target: BigDecimal): Flow<CacheState<SavingsReport>> = observe(
-        key = "analytics:savings:$from|$to|${target.toPlainString()}",
+        key = "${PREFIX}analytics:savings:$from|$to|${target.toPlainString()}",
         read = { it.toSavings() },
         fetch = { apiCall { analyticsApi.savings(from, to, target) }.map { response -> savingsJson(response) } },
     )
