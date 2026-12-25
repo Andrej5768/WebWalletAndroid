@@ -226,7 +226,8 @@ private fun Hero(summary: AccountSummary, mode: BalanceMode, onMode: (BalanceMod
         BalanceMode.READY_TO_ASSIGN -> summary.readyToAssign
     }
     WwCard {
-        Column(modifier = Modifier.padding(Spacing.lg)) {
+        // The headline figure spans the screen like the cards under it, whatever the length of the amount
+        Column(modifier = Modifier.fillMaxWidth().padding(Spacing.lg)) {
             Row(
                 modifier = Modifier
                     .heightIn(min = 48.dp)
