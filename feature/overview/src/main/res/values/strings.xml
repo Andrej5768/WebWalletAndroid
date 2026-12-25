@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_overview_title">Overview</string>
+    <string name="feature_overview_balance_mode">Choose what the figure shows</string>
+    <string name="feature_overview_net_worth">Net worth</string>
+    <string name="feature_overview_net_worth_hint">Everything you have minus debts</string>
+    <string name="feature_overview_available_with_credit">Available with credit limits</string>
+    <string name="feature_overview_available_with_credit_hint">Cards and cash plus unused limits</string>
+    <string name="feature_overview_ready_to_assign">Free after the plan</string>
+    <string name="feature_overview_ready_to_assign_hint">Income of the month minus the plan</string>
+    <string name="feature_overview_unconverted">No exchange rate: %1$s</string>
+    <string name="feature_overview_income">Income this month</string>
+    <string name="feature_overview_expense">Expenses this month</string>
+    <string name="feature_overview_savings_rate">%1$s of income saved</string>
+    <string name="feature_overview_to_budget">Open the budget</string>
+    <string name="feature_overview_monobank_difference">Differs from the bank: %1$s. Check that every transaction is recorded.</string>
+    <string name="feature_overview_to_accounts">To accounts</string>
+    <plurals name="feature_overview_overdue">
+        <item quantity="one">%d planned payment is overdue</item>
+        <item quantity="other">%d planned payments are overdue</item>
+    </plurals>
+    <string name="feature_overview_to_transactions">To transactions</string>
+    <string name="feature_overview_update_available">A new version of the app is available.</string>
+    <string name="feature_overview_update_action">Update</string>
+    <string name="feature_overview_recent">Recent transactions</string>
+    <string name="feature_overview_all_transactions">All</string>
+    <string name="feature_overview_no_transactions">No transactions yet. Add the first one or import from the bank.</string>
+    <string name="feature_overview_no_payee">No payee</string>
+    <string name="feature_overview_empty_title">Add your first account</string>
+    <string name="feature_overview_empty_text">An account is where your money lives: a card, cash or a deposit.</string>
+    <string name="feature_overview_empty_action">Add account</string>
+    <string name="feature_overview_forecast_title">Money to the end of the month</string>
+    <string name="feature_overview_forecast_now">Available now (cards and cash)</string>
+    <string name="feature_overview_forecast_expected">Expected %1$s</string>
+    <string name="feature_overview_forecast_aria">Cards and cash: now %1$s, forecast for %2$s — %3$s</string>
+    <string name="feature_overview_forecast_lowest">Lowest point %1$s: %2$s</string>
+    <string name="feature_overview_forecast_dip">On %1$s the balance drops to %2$s, below the minimum of %3$s</string>
+    <string name="feature_overview_forecast_no_dip">The balance stays above the minimum</string>
+    <string name="feature_overview_forecast_planned">Planned</string>
+    <string name="feature_overview_forecast_overdue">Overdue</string>
+    <string name="feature_overview_forecast_empty">Recurring payments will appear here: rent, subscriptions, salary.</string>
+    <string name="feature_overview_forecast_minimum">Minimum %1$s</string>
+    <string name="feature_overview_forecast_set_minimum">Set a minimum</string>
+    <string name="feature_overview_forecast_minimum_label">Minimum balance</string>
+    <string name="feature_overview_forecast_minimum_hint">We will warn you when the forecast drops below it</string>
+    <string name="feature_overview_forecast_clear_minimum">Remove</string>
+    <string name="feature_overview_forecast_save">Save</string>
+    <string name="feature_overview_top_categories">Top categories this month</string>
+    <string name="feature_overview_six_months">Income and expenses, 6 months</string>
+    <string name="feature_overview_legend_income">Income</string>
+    <string name="feature_overview_legend_expense">Expenses</string>
+    <string name="feature_overview_envelopes">Envelopes</string>
+    <string name="feature_overview_all_envelopes">All envelopes</string>
+    <string name="feature_overview_no_envelopes">No envelopes are funded this month yet.</string>
+    <string name="feature_overview_pace_hint">The mark is today\'s day of the month</string>
+</resources>

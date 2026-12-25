@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_ui_error_network">Cannot reach the server. Check your connection and try again.</string>
+    <string name="core_ui_error_unexpected">Something went wrong. Please try again.</string>
+    <string name="core_ui_error_too_many">Too many attempts. Try again in a minute.</string>
+    <string name="core_ui_error_unavailable">The service is unavailable right now. Please try again later.</string>
+    <string name="core_ui_retry">Try again</string>
+    <string name="core_ui_back">Back</string>
+    <string name="core_ui_cancel">Cancel</string>
+    <string name="core_ui_stale_from">Showing data from %1$s</string>
+    <string name="core_ui_stale_offline">Showing data from %1$s · Offline</string>
+    <string name="core_ui_offline">Offline</string>
+    <string name="core_ui_stale">Could not refresh</string>
+    <string name="core_ui_type_to_confirm">Type %1$s to confirm</string>
+    <string name="core_ui_previous_month">Previous month</string>
+    <string name="core_ui_next_month">Next month</string>
+    <string name="core_ui_previous_year">Previous year</string>
+    <string name="core_ui_next_year">Next year</string>
+    <string name="core_ui_ok">OK</string>
+    <string name="core_ui_pin">PIN</string>
+    <string name="core_ui_pin_entered">%1$d of %2$d digits entered</string>
+    <string name="core_ui_pin_backspace">Delete the last digit</string>
+    <string name="core_ui_code_field">Verification code</string>
+    <string name="core_ui_expanded">Expanded</string>
+    <string name="core_ui_collapsed">Collapsed</string>
+    <string name="core_ui_pick_month">Choose a month</string>
+    <string name="core_ui_color_blue">Blue</string>
+    <string name="core_ui_color_green">Green</string>
+    <string name="core_ui_color_orange">Orange</string>
+    <string name="core_ui_color_violet">Violet</string>
+    <string name="core_ui_color_teal">Teal</string>
+    <string name="core_ui_color_pink">Pink</string>
+    <string name="core_ui_color_amber">Amber</string>
+    <string name="core_ui_color_slate">Slate grey</string>
+    <string name="core_ui_color_red">Red</string>
+    <string name="core_ui_color_indigo">Indigo</string>
+    <string name="core_ui_color_cyan">Cyan</string>
+    <string name="core_ui_color_lime">Lime</string>
+</resources>

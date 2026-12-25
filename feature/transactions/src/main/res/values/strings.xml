@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_transactions_title">Transactions</string>
+    <string name="feature_transactions_search">Search</string>
+    <string name="feature_transactions_search_placeholder">Payee, comment, amount</string>
+    <string name="feature_transactions_close_search">Close search</string>
+    <string name="feature_transactions_filters">Filters</string>
+    <string name="feature_transactions_transfer_pairs">Transfer pairs</string>
+    <string name="feature_transactions_today">Today</string>
+    <string name="feature_transactions_yesterday">Yesterday</string>
+    <string name="feature_transactions_empty_title">No transactions</string>
+    <string name="feature_transactions_empty_text">Change the period or the filters, or add a transaction.</string>
+    <string name="feature_transactions_search_empty">Nothing found for “%1$s”</string>
+    <string name="feature_transactions_add">Add transaction</string>
+    <plurals name="feature_transactions_count">
+        <item quantity="one">%d transaction</item>
+        <item quantity="other">%d transactions</item>
+    </plurals>
+    <string name="feature_transactions_no_payee">No payee</string>
+    <string name="feature_transactions_uncategorized">No category</string>
+    <string name="feature_transactions_choose_category_for">Choose a category for “%1$s”</string>
+    <string name="feature_transactions_adjustment">Balance correction</string>
+    <string name="feature_transactions_split">Split: %1$s</string>
+    <string name="feature_transactions_transfer_fee">Transfer · fee %1$s</string>
+    <string name="feature_transactions_debt_gave">Debt · gave</string>
+    <string name="feature_transactions_debt_received">Debt · received</string>
+    <string name="feature_transactions_imported_glyph">Imported from the bank</string>
+    <string name="feature_transactions_delete_title">Delete the transaction?</string>
+    <string name="feature_transactions_delete">Delete</string>
+    <string name="feature_transactions_delete_warning">This cannot be undone.</string>
+
+    <string name="feature_transactions_presets_month">This month</string>
+    <string name="feature_transactions_presets_prev_month">Last month</string>
+    <string name="feature_transactions_presets_quarter">3 months</string>
+    <string name="feature_transactions_presets_year">This year</string>
+    <string name="feature_transactions_presets_twelve_months">12 months</string>
+    <string name="feature_transactions_presets_all">All</string>
+    <string name="feature_transactions_presets_custom">Custom period</string>
+
+    <string name="feature_transactions_filters_account">Account</string>
+    <string name="feature_transactions_filters_all_accounts">All accounts</string>
+    <string name="feature_transactions_filters_category">Category</string>
+    <string name="feature_transactions_filters_all_categories">All categories</string>
+    <string name="feature_transactions_filters_payee">Payee</string>
+    <string name="feature_transactions_filters_all_payees">All payees</string>
+    <string name="feature_transactions_filters_tag">Tag</string>
+    <string name="feature_transactions_filters_all_tags">All tags</string>
+    <string name="feature_transactions_filters_type">Type</string>
+    <string name="feature_transactions_filters_reset">Reset</string>
+    <string name="feature_transactions_filters_apply">Apply</string>
+    <string name="feature_transactions_types_all">All</string>
+    <string name="feature_transactions_types_expense">Expenses</string>
+    <string name="feature_transactions_types_income">Income</string>
+    <string name="feature_transactions_types_transfer">Transfers</string>
+
+    <string name="feature_transactions_pair_text">Looks like one transfer %1$s → %2$s</string>
+    <string name="feature_transactions_pair_exact">same amount.</string>
+    <string name="feature_transactions_pair_less">%1$s less arrived, maybe a fee.</string>
+    <string name="feature_transactions_pair_more">%1$s more arrived.</string>
+    <string name="feature_transactions_pair_merge">Merge into a transfer</string>
+    <string name="feature_transactions_pair_dismiss">Not a transfer</string>
+    <string name="feature_transactions_pairs_empty">No transfer pairs in this period.</string>
+    <string name="feature_transactions_pairs_hint">An expense and an income on the same day with about the same amount may be one transfer between your accounts.</string>
+
+    <string name="feature_transactions_form_new">New transaction</string>
+    <string name="feature_transactions_form_edit">Transaction</string>
+    <string name="feature_transactions_form_type_expense">Expense</string>
+    <string name="feature_transactions_form_type_income">Income</string>
+    <string name="feature_transactions_form_type_transfer">Transfer</string>
+    <string name="feature_transactions_form_type_debt">Debt</string>
+    <string name="feature_transactions_form_amount">Amount</string>
+    <string name="feature_transactions_form_amount_required">Enter the amount</string>
+    <string name="feature_transactions_form_adjustment_hint">Balance correction: no category; left out of reports, the budget and the forecast.</string>
+    <string name="feature_transactions_form_date">Date</string>
+    <string name="feature_transactions_form_date_today">Today</string>
+    <string name="feature_transactions_form_date_yesterday">Yesterday</string>
+    <string name="feature_transactions_form_date_pick">Pick a date</string>
+    <string name="feature_transactions_form_account">Account</string>
+    <string name="feature_transactions_form_account_required">Choose an account</string>
+    <string name="feature_transactions_form_from_account">From account</string>
+    <string name="feature_transactions_form_to_account">To account</string>
+    <string name="feature_transactions_form_to_account_required">Choose another account</string>
+    <string name="feature_transactions_form_to_amount">Received</string>
+    <string name="feature_transactions_form_to_amount_hint">The accounts are in different currencies: enter how much arrived</string>
+    <string name="feature_transactions_form_to_amount_fee_hint">Empty means the whole amount arrived; a smaller amount means a fee</string>
+    <string name="feature_transactions_form_swap">Swap accounts</string>
+    <string name="feature_transactions_form_payee">Payee</string>
+    <string name="feature_transactions_form_payee_placeholder">Start typing a name</string>
+    <string name="feature_transactions_form_category">Category</string>
+    <string name="feature_transactions_form_split">Split into several</string>
+    <string name="feature_transactions_form_split_category">Part category</string>
+    <string name="feature_transactions_form_split_amount">Part amount</string>
+    <string name="feature_transactions_form_split_remove">Remove part</string>
+    <string name="feature_transactions_form_split_add">Add part</string>
+    <string name="feature_transactions_form_split_remainder">Unassigned: %1$s</string>
+    <string name="feature_transactions_form_split_distribute">Distribute remainder</string>
+    <string name="feature_transactions_form_split_mismatch">The parts must add up to the amount</string>
+    <string name="feature_transactions_form_tags">Tags</string>
+    <string name="feature_transactions_form_tags_placeholder">Add a tag</string>
+    <string name="feature_transactions_form_comment">Comment</string>
+    <string name="feature_transactions_form_foreign">Paid in another currency?</string>
+    <string name="feature_transactions_form_original_amount">Amount in the purchase currency</string>
+    <string name="feature_transactions_form_imported">Imported from %1$s: amount, date and account are as in the bank.</string>
+    <string name="feature_transactions_form_source_monobank">Monobank</string>
+    <string name="feature_transactions_form_source_privatbank">PrivatBank</string>
+    <string name="feature_transactions_form_source_zenmoney">Zen Money</string>
+    <string name="feature_transactions_form_debt_direction">Direction</string>
+    <string name="feature_transactions_form_debt_gave">Gave</string>
+    <string name="feature_transactions_form_debt_received">Received</string>
+    <string name="feature_transactions_form_debt_direction_hint">Gave: lent or repaid a debt. Received: borrowed or was repaid.</string>
+    <string name="feature_transactions_form_debt_person">To / from whom</string>
+    <string name="feature_transactions_form_debt_person_required">Enter the person</string>
+    <string name="feature_transactions_form_debt_amount">Amount in the debt currency (%1$s)</string>
+    <string name="feature_transactions_form_debt_account_name">Debts</string>
+    <string name="feature_transactions_form_split_transfer">Split into two transactions</string>
+    <string name="feature_transactions_form_split_transfer_hint">The transfer becomes an expense and an income again, and this pair will not be suggested any more.</string>
+    <string name="feature_transactions_form_not_found">Transaction not found: it may have been deleted.</string>
+    <string name="feature_transactions_form_save">Save</string>
+    <string name="feature_transactions_form_close">Close</string>
+    <string name="feature_transactions_form_discard_title">Discard changes?</string>
+    <string name="feature_transactions_form_discard">Discard</string>
+    <string name="feature_transactions_form_more">More</string>
+    <string name="feature_transactions_form_ok">OK</string>
+    <string name="feature_transactions_form_cancel">Cancel</string>
+
+    <string name="feature_transactions_menu">More actions</string>
+    <string name="feature_transactions_form_required">Required</string>
+    <string name="feature_transactions_form_delete">Delete</string>
+
+    <!-- Planned group -->
+    <plurals name="feature_transactions_planned_title">
+        <item quantity="one">Planned until %1$s · %2$d payment</item>
+        <item quantity="other">Planned until %1$s · %2$d payments</item>
+    </plurals>
+    <plurals name="feature_transactions_planned_more">
+        <item quantity="one">%1$d more — until %2$s</item>
+        <item quantity="other">%1$d more — until %2$s</item>
+    </plurals>
+    <string name="feature_transactions_planned_less">Show only the nearest</string>
+    <string name="feature_transactions_planned_today">today</string>
+    <plurals name="feature_transactions_planned_in_days">
+        <item quantity="one">in %d day</item>
+        <item quantity="other">in %d days</item>
+    </plurals>
+    <plurals name="feature_transactions_planned_days_ago">
+        <item quantity="one">%d day ago</item>
+        <item quantity="other">%d days ago</item>
+    </plurals>
+    <string name="feature_transactions_planned_not_found">Not found at the bank</string>
+    <string name="feature_transactions_planned_auto">Will be created automatically</string>
+    <plurals name="feature_transactions_planned_repeats">
+        <item quantity="one">×%1$d until %2$s</item>
+        <item quantity="other">×%1$d until %2$s</item>
+    </plurals>
+    <string name="feature_transactions_planned_confirm">Save as a transaction</string>
+    <string name="feature_transactions_planned_link">Link to a transaction</string>
+    <string name="feature_transactions_planned_skip">Skip this time</string>
+    <string name="feature_transactions_planned_edit_series">Edit the series</string>
+    <string name="feature_transactions_planned_confirm_title">Save “%1$s” as a transaction</string>
+    <string name="feature_transactions_planned_confirm_hint">The amount of this payment varies — enter how much was paid.</string>
+    <string name="feature_transactions_planned_link_planned">Planned for %1$s · %2$s · %3$s</string>
+    <string name="feature_transactions_planned_link_none">No similar transactions within 10 days of the date</string>
+    <string name="feature_transactions_planned_link_same_account">same account</string>
+    <string name="feature_transactions_planned_link_other_account">another account</string>
+    <string name="feature_transactions_planned_link_more_by">%1$s more</string>
+    <string name="feature_transactions_planned_link_less_by">%1$s less</string>
+    <plurals name="feature_transactions_planned_link_earlier">
+        <item quantity="one">%d day earlier</item>
+        <item quantity="other">%d days earlier</item>
+    </plurals>
+    <plurals name="feature_transactions_planned_link_later">
+        <item quantity="one">%d day later</item>
+        <item quantity="other">%d days later</item>
+    </plurals>
+    <string name="feature_transactions_planned_link_submit">Link</string>
+
+    <!-- Recurring payments -->
+    <string name="feature_transactions_recurring_title">Recurring payments</string>
+    <string name="feature_transactions_recurring_add">New payment</string>
+    <string name="feature_transactions_recurring_monthly_out">Expenses per month</string>
+    <string name="feature_transactions_recurring_monthly_in">Income per month</string>
+    <string name="feature_transactions_recurring_active">Active series</string>
+    <string name="feature_transactions_recurring_monthly_hint">Weekly and yearly payments are converted to a month. Transfers between own accounts are left out.</string>
+    <string name="feature_transactions_recurring_empty">No recurring payments yet. Add rent, subscriptions or the salary — they will show up in the transactions and the forecast.</string>
+    <string name="feature_transactions_recurring_auto">Automatic</string>
+    <string name="feature_transactions_recurring_next">next %1$s</string>
+    <string name="feature_transactions_recurring_stopped_on">stopped %1$s</string>
+    <string name="feature_transactions_recurring_stopped">Stopped</string>
+    <string name="feature_transactions_schedule_day_of_month">on the %1$d</string>
+    <string name="feature_transactions_schedule_every_day">daily</string>
+    <string name="feature_transactions_schedule_every_week">weekly on</string>
+    <string name="feature_transactions_schedule_every_month">monthly</string>
+    <string name="feature_transactions_schedule_every_year">yearly on</string>
+    <plurals name="feature_transactions_schedule_every_n_days">
+        <item quantity="one">every %d day</item>
+        <item quantity="other">every %d days</item>
+    </plurals>
+    <plurals name="feature_transactions_schedule_every_n_weeks">
+        <item quantity="one">every %d week,</item>
+        <item quantity="other">every %d weeks,</item>
+    </plurals>
+    <plurals name="feature_transactions_schedule_every_n_months">
+        <item quantity="one">every %d month,</item>
+        <item quantity="other">every %d months,</item>
+    </plurals>
+    <plurals name="feature_transactions_schedule_every_n_years">
+        <item quantity="one">every %d year,</item>
+        <item quantity="other">every %d years,</item>
+    </plurals>
+    <string name="feature_transactions_recurring_new_title">New recurring payment</string>
+    <string name="feature_transactions_recurring_edit_title">Recurring payment</string>
+    <string name="feature_transactions_recurring_name">Name</string>
+    <string name="feature_transactions_recurring_variable">The amount varies — show it as an estimate in the forecast</string>
+    <string name="feature_transactions_recurring_schedule">Schedule</string>
+    <string name="feature_transactions_recurring_every">Every</string>
+    <plurals name="feature_transactions_unit_days">
+        <item quantity="one">day</item>
+        <item quantity="other">days</item>
+    </plurals>
+    <plurals name="feature_transactions_unit_weeks">
+        <item quantity="one">week</item>
+        <item quantity="other">weeks</item>
+    </plurals>
+    <plurals name="feature_transactions_unit_months">
+        <item quantity="one">month</item>
+        <item quantity="other">months</item>
+    </plurals>
+    <plurals name="feature_transactions_unit_years">
+        <item quantity="one">year</item>
+        <item quantity="other">years</item>
+    </plurals>
+    <string name="feature_transactions_frequency_daily">Daily</string>
+    <string name="feature_transactions_frequency_weekly">Weekly</string>
+    <string name="feature_transactions_frequency_monthly">Monthly</string>
+    <string name="feature_transactions_frequency_yearly">Yearly</string>
+    <string name="feature_transactions_recurring_day_of_month">Day</string>
+    <string name="feature_transactions_recurring_short_months">In shorter months — the last day</string>
+    <string name="feature_transactions_recurring_year_day">Day of the year</string>
+    <string name="feature_transactions_recurring_start_from">Starting from</string>
+    <string name="feature_transactions_recurring_preview">Next: %1$s</string>
+    <string name="feature_transactions_recurring_end">Ends</string>
+    <string name="feature_transactions_recurring_end_never">Never</string>
+    <string name="feature_transactions_recurring_end_on_date">On a date</string>
+    <string name="feature_transactions_recurring_end_after_count">After a number</string>
+    <string name="feature_transactions_recurring_end_date_label">Last payment no later than</string>
+    <string name="feature_transactions_recurring_count_label">Number of payments</string>
+    <string name="feature_transactions_recurring_end_before_start">The end cannot be before the first payment</string>
+    <string name="feature_transactions_recurring_mode">How to handle it</string>
+    <string name="feature_transactions_recurring_remind">Remind and match with the bank</string>
+    <string name="feature_transactions_recurring_remind_hint">When Monobank or an import brings a similar transaction, the payment is marked as paid. If nothing comes, it is shown as a reminder in the transactions.</string>
+    <string name="feature_transactions_recurring_auto_hint">The transaction appears on the day of the payment. Suits cash and accounts without synchronization.</string>
+    <string name="feature_transactions_recurring_tolerance">Amount precision</string>
+    <string name="feature_transactions_recurring_exact">exact amount</string>
+    <string name="feature_transactions_recurring_percent">amount ±%1$d%%</string>
+    <string name="feature_transactions_recurring_stop">Stop</string>
+    <string name="feature_transactions_recurring_delete_title">Delete the payment “%1$s”?</string>
+    <string name="feature_transactions_recurring_delete_text">The transactions that paid it stay.</string>
+    <string name="feature_transactions_remove_tag">Remove tag</string>
+    <string name="feature_transactions_clear_search">Clear</string>
+    <string name="feature_transactions_recurring_glyph">Recurring payment</string>
+    <string name="feature_transactions_choose_category">Choose category</string>
+    <string name="feature_transactions_actions">Actions</string>
+</resources>

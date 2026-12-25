@@ -14,6 +14,7 @@ fun WebWalletTheme(
 ) {
     CompositionLocalProvider(
         LocalWwColors provides if (darkTheme) DarkWwColors else LightWwColors,
+        LocalWwDark provides darkTheme,
         LocalWwType provides DefaultWwType,
     ) {
         MaterialTheme(
@@ -30,6 +31,11 @@ object WwTheme {
     val colors: WwColors
         @Composable @ReadOnlyComposable
         get() = LocalWwColors.current
+
+    /** Whether the app's own theme choice (light, dark or the system's) resolved to dark. */
+    val isDark: Boolean
+        @Composable @ReadOnlyComposable
+        get() = LocalWwDark.current
 
     val type: WwType
         @Composable @ReadOnlyComposable
