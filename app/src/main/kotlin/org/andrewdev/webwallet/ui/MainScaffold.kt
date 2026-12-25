@@ -39,6 +39,7 @@ import com.composables.icons.lucide.Plus
 import kotlinx.coroutines.launch
 import org.andrewdev.webwallet.BuildConfig
 import org.andrewdev.webwallet.R
+import org.andrewdev.webwallet.WebWalletApplication
 import org.andrewdev.webwallet.core.designsystem.icons.TabIcons
 import org.andrewdev.webwallet.core.model.CategoryKind
 import org.andrewdev.webwallet.core.model.TransactionType
@@ -145,6 +146,11 @@ fun MainScaffold(deepLink: DeepLink.Main?, onDeepLinkConsumed: () -> Unit) {
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+
+    // The usage statistics count the screens by name, and only once the person allowed it
+    val telemetry = remember(context) { (context.applicationContext as? WebWalletApplication)?.telemetry }
+    val shown = stack.lastOrNull()
+    LaunchedEffect(tab, shown) { shown?.let { telemetry?.screen(it) } }
 
     LaunchedEffect(deepLink) {
         if (deepLink == null) return@LaunchedEffect
