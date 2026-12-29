@@ -14,6 +14,17 @@ enum class UiLanguage(val tag: String, val locale: Locale) {
 
     companion object {
         fun of(tag: String?): UiLanguage = entries.firstOrNull { it.tag == tag?.take(2)?.lowercase() } ?: UK
+
+        /**
+         * The language for a phone whose own languages are [locales], the preferred one first: the first of them
+         * that is ours; with none of ours, Ukrainian for a phone set to Ukraine (many are kept in another
+         * language) and English for the rest of the world.
+         */
+        fun forSystem(locales: List<Locale>): UiLanguage =
+            locales.firstNotNullOfOrNull { locale -> entries.firstOrNull { it.tag == locale.language } }
+                ?: if (locales.any { it.country == UKRAINE }) UK else EN
+
+        private const val UKRAINE = "UA"
     }
 }
 
