@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
+import kotlin.math.floor
 
 private val MIN_HEIGHT = 11.dp
 private val DEFAULT_SIZE = 14.sp
@@ -27,6 +28,16 @@ private val STEP = 0.5.sp
  * [selected] makes the label heavier. Rows of four segments drop the check mark to leave room for the words, and
  * the weight keeps the choice visible without relying on the fill colour alone.
  */
+/**
+ * The smallest size not below [least] that is a whole number of [step]s under [size]. The sizes tried are counted
+ * up from the smallest one, so a floor off that grid would leave the full size untried and make every text a
+ * fraction of a step smaller than asked, also where it fits.
+ */
+internal fun steppedFloor(size: TextUnit, least: TextUnit, step: TextUnit): TextUnit {
+    val steps = floor((size.value - least.value) / step.value)
+    return (size.value - steps * step.value).sp
+}
+
 @Composable
 fun SegmentLabel(text: String, modifier: Modifier = Modifier, selected: Boolean = false) {
     val size: TextUnit = LocalTextStyle.current.fontSize.takeIf { it.isSpecified } ?: DEFAULT_SIZE
@@ -40,7 +51,7 @@ fun SegmentLabel(text: String, modifier: Modifier = Modifier, selected: Boolean 
         overflow = TextOverflow.Ellipsis,
         autoSize = TextAutoSize.StepBased(
             // With text made smaller than normal the floor could be above the size itself
-            minFontSize = if (floor.value < size.value) floor else size,
+            minFontSize = if (floor.value < size.value) steppedFloor(size, floor, STEP) else size,
             maxFontSize = size,
             stepSize = STEP,
         ),

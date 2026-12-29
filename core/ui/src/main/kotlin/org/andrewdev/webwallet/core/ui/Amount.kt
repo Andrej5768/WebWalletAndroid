@@ -80,7 +80,7 @@ fun Amount(
         softWrap = false,
         autoSize = if (style.fontSize.isSpecified) {
             TextAutoSize.StepBased(
-                minFontSize = style.fontSize * MIN_SHARE,
+                minFontSize = steppedFloor(style.fontSize, style.fontSize * MIN_SHARE, AMOUNT_STEP),
                 maxFontSize = style.fontSize,
                 stepSize = AMOUNT_STEP,
             )

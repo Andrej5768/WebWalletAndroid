@@ -369,6 +369,8 @@ private fun ScheduleFields(schedule: MonobankSchedule, onChange: (MonobankSchedu
                     selected = schedule.syncMode == mode,
                     onClick = { onChange(schedule.copy(syncMode = mode)) },
                     shape = SegmentedButtonDefaults.itemShape(index, modes.size),
+                    // Three long names in a row: the mark would take the room of the chosen one and shrink it alone
+                    icon = {},
                 ) { SegmentLabel(modeName(mode), selected = schedule.syncMode == mode) }
             }
         }
