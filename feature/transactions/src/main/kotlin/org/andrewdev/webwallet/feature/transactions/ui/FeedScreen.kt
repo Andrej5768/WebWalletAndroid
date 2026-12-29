@@ -23,6 +23,7 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -69,6 +70,7 @@ import com.composables.icons.lucide.EllipsisVertical
 import com.composables.icons.lucide.Landmark
 import com.composables.icons.lucide.ListFilter
 import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.Plus
 import com.composables.icons.lucide.Search
 import com.composables.icons.lucide.X
 import org.andrewdev.webwallet.core.data.TransferPair
@@ -78,6 +80,7 @@ import org.andrewdev.webwallet.core.model.Category
 import org.andrewdev.webwallet.core.model.PeriodPreset
 import org.andrewdev.webwallet.core.model.Transaction
 import org.andrewdev.webwallet.core.model.TransactionType
+import org.andrewdev.webwallet.core.network.ApiError
 import org.andrewdev.webwallet.core.ui.Amount
 import org.andrewdev.webwallet.core.ui.AmountTone
 import org.andrewdev.webwallet.core.ui.BackButton
@@ -128,12 +131,19 @@ class FeedActions(
     val back: () -> Unit,
 )
 
+/**
+ * [header] and [barActions] turn the feed of an account into the account screen (docs/04 §5.1a): what is above
+ * the list and in the top bar belongs to the account and comes from its feature; [barActions] gets the way to
+ * report an error on this screen. With a header the screen also has its own button for a new transaction.
+ */
 @Composable
 fun FeedRoute(
     scope: FeedScope,
     actions: FeedActions,
     viewModel: FeedViewModel = hiltViewModel(),
     plannedViewModel: PlannedViewModel = hiltViewModel(),
+    header: (@Composable () -> Unit)? = null,
+    barActions: (@Composable (report: (ApiError) -> Unit) -> Unit)? = null,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val planned by plannedViewModel.uiState.collectAsStateWithLifecycle()
@@ -187,6 +197,8 @@ fun FeedRoute(
             editSeries = actions.editRecurring,
             toggleExpanded = plannedViewModel::toggleExpanded,
         ),
+        header = header,
+        barActions = barActions?.let { { it(report) } },
     )
 }
 
@@ -213,6 +225,8 @@ fun FeedScreen(
     filterOptions: FilterOptions,
     planned: PlannedUiState? = null,
     plannedActions: PlannedActions? = null,
+    header: (@Composable () -> Unit)? = null,
+    barActions: (@Composable () -> Unit)? = null,
 ) {
     var searching by rememberSaveable { mutableStateOf(query.isNotEmpty()) }
     var menu by remember { mutableStateOf(false) }
@@ -251,6 +265,7 @@ fun FeedScreen(
                                 )
                             }
                         }
+                        barActions?.invoke()
                         if (!scoped) {
                             IconButton(onClick = { menu = true }) {
                                 Icon(
@@ -261,6 +276,13 @@ fun FeedScreen(
                         }
                     },
                 )
+            }
+        },
+        floatingActionButton = {
+            if (header != null) {
+                FloatingActionButton(onClick = actions.newTransaction) {
+                    Icon(Lucide.Plus, contentDescription = stringResource(R.string.feature_transactions_add))
+                }
             }
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -287,6 +309,7 @@ fun FeedScreen(
                         onDismissPair = onDismissPair,
                         planned = planned?.takeIf { !it.isEmpty },
                         plannedActions = plannedActions,
+                        header = header,
                     )
                 }
             }
@@ -448,6 +471,7 @@ private fun FeedList(
     onDismissPair: (TransferPair) -> Unit,
     planned: PlannedUiState? = null,
     plannedActions: PlannedActions? = null,
+    header: (@Composable () -> Unit)? = null,
 ) {
     val listState = rememberLazyListState()
     val nearEnd by remember {
@@ -461,6 +485,7 @@ private fun FeedList(
     }
     if (state.isEmpty) {
         Column(modifier = Modifier.fillMaxSize()) {
+            header?.invoke()
             if (state.stale) StaleBanner(state.fetchedAt, state.offline, onRefresh)
             if (planned != null && plannedActions != null) PlannedGroup(planned, plannedActions)
             if (query.isNotBlank()) {
@@ -483,6 +508,7 @@ private fun FeedList(
         return
     }
     LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+        if (header != null) item(key = "header") { header() }
         if (state.stale) item { StaleBanner(state.fetchedAt, state.offline, onRefresh) }
         if (planned != null && plannedActions != null) item(key = "planned") { PlannedGroup(planned, plannedActions) }
         state.days.forEach { day ->

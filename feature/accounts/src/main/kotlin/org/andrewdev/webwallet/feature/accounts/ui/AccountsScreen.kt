@@ -222,6 +222,7 @@ private fun AccountsContent(
                         account = account,
                         baseCurrency = state.baseCurrency,
                         difference = state.differences[account.id],
+                        linked = account.id in state.linked,
                         onClick = { actions.openTransactions(account.id) },
                         onMenu = { onMenu(account) },
                     )
@@ -346,6 +347,7 @@ private fun AccountRow(
     account: Account,
     baseCurrency: String,
     difference: BigDecimal?,
+    linked: Boolean,
     onClick: () -> Unit,
     onMenu: () -> Unit,
 ) {
@@ -380,6 +382,7 @@ private fun AccountRow(
                         R.string.feature_accounts_limit,
                         formatters.money.format(limit, account.currency.code),
                     )
+                linked -> stringResource(R.string.feature_accounts_linked, typeName(account.type))
                 else -> typeName(account.type)
             }
             Text(

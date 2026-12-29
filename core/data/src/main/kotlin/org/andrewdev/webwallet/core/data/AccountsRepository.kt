@@ -80,6 +80,9 @@ class AccountsRepository @Inject constructor(
     suspend fun setArchived(account: Account, archived: Boolean): ApiResult<Account> =
         update(account.id, AccountDraft(name = account.name, type = account.type, archived = archived))
 
+    suspend fun setInBudget(account: Account, inBudget: Boolean): ApiResult<Account> =
+        update(account.id, AccountDraft(name = account.name, type = account.type, inBudget = inBudget))
+
     suspend fun delete(id: Long): ApiResult<Unit> = apiCall { api.delete8(id) }.onOk {
         dao.delete(id)
         invalidate()

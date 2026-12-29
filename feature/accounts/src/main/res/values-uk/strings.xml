@@ -20,6 +20,15 @@
     <string name="feature_accounts_menu_new_transaction">Нова операція</string>
     <string name="feature_accounts_menu_archive">Зробити архівним</string>
     <string name="feature_accounts_menu_unarchive">Повернути з архіву</string>
+    <string name="feature_accounts_linked">%1$s · Monobank</string>
+    <string name="feature_accounts_not_in_budget">Поза бюджетом</string>
+    <string name="feature_accounts_menu_budget_off">Не враховувати в бюджеті</string>
+    <string name="feature_accounts_sync_manual">Ручний рахунок</string>
+    <string name="feature_accounts_sync_on">Синхронізується з Monobank</string>
+    <string name="feature_accounts_sync_updated">Синхронізується з Monobank · оновлено %1$s</string>
+    <string name="feature_accounts_sync_differs">Синхронізується з Monobank · розбіжність %1$s</string>
+    <string name="feature_accounts_sync_failed">Monobank: не вдалося оновити · востаннє %1$s</string>
+    <string name="feature_accounts_sync_open">Відкрити імпорт</string>
 
     <string name="feature_accounts_groups_cards">Картки та рахунки</string>
     <string name="feature_accounts_groups_fop">ФОП</string>
@@ -61,7 +70,6 @@
     <string name="feature_accounts_form_interest_rate">Відсоткова ставка, %</string>
     <string name="feature_accounts_form_in_budget">Враховувати в бюджеті</string>
     <string name="feature_accounts_form_in_budget_hint">Гроші на рахунку в бюджеті розподіляються по категоріях.</string>
-    <string name="feature_accounts_form_archived">Архівний</string>
     <string name="feature_accounts_form_save">Зберегти</string>
     <string name="feature_accounts_form_close">Закрити</string>
     <string name="feature_accounts_form_delete">Видалити рахунок</string>
