@@ -161,6 +161,7 @@ fun FilterSheet(
                 picking = null
             },
             onDismiss = { picking = null },
+            noneLabel = stringResource(R.string.feature_transactions_filters_all_categories),
             allowNone = {
                 draft = draft.copy(categoryId = null)
                 picking = null

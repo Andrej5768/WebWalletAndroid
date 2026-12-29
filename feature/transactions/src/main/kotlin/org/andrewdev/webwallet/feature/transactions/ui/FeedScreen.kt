@@ -784,6 +784,8 @@ fun CategoryPickerSheet(
     onPick: (Category) -> Unit,
     onDismiss: () -> Unit,
     allowNone: (() -> Unit)? = null,
+    /** What choosing nothing is called: "No category" for a transaction, "All categories" for a filter. */
+    noneLabel: String = stringResource(R.string.feature_transactions_uncategorized),
 ) {
     val flat = remember(categories) {
         categories.flatMap { parent -> listOf(parent) + parent.children }.filter { !it.archived }
@@ -806,7 +808,7 @@ fun CategoryPickerSheet(
                         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                     ) {
                         CategoryIcon(null, size = 32.dp)
-                        Text(stringResource(R.string.feature_transactions_filters_all_categories))
+                        Text(noneLabel)
                     }
                 }
             }
