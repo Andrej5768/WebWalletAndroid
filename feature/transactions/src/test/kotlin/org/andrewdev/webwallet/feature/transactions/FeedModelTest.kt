@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.OffsetDateTime
+import java.time.YearMonth
 
 class FeedModelTest {
 
@@ -86,5 +87,25 @@ class FeedModelTest {
         assertEquals("2026-01-01|null|3|null|null|null|INCOME|кава", filter.key)
         assertEquals(2, filters.activeCount)
         assertEquals(0, FeedFilters().activeCount)
+    }
+
+    @Test
+    fun `the feed has no period until one is chosen, and the filter button counts a chosen one`() {
+        val plain = FeedFilters()
+        assertEquals(Period.ALL, plain.toFilter(LocalDate.of(2026, 12, 29), null).period)
+        assertEquals(0, plain.badgeCount)
+        assertEquals(1, plain.copy(preset = PeriodPreset.MONTH).badgeCount)
+        assertEquals(2, plain.copy(preset = PeriodPreset.MONTH, accountId = 3).badgeCount)
+        assertEquals(1, plain.copy(accountId = 3).badgeCount)
+    }
+
+    @Test
+    fun `the budget opens a category in its month`() {
+        val filters = FeedFilters.ofCategory(7, YearMonth.of(2026, 2))
+        val filter = filters.toFilter(LocalDate.of(2026, 12, 29), null)
+
+        assertEquals(Period(LocalDate.of(2026, 2, 1), LocalDate.of(2026, 2, 28)), filter.period)
+        assertEquals(7L, filter.categoryId)
+        assertEquals(2, filters.badgeCount)
     }
 }

@@ -10,6 +10,7 @@
     <string name="feature_transactions_yesterday">Учора</string>
     <string name="feature_transactions_empty_title">Операцій немає</string>
     <string name="feature_transactions_empty_text">Змініть період чи фільтри або додайте операцію.</string>
+    <string name="feature_transactions_empty_first">Додайте першу операцію.</string>
     <string name="feature_transactions_search_empty">Нічого не знайдено за «%1$s»</string>
     <string name="feature_transactions_add">Додати операцію</string>
     <plurals name="feature_transactions_count">
@@ -36,9 +37,10 @@
     <string name="feature_transactions_presets_quarter">3 місяці</string>
     <string name="feature_transactions_presets_year">Цей рік</string>
     <string name="feature_transactions_presets_twelve_months">12 місяців</string>
-    <string name="feature_transactions_presets_all">Усі</string>
+    <string name="feature_transactions_presets_all">Увесь час</string>
     <string name="feature_transactions_presets_custom">Свій період</string>
 
+    <string name="feature_transactions_filters_period">Період</string>
     <string name="feature_transactions_filters_account">Рахунок</string>
     <string name="feature_transactions_filters_all_accounts">Усі рахунки</string>
     <string name="feature_transactions_filters_category">Категорія</string>

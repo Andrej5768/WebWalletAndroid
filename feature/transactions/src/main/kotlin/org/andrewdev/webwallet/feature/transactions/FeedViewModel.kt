@@ -99,8 +99,9 @@ sealed interface FeedUiState {
     }
 }
 
+/** The feed has no period until one is chosen in the filter sheet (docs/04 §6.1a). */
 data class FeedFilters(
-    val preset: PeriodPreset = PeriodPreset.MONTH,
+    val preset: PeriodPreset = PeriodPreset.ALL,
     val custom: Period = Period.ALL,
     val accountId: Long? = null,
     val categoryId: Long? = null,
@@ -119,9 +120,21 @@ data class FeedFilters(
     )
 
     val activeCount: Int get() = listOfNotNull(accountId, categoryId, payeeId, tagId, type).size
+
+    /** What the filter button counts: the filters and a chosen period. */
+    val badgeCount: Int get() = activeCount + if (preset == PeriodPreset.ALL) 0 else 1
+
+    companion object {
+        /** The category's operations of one month, as the budget opens them. */
+        fun ofCategory(categoryId: Long, month: YearMonth) = FeedFilters(
+            categoryId = categoryId,
+            preset = PeriodPreset.CUSTOM,
+            custom = Period(month.atDay(1), month.atEndOfMonth()),
+        )
+    }
 }
 
-/** The feed (docs/04 §6.1): the period chips, the filter sheet, search, paging, transfer-pair hints. */
+/** The feed (docs/04 §6.1, §6.1a): the filter sheet with the period, search, paging, transfer-pair hints. */
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 @HiltViewModel
 class FeedViewModel @Inject constructor(
@@ -136,6 +149,9 @@ class FeedViewModel @Inject constructor(
     private val queryState = MutableStateFlow(savedState.get<String>(KEY_QUERY).orEmpty())
     private val loadingMore = MutableStateFlow(false)
     private val pairs = MutableStateFlow<List<TransferPair>>(emptyList())
+
+    /** What Reset goes back to: nothing in the plain feed, the account, payee or category of a scoped one. */
+    private var base = FeedFilters()
 
     val filters: StateFlow<FeedFilters> = filtersState.asStateFlow()
     val query: StateFlow<String> = queryState.asStateFlow()
@@ -223,22 +239,24 @@ class FeedViewModel @Inject constructor(
 
     fun setQuery(query: String) = queryState.update { query }
 
-    fun resetFilters() = filtersState.update { FeedFilters(preset = it.preset, custom = it.custom) }
+    fun resetFilters() = filtersState.update { base }
 
     /** The feed of one account or payee: the filter preset and locked by the screen. */
-    fun presetAccount(
-        accountId: Long,
-    ) = filtersState.update { it.copy(accountId = accountId, preset = PeriodPreset.ALL) }
+    fun presetAccount(accountId: Long) {
+        base = FeedFilters(accountId = accountId)
+        filtersState.update { it.copy(accountId = accountId) }
+    }
 
-    fun presetPayee(payeeId: Long) = filtersState.update { it.copy(payeeId = payeeId, preset = PeriodPreset.ALL) }
+    fun presetPayee(payeeId: Long) {
+        base = FeedFilters(payeeId = payeeId)
+        filtersState.update { it.copy(payeeId = payeeId) }
+    }
 
     /** From the budget: the category's operations of that month. */
-    fun presetCategory(categoryId: Long, month: YearMonth) = filtersState.update {
-        it.copy(
-            categoryId = categoryId,
-            preset = PeriodPreset.CUSTOM,
-            custom = Period(month.atDay(1), month.atEndOfMonth()),
-        )
+    fun presetCategory(categoryId: Long, month: YearMonth) {
+        val opened = FeedFilters.ofCategory(categoryId, month)
+        base = opened
+        filtersState.update { it.copy(categoryId = categoryId, preset = opened.preset, custom = opened.custom) }
     }
 
     fun refresh() = transactions.invalidateAll()

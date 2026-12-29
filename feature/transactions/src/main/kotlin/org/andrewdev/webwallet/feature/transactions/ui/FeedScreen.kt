@@ -169,7 +169,6 @@ fun FeedRoute(
         snackbar = snackbar,
         actions = actions,
         onQueryChange = viewModel::setQuery,
-        onPreset = { preset, custom -> viewModel.setPreset(preset, custom) },
         onFilters = viewModel::setFilters,
         onResetFilters = viewModel::resetFilters,
         onRefresh = viewModel::refresh,
@@ -203,7 +202,6 @@ fun FeedScreen(
     snackbar: SnackbarHostState,
     actions: FeedActions,
     onQueryChange: (String) -> Unit,
-    onPreset: (PeriodPreset, org.andrewdev.webwallet.core.model.Period) -> Unit,
     onFilters: (FeedFilters) -> Unit,
     onResetFilters: () -> Unit,
     onRefresh: () -> Unit,
@@ -219,7 +217,6 @@ fun FeedScreen(
     var searching by rememberSaveable { mutableStateOf(query.isNotEmpty()) }
     var menu by remember { mutableStateOf(false) }
     var showFilters by remember { mutableStateOf(false) }
-    var showPeriod by remember { mutableStateOf(false) }
     var categorizing by remember { mutableStateOf<Transaction?>(null) }
     var deleting by remember { mutableStateOf<Long?>(null) }
     Scaffold(
@@ -246,7 +243,7 @@ fun FeedScreen(
                         }
                         IconButton(onClick = { showFilters = true }) {
                             BadgedBox(
-                                badge = { if (filters.activeCount > 0) Badge { Text(filters.activeCount.toString()) } },
+                                badge = { if (filters.badgeCount > 0) Badge { Text(filters.badgeCount.toString()) } },
                             ) {
                                 Icon(
                                     Lucide.ListFilter,
@@ -269,19 +266,6 @@ fun FeedScreen(
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
-            PeriodChips(
-                filters.preset,
-                onPick = { preset ->
-                    if (preset == PeriodPreset.CUSTOM) {
-                        showPeriod = true
-                    } else {
-                        onPreset(
-                            preset,
-                            filters.custom,
-                        )
-                    }
-                },
-            )
             when (state) {
                 FeedUiState.Loading -> SkeletonList(rows = 6)
                 is FeedUiState.Error -> ErrorState(state.error, onRetry = onRefresh)
@@ -293,6 +277,7 @@ fun FeedScreen(
                     FeedList(
                         state = state,
                         query = query,
+                        filtered = filters.badgeCount > 0,
                         actions = actions,
                         onRefresh = onRefresh,
                         onLoadMore = onLoadMore,
@@ -321,16 +306,6 @@ fun FeedScreen(
                 showFilters = false
             },
             onDismiss = { showFilters = false },
-        )
-    }
-    if (showPeriod) {
-        CustomPeriodDialog(
-            filters.custom,
-            onPick = {
-                onPreset(PeriodPreset.CUSTOM, it)
-                showPeriod = false
-            },
-            onDismiss = { showPeriod = false },
         )
     }
     if (menu) {
@@ -463,6 +438,7 @@ fun presetName(preset: PeriodPreset): String = stringResource(
 private fun FeedList(
     state: FeedUiState.Content,
     query: String,
+    filtered: Boolean,
     actions: FeedActions,
     onRefresh: () -> Unit,
     onLoadMore: () -> Unit,
@@ -492,7 +468,13 @@ private fun FeedList(
             } else {
                 EmptyState(
                     title = stringResource(R.string.feature_transactions_empty_title),
-                    body = stringResource(R.string.feature_transactions_empty_text),
+                    body = stringResource(
+                        if (filtered) {
+                            R.string.feature_transactions_empty_text
+                        } else {
+                            R.string.feature_transactions_empty_first
+                        },
+                    ),
                     action = stringResource(R.string.feature_transactions_add),
                     onAction = actions.newTransaction,
                 )
