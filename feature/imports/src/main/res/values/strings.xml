@@ -42,6 +42,8 @@
     <string name="feature_imports_mono_syncing">Syncing…</string>
     <string name="feature_imports_mono_cards">Cards and jars</string>
     <string name="feature_imports_mono_not_synced">Do not sync</string>
+    <string name="feature_imports_mono_unlinked">Not synced</string>
+    <string name="feature_imports_mono_differs">differs by %1$s</string>
     <string name="feature_imports_mono_ours">In the ledger: %1$s</string>
     <string name="feature_imports_mono_bank">In the bank: %1$s</string>
     <string name="feature_imports_mono_missing_income">The bank shows more: missing income?</string>

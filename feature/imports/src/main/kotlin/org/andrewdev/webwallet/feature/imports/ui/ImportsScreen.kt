@@ -54,7 +54,6 @@ import com.composables.icons.lucide.RefreshCw
 import kotlinx.coroutines.launch
 import org.andrewdev.webwallet.core.common.KyivClock
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
-import org.andrewdev.webwallet.core.designsystem.theme.WwTheme
 import org.andrewdev.webwallet.core.model.Account
 import org.andrewdev.webwallet.core.model.AccountType
 import org.andrewdev.webwallet.core.model.DetectedSource
@@ -275,15 +274,12 @@ private fun MonobankCard(state: ImportsUiState, callbacks: ImportsCallbacks) {
                 connection.lastError?.let { WarnCard(it) }
                 ScheduleCard(state, connection, callbacks)
                 HorizontalDivider()
-                Text(stringResource(R.string.feature_imports_mono_cards), style = MaterialTheme.typography.titleSmall)
-                connection.links.forEach { link ->
-                    LinkRow(
-                        link,
-                        state.accounts,
-                        state.adjusting == link.id,
-                        callbacks,
-                    )
-                }
+                MonobankLinkList(
+                    links = connection.links,
+                    accounts = state.accounts,
+                    adjusting = state.adjusting,
+                    actions = LinkActions(callbacks.link, callbacks.adjust, callbacks.addOperation),
+                )
                 HorizontalDivider()
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     OutlinedButton(onClick = callbacks.openConnect) {
@@ -408,92 +404,8 @@ private fun modeName(mode: SyncMode): String = stringResource(
 )
 
 @Composable
-private fun Hint(text: String) {
+internal fun Hint(text: String) {
     Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-}
-
-@Composable
-private fun LinkRow(link: MonobankLink, accounts: List<Account>, adjusting: Boolean, callbacks: ImportsCallbacks) {
-    val money = formatters.money
-    var picking by remember { mutableStateOf(false) }
-    val notSynced = stringResource(R.string.feature_imports_mono_not_synced)
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        Text("${link.title} · ${link.currency.code}", style = MaterialTheme.typography.bodyLarge)
-        ChoiceField(
-            label = stringResource(R.string.feature_imports_mono_account_for, link.title),
-            value = link.accountName ?: notSynced,
-            onClick = { picking = true },
-        )
-        if (link.accountId != null) {
-            val ours = link.balance?.let { money.format(it, link.currency.code) } ?: "—"
-            val bank = link.bankBalance?.let { money.format(it, link.currency.code) } ?: "—"
-            Hint(
-                stringResource(R.string.feature_imports_mono_ours, ours) + " · " +
-                    stringResource(R.string.feature_imports_mono_bank, bank),
-            )
-            val difference = link.difference ?: BigDecimal.ZERO
-            if (difference.signum() != 0) {
-                DifferenceActions(link, difference, adjusting, callbacks)
-            } else {
-                Hint(
-                    link.syncedUntil?.let { stringResource(R.string.feature_imports_mono_synced_until, dateTime(it)) }
-                        ?: stringResource(R.string.feature_imports_mono_loading),
-                )
-            }
-        }
-    }
-    if (picking) {
-        val options = listOf(PickerOption<Long?>(null, notSynced)) +
-            accounts.filter { it.currency == link.currency }.map { PickerOption<Long?>(it.id, it.name) }
-        PickerSheet(
-            title = stringResource(R.string.feature_imports_mono_account_for, link.title),
-            options = options,
-            selected = link.accountId,
-            onPick = { callbacks.link(link, it) },
-            onDismiss = { picking = false },
-        )
-    }
-}
-
-@Composable
-private fun DifferenceActions(
-    link: MonobankLink,
-    difference: BigDecimal,
-    adjusting: Boolean,
-    callbacks: ImportsCallbacks,
-) {
-    val accountId = link.accountId ?: return
-    val income = difference.signum() > 0
-    Text(
-        formatters.money.format(difference, link.currency.code, signed = true) + " · " + stringResource(
-            if (income) {
-                R.string.feature_imports_mono_missing_income
-            } else {
-                R.string.feature_imports_mono_missing_expenses
-            },
-        ),
-        style = MaterialTheme.typography.bodySmall,
-        color = WwTheme.colors.warnText,
-    )
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        OutlinedButton(onClick = {
-            callbacks.addOperation(
-                if (income) TransactionType.INCOME else TransactionType.EXPENSE,
-                accountId,
-                difference.abs(),
-            )
-        }) {
-            Text(
-                stringResource(
-                    if (income) R.string.feature_imports_mono_add_income else R.string.feature_imports_mono_add_expense,
-                ),
-            )
-        }
-        TextButton(onClick = { callbacks.adjust(link) }, enabled = !adjusting) {
-            Text(stringResource(R.string.feature_imports_mono_adjust))
-        }
-    }
-    Hint(stringResource(R.string.feature_imports_mono_adjust_hint))
 }
 
 // --- connect sheet

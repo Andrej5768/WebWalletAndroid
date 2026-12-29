@@ -41,6 +41,8 @@
     <string name="feature_imports_mono_syncing">Синхронізується…</string>
     <string name="feature_imports_mono_cards">Картки й банки</string>
     <string name="feature_imports_mono_not_synced">Не синхронізувати</string>
+    <string name="feature_imports_mono_unlinked">Не синхронізується</string>
+    <string name="feature_imports_mono_differs">розбіжність %1$s</string>
     <string name="feature_imports_mono_ours">В обліку: %1$s</string>
     <string name="feature_imports_mono_bank">У банку: %1$s</string>
     <string name="feature_imports_mono_missing_income">Банк показує більше: бракує доходів?</string>
