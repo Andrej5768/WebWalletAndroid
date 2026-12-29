@@ -92,7 +92,6 @@
 
     <string name="feature_imports_preview_title">Перегляд перед імпортом</string>
     <string name="feature_imports_preview_expired">Попередній перегляд застарів. Завантажте файл ще раз.</string>
-    <string name="feature_imports_preview_summary">Операцій: %1$d · дублікатів: %2$d · без категорії: %3$d</string>
     <string name="feature_imports_preview_accounts_created">Нових рахунків: %1$d</string>
     <string name="feature_imports_preview_categories_created">Нових категорій: %1$d</string>
     <string name="feature_imports_preview_pairs">Можливих переказів між вашими рахунками: %1$d · об’єднати: %2$d. Точні збіги вибрано, решту перевірте.</string>
@@ -103,7 +102,9 @@
     <string name="feature_imports_select_all">Вибрати всі</string>
     <string name="feature_imports_bulk_category">Категорія</string>
     <string name="feature_imports_bulk_tag">Тег</string>
-    <string name="feature_imports_duplicate">Дублікат — уже є в обліку</string>
+    <string name="feature_imports_bulk_exclude">Виключити</string>
+    <string name="feature_imports_row_more">Інші дії</string>
+    <string name="feature_imports_duplicate">Дублікат</string>
     <string name="feature_imports_new_account">новий</string>
     <string name="feature_imports_type_expense">Витрата</string>
     <string name="feature_imports_type_income">Дохід</string>
@@ -124,6 +125,7 @@
     <string name="feature_imports_pair_less">менше на %1$s</string>
     <string name="feature_imports_pair_more">більше на %1$s</string>
     <string name="feature_imports_transfers_incomplete">Переказів без іншого рахунку: %1$d.</string>
+    <string name="feature_imports_submit_uncategorized">без категорії: %1$d</string>
     <plurals name="feature_imports_submit">
         <item quantity="one">Імпортувати %1$d операцію</item>
         <item quantity="few">Імпортувати %1$d операції</item>
