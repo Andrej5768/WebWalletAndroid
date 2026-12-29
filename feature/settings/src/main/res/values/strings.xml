@@ -79,6 +79,8 @@
     <string name="feature_settings_timeout_immediately">Immediately</string>
     <string name="feature_settings_timeout_minutes">%1$d min</string>
     <string name="feature_settings_widgets_balances">Show balances in widgets when locked</string>
+    <string name="feature_settings_allow_screenshots">Allow screenshots</string>
+    <string name="feature_settings_allow_screenshots_hint">When off, the app stays out of screenshots and screen recordings.</string>
     <string name="feature_settings_app_lock_disable">Turn off the lock</string>
     <string name="feature_settings_current_pin">Current PIN</string>
     <string name="feature_settings_wrong_pin">Wrong PIN</string>

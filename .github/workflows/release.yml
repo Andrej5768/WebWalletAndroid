@@ -1,0 +1,165 @@
+name: Release
+
+# A tag vX.Y.Z on main builds the signed prodRelease bundle and sends it to Google Play (docs/08 §4).
+# The version comes from the tag, so nothing in the repository is edited for a release.
+#
+# A red run means nothing was published: the tag is not on main, CI of that commit is not green, a secret is
+# missing, or Play refused the upload (the "Upload to Google Play" step says why: a version code used before,
+# a wrong signature, a change Play will not send for review by itself). What Google decides later, in its own
+# review, does not come back here: Play Console writes it by e-mail and under "Publishing overview".
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write # the GitHub Release with the APK
+  actions: read # the CI run of the tagged commit
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.daemon=false
+  PACKAGE: org.andrewdev.webwallet
+  # The closed testing track of the Play Console; `internal` and `production` are the other two
+  PLAY_TRACK: alpha
+
+jobs:
+  release:
+    name: Build, sign and publish to Google Play
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: The tag must be on main
+        run: |
+          git fetch --quiet origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::$GITHUB_REF_NAME is not on main; releases are cut from main only"
+            exit 1
+          fi
+
+      # The run a push to main started for exactly this commit. A commit CI never built on main (one in the
+      # middle of a merged branch, or a run cancelled by the next push) cannot be released.
+      - name: CI of this commit on main is green
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$GITHUB_SHA" --branch main \
+            --event push --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -z "$id" ]; then
+            echo "::error::CI has not run for $GITHUB_SHA on main; tag the commit main points to after a merge"
+            exit 1
+          fi
+          if [ "$(gh run view "$id" --repo "$GITHUB_REPOSITORY" --json status --jq .status)" != "completed" ]; then
+            echo "CI run $id is still going, waiting for it"
+            gh run watch "$id" --repo "$GITHUB_REPOSITORY" --exit-status > /dev/null || true
+          fi
+          conclusion=$(gh run view "$id" --repo "$GITHUB_REPOSITORY" --json conclusion --jq .conclusion)
+          if [ "$conclusion" != "success" ]; then
+            echo "::error::CI run $id of this commit ended with '$conclusion'; a release needs a green one"
+            exit 1
+          fi
+
+      - name: Version from the tag
+        id: version
+        run: |
+          name="${GITHUB_REF_NAME#v}"
+          IFS=. read -r major minor patch <<< "$name"
+          # A re-run of the same tag gets the next build number, so Play never sees one code twice
+          build=$((GITHUB_RUN_ATTEMPT - 1))
+          if [ "$minor" -gt 99 ] || [ "$patch" -gt 99 ] || [ "$build" -gt 99 ]; then
+            echo "::error::minor, patch and the build number must stay below 100"
+            exit 1
+          fi
+          code=$((major * 1000000 + minor * 10000 + patch * 100 + build))
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "Version $name ($code)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Release notes are present and fit Play's limit
+        run: |
+          for file in distribution/whatsnew/whatsnew-uk distribution/whatsnew/whatsnew-en-US; do
+            test -s "$file" || { echo "::error::$file is missing or empty"; exit 1; }
+            length=$(python3 -c 'import sys; print(len(open(sys.argv[1], encoding="utf-8").read().strip()))' "$file")
+            if [ "$length" -gt 500 ]; then
+              echo "::error::$file has $length characters, Play accepts 500"
+              exit 1
+            fi
+          done
+
+      - name: Firebase config and the upload key from the repository secrets
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          UPLOAD_KEYSTORE_B64: ${{ secrets.UPLOAD_KEYSTORE_B64 }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          test -n "$GOOGLE_SERVICES_JSON" || { echo "::error::GOOGLE_SERVICES_JSON is not set"; exit 1; }
+          test -n "$UPLOAD_KEYSTORE_B64" || { echo "::error::UPLOAD_KEYSTORE_B64 is not set"; exit 1; }
+          # Checked before the build, not after twenty minutes of it
+          test -n "$PLAY_SERVICE_ACCOUNT_JSON" || { echo "::error::PLAY_SERVICE_ACCOUNT_JSON is not set"; exit 1; }
+          printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+          printf '%s' "$UPLOAD_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+
+      # With google-services.json in place the Crashlytics plugin sends the R8 mapping during this build
+      - name: Build the signed bundle and APK
+        env:
+          ORG_GRADLE_PROJECT_uploadKeystore: ${{ runner.temp }}/upload.jks
+          ORG_GRADLE_PROJECT_uploadKeystorePassword: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
+          ORG_GRADLE_PROJECT_uploadKeyAlias: ${{ secrets.UPLOAD_KEY_ALIAS }}
+          ORG_GRADLE_PROJECT_uploadKeyPassword: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+        run: >
+          ./gradlew bundleProdRelease assembleProdRelease
+          -PversionName=${{ steps.version.outputs.name }}
+          -PversionCode=${{ steps.version.outputs.code }}
+          -PwarningsAsErrors=true --no-daemon --stacktrace
+
+      - name: The bundle is signed
+        run: |
+          bundle=$(ls app/build/outputs/bundle/prodRelease/*.aab)
+          jarsigner -verify "$bundle" | grep -q "jar verified" || { echo "::error::the bundle is not signed"; exit 1; }
+          rm -f "$RUNNER_TEMP/upload.jks"
+
+      - name: Upload to Google Play
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ env.PACKAGE }}
+          releaseFiles: app/build/outputs/bundle/prodRelease/*.aab
+          releaseName: ${{ steps.version.outputs.name }} (${{ steps.version.outputs.code }})
+          track: ${{ env.PLAY_TRACK }}
+          status: completed
+          whatsNewDirectory: distribution/whatsnew
+          mappingFile: app/build/outputs/mapping/prodRelease/mapping.txt
+
+      - name: What happens next
+        run: |
+          {
+            echo "Play accepted ${{ steps.version.outputs.name }} (${{ steps.version.outputs.code }})"
+            echo "on the \`$PLAY_TRACK\` track."
+            echo "Google reviews it before testers get it; the outcome comes by e-mail from Play Console"
+            echo "and shows under Publishing overview."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: GitHub Release with the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apk="$RUNNER_TEMP/webwallet-${{ steps.version.outputs.name }}.apk"
+          cp app/build/outputs/apk/prod/release/*.apk "$apk"
+          gh release create "$GITHUB_REF_NAME" "$apk" \
+            --title "${{ steps.version.outputs.name }}" \
+            --notes-file distribution/whatsnew/whatsnew-en-US \
+            || gh release upload "$GITHUB_REF_NAME" "$apk" --clobber

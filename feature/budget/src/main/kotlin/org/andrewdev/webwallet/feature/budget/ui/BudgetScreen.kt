@@ -366,10 +366,23 @@ private fun ReadyCard(data: BudgetMonth) {
 @Composable
 private fun FiguresCard(data: BudgetMonth) {
     val currency = data.currency.code
+    val money = formatters.money
+    // The card shows the income the table below shows. The free money is counted from what stayed on the budget
+    // accounts, so the difference (money moved to a deposit, a broker) is named under the figure, as on the web.
+    val movedOut = data.income - data.inflow
+    val incomeNote = when (movedOut.signum()) {
+        1 -> stringResource(R.string.feature_budget_moved_out, money.format(movedOut, currency))
+        -1 -> stringResource(R.string.feature_budget_moved_in, money.format(movedOut.negate(), currency))
+        else -> null
+    }
     WwCard {
         Row(modifier = Modifier.fillMaxWidth()) {
-            Figure(label = stringResource(R.string.feature_budget_inflow), modifier = Modifier.weight(1f)) {
-                Amount(data.inflow, currency, animated = true)
+            Figure(
+                label = stringResource(R.string.feature_budget_inflow),
+                modifier = Modifier.weight(1f),
+                note = incomeNote,
+            ) {
+                Amount(data.income, currency, animated = true)
             }
             Figure(label = stringResource(R.string.feature_budget_assigned), modifier = Modifier.weight(1f)) {
                 Amount(data.assigned, currency, animated = true)

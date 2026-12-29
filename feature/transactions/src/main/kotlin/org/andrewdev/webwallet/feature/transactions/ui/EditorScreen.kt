@@ -73,6 +73,7 @@ import org.andrewdev.webwallet.core.ui.ConfirmDialog
 import org.andrewdev.webwallet.core.ui.DatePickerDialogOf
 import org.andrewdev.webwallet.core.ui.EmptyState
 import org.andrewdev.webwallet.core.ui.MoneyField
+import org.andrewdev.webwallet.core.ui.SegmentLabel
 import org.andrewdev.webwallet.core.ui.SkeletonList
 import org.andrewdev.webwallet.core.ui.SwitchRow
 import org.andrewdev.webwallet.core.ui.formatters
@@ -314,7 +315,8 @@ private fun EditorForm(state: EditorUiState, callbacks: EditorCallbacks, modifie
                         onClick = { callbacks.onTypeChange(type) },
                         enabled = !state.imported,
                         shape = SegmentedButtonDefaults.itemShape(index, FormType.entries.size),
-                        label = { Text(formTypeName(type)) },
+                        icon = {},
+                        label = { SegmentLabel(formTypeName(type), selected = state.type == type) },
                     )
                 }
             }

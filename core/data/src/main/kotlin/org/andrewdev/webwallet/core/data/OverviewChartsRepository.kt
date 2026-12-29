@@ -184,9 +184,9 @@ class OverviewChartsRepository @Inject constructor(
     fun invalidate() = cache.invalidate(KEY_FORECAST, KEY_SPENDING, KEY_SIX_MONTHS)
 
     companion object {
-        const val KEY_FORECAST = "overview:forecast"
-        const val KEY_SPENDING = "overview:spending"
-        const val KEY_SIX_MONTHS = "overview:six-months"
+        const val KEY_FORECAST = OverviewRepository.PREFIX + "forecast"
+        const val KEY_SPENDING = OverviewRepository.PREFIX + "spending"
+        const val KEY_SIX_MONTHS = OverviewRepository.PREFIX + "six-months"
         private const val FIVE_MONTHS = 5L
     }
 }

@@ -28,6 +28,26 @@ import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/**
+ * Makes stale everything a transaction is counted in: the feed, the budget, the balances, the figures and charts of
+ * the overview, the reports, the goals and the debts. Leaving one out shows as a number that stays old until the
+ * app restarts, next to others that have already changed.
+ */
+internal fun Cache.transactionsChanged() {
+    listOf(
+        TransactionsRepository.FEED_PREFIX,
+        BudgetRepository.PREFIX,
+        OverviewRepository.PREFIX,
+        ReportsRepository.PREFIX,
+    ).forEach(::invalidatePrefix)
+    invalidate(
+        AccountsRepository.KEY_ACCOUNTS,
+        AccountsRepository.KEY_SUMMARY,
+        GoalsRepository.KEY_GOALS,
+        OverviewRepository.KEY_DEBTS,
+    )
+}
+
 /** The filters of the feed (docs/04 §6.1); the key names the cached pages. */
 data class FeedFilter(
     val period: Period = Period.ALL,
@@ -92,7 +112,6 @@ data class TransactionDraft(
 class TransactionsRepository @Inject constructor(
     private val api: TransactionsApi,
     private val dao: TransactionDao,
-    private val accounts: AccountsRepository,
     private val catalog: CatalogRepository,
     private val cache: Cache,
 ) {
@@ -154,11 +173,7 @@ class TransactionsRepository @Inject constructor(
     suspend fun splitTransfer(id: Long): ApiResult<Transaction> =
         apiCall { api.split(id) }.map { it.toEntity().toModel() }.onOk { stored(it) }
 
-    fun invalidateAll() {
-        cache.invalidatePrefix(FEED_PREFIX)
-        cache.invalidatePrefix(BudgetRepository.PREFIX)
-        accounts.invalidate()
-    }
+    fun invalidateAll() = cache.transactionsChanged()
 
     private suspend fun stored(transaction: Transaction) {
         dao.upsert(listOf(transaction.toEntity()))

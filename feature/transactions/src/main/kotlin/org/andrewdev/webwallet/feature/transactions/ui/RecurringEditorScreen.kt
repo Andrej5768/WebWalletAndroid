@@ -58,6 +58,7 @@ import org.andrewdev.webwallet.core.ui.AccountTypeIcon
 import org.andrewdev.webwallet.core.ui.ConfirmDialog
 import org.andrewdev.webwallet.core.ui.DatePickerDialogOf
 import org.andrewdev.webwallet.core.ui.MoneyField
+import org.andrewdev.webwallet.core.ui.SegmentLabel
 import org.andrewdev.webwallet.core.ui.SwitchRow
 import org.andrewdev.webwallet.core.ui.formatters
 import org.andrewdev.webwallet.core.ui.message
@@ -208,7 +209,7 @@ private fun TemplateFields(state: RecurringEditorUiState, callbacks: RecurringEd
                 selected = state.type == type,
                 onClick = { callbacks.onTypeChange(type) },
                 shape = SegmentedButtonDefaults.itemShape(index, TransactionType.entries.size),
-                label = { Text(typeName(type)) },
+                label = { SegmentLabel(typeName(type)) },
             )
         }
     }
@@ -322,7 +323,8 @@ private fun ScheduleFields(state: RecurringEditorUiState, callbacks: RecurringEd
                 selected = state.frequency == frequency,
                 onClick = { callbacks.onFrequencyChange(frequency) },
                 shape = SegmentedButtonDefaults.itemShape(index, Frequency.entries.size),
-                label = { Text(frequencyName(frequency)) },
+                icon = {},
+                label = { SegmentLabel(frequencyName(frequency), selected = state.frequency == frequency) },
             )
         }
     }
@@ -399,7 +401,7 @@ private fun ScheduleFields(state: RecurringEditorUiState, callbacks: RecurringEd
                 selected = state.endMode == mode,
                 onClick = { callbacks.onEndModeChange(mode) },
                 shape = SegmentedButtonDefaults.itemShape(index, EndMode.entries.size),
-                label = { Text(endModeName(mode)) },
+                label = { SegmentLabel(endModeName(mode)) },
             )
         }
     }

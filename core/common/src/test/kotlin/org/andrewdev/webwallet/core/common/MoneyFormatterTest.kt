@@ -3,6 +3,7 @@ package org.andrewdev.webwallet.core.common
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.math.BigDecimal
+import java.util.Locale
 
 class MoneyFormatterTest {
 
@@ -54,6 +55,19 @@ class MoneyFormatterTest {
     fun `the language is read from a locale tag with ukrainian as the default`() {
         assertEquals(UiLanguage.EN, UiLanguage.of("en-US"))
         assertEquals(UiLanguage.UK, UiLanguage.of("uk"))
+    }
+
+    @Test
+    fun `a phone picks its first language that is ours, then ukrainian in ukraine, then english`() {
+        fun pick(vararg tags: String) = UiLanguage.forSystem(tags.map(Locale::forLanguageTag))
+
+        assertEquals(UiLanguage.UK, pick("uk-UA"))
+        assertEquals(UiLanguage.EN, pick("en-US"))
+        assertEquals(UiLanguage.UK, pick("it-IT", "uk-UA"), "the second language of the phone counts")
+        assertEquals(UiLanguage.EN, pick("en-GB", "uk-UA"), "the order of the phone decides")
+        assertEquals(UiLanguage.EN, pick("it-IT"), "a phone in Italian starts in English")
+        assertEquals(UiLanguage.UK, pick("ru-UA"), "a phone in Ukraine kept in another language")
+        assertEquals(UiLanguage.EN, pick())
         assertEquals(UiLanguage.UK, UiLanguage.of(null))
         assertEquals(UiLanguage.UK, UiLanguage.of("de"))
     }

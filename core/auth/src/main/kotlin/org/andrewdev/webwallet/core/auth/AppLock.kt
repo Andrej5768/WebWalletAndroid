@@ -102,10 +102,17 @@ class AppLock @Inject constructor(
         return withContext(Dispatchers.Default) { hasher.matches(pin, stored) }
     }
 
-    suspend fun enable(pin: String, biometric: Boolean, timeoutMinutes: Int) {
+    suspend fun enable(pin: String, biometric: Boolean, timeoutMinutes: Int, allowScreenshots: Boolean = true) {
         val hash = withContext(Dispatchers.Default) { hasher.hash(pin) }
         store.savePin(hash)
-        store.updateLock { it.copy(biometric = biometric, timeoutMinutes = timeoutMinutes, offered = true) }
+        store.updateLock {
+            it.copy(
+                biometric = biometric,
+                timeoutMinutes = timeoutMinutes,
+                offered = true,
+                allowScreenshots = allowScreenshots,
+            )
+        }
         lockedState.value = false
     }
 
@@ -115,6 +122,8 @@ class AppLock @Inject constructor(
     }
 
     suspend fun setBiometric(enabled: Boolean) = store.updateLock { it.copy(biometric = enabled) }
+
+    suspend fun setAllowScreenshots(allow: Boolean) = store.updateLock { it.copy(allowScreenshots = allow) }
 
     suspend fun setTimeout(minutes: Int) = store.updateLock { it.copy(timeoutMinutes = minutes) }
 

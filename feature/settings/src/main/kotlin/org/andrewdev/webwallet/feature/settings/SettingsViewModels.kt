@@ -406,6 +406,10 @@ class AppLockSettingsViewModel @Inject constructor(private val lock: AppLock) : 
         viewModelScope.launch { lock.setShowBalancesInWidgets(show) }
     }
 
+    fun setAllowScreenshots(allow: Boolean) {
+        viewModelScope.launch { lock.setAllowScreenshots(allow) }
+    }
+
     /** Turning off asks the current PIN first (docs/03 §6.3). */
     fun disable(pin: String, onWrong: () -> Unit) {
         viewModelScope.launch { if (lock.verifyPin(pin)) lock.disable() else onWrong() }

@@ -106,6 +106,35 @@ class CacheTest {
     }
 
     @Test
+    fun `a changed transaction refreshes every figure it is counted in`() = runTest(UnconfinedTestDispatcher()) {
+        val counted = listOf(
+            "feed:all",
+            "budget:2026-10",
+            AccountsRepository.KEY_SUMMARY,
+            OverviewRepository.KEY_MONTH,
+            OverviewChartsRepository.KEY_FORECAST,
+            OverviewChartsRepository.KEY_SPENDING,
+            "reports:spending:2026-10",
+            GoalsRepository.KEY_GOALS,
+            OverviewRepository.KEY_DEBTS,
+        )
+        val fetches = (counted + RecurringRepository.KEY_LIST).associateWith { 0 }.toMutableMap()
+        val jobs = fetches.keys.toList().map { key ->
+            val flow = cache.observe(key, ttl, MutableStateFlow<String?>("v"), fetch = {
+                fetches[key] = fetches.getValue(key) + 1
+                ApiResult.Ok(Unit)
+            })
+            backgroundScope.launch { flow.collect {} }
+        }
+
+        cache.transactionsChanged()
+        jobs.forEach { it.cancel() }
+
+        counted.forEach { assertEquals(2, fetches[it], "$it: the first read and the refresh") }
+        assertEquals(1, fetches[RecurringRepository.KEY_LIST], "planned payments do not depend on it")
+    }
+
+    @Test
     fun `a stale key is refreshed only when its ttl has passed`() = runTest(UnconfinedTestDispatcher()) {
         val local = MutableStateFlow<String?>("v")
         var fetches = 0

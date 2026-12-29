@@ -25,8 +25,10 @@ import javax.inject.Inject
 data class RootUiState(
     val auth: AuthState = AuthState.Unknown,
     val locked: Boolean = false,
-    /** The lock is set up, so FLAG_SECURE is on whatever the state (docs/03 §6.2). */
+    /** The lock is set up, so the app is hidden in the recent apps whatever the state (docs/03 §6.2). */
     val lockEnabled: Boolean = false,
+    /** The lock is set up and screenshots were not allowed with it: FLAG_SECURE is on. */
+    val screenshotsBlocked: Boolean = false,
     /** The consent screen was not answered yet. */
     val needsConsent: Boolean = false,
     /** The lock offer was not shown yet on this device. */
@@ -58,6 +60,7 @@ class RootViewModel @Inject constructor(
             auth = auth,
             locked = locked && lockData.enabled,
             lockEnabled = lockData.enabled,
+            screenshotsBlocked = lockData.enabled && !lockData.allowScreenshots,
             needsConsent = prefs.telemetryConsent == null,
             needsLockOffer = !lockData.offered && !lockData.enabled,
             theme = prefs.theme,
