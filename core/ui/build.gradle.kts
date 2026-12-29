@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.webwallet.android.library)
     alias(libs.plugins.webwallet.compose)
+    alias(libs.plugins.webwallet.screenshots)
 }
 
 android {
