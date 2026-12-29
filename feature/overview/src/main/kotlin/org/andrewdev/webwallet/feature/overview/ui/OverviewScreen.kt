@@ -183,9 +183,10 @@ private fun OverviewContent(
         if (state.differences.isNotEmpty()) {
             item {
                 WarnCard(
-                    text = stringResource(
-                        R.string.feature_overview_monobank_difference,
-                        state.differences.joinToString { it.accountName },
+                    text = pluralStringResource(
+                        R.plurals.feature_overview_monobank_difference,
+                        state.differences.size,
+                        state.differences.size,
                     ),
                     action = stringResource(R.string.feature_overview_to_accounts),
                     onAction = actions.openAccounts,
@@ -427,6 +428,7 @@ private fun RecentRow(transaction: Transaction, state: OverviewUiState.Content, 
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
         Amount(

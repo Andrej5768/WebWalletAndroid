@@ -407,6 +407,7 @@ private fun SpendingRow(
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f),
                     maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Amount(row.amount, currency)
             }
@@ -645,6 +646,7 @@ private fun PayeesView(report: PayeesReport, actions: ReportsActions) {
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.weight(1f),
                             maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                         Amount(payee.amount, currency)
                     }

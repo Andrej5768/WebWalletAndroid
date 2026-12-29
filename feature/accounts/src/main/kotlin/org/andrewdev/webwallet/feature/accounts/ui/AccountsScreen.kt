@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -369,7 +370,12 @@ private fun AccountRow(
     ) {
         AccountTypeIcon(account.type)
         Column(modifier = Modifier.weight(1f)) {
-            Text(account.name, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+            Text(
+                account.name,
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             val limit = account.creditLimit
             val status = when {
                 account.archived -> stringResource(R.string.feature_accounts_archived)
@@ -390,6 +396,7 @@ private fun AccountRow(
                 style = MaterialTheme.typography.bodySmall,
                 color = if (difference != null) WwTheme.colors.warnText else MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
         Column(horizontalAlignment = Alignment.End) {
@@ -439,6 +446,8 @@ private fun DebtsSection(people: List<DebtPerson>, onPerson: (DebtPerson) -> Uni
                     Text(
                         person.name ?: stringResource(R.string.feature_accounts_debts_no_name),
                         style = MaterialTheme.typography.titleSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         when {

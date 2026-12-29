@@ -22,7 +22,12 @@
     <string name="feature_budget_spent">Витрачено</string>
     <string name="feature_budget_available">Залишок</string>
     <string name="feature_budget_unconverted">Без курсу: %1$s. Ці суми не враховано.</string>
-    <string name="feature_budget_overspent">Перевитрата: %1$s. Збільште план або перенесіть з іншої категорії.</string>
+    <plurals name="feature_budget_overspent">
+        <item quantity="one">Перевитрата в %1$d категорії: %2$s</item>
+        <item quantity="few">Перевитрата у %1$d категоріях: %2$s</item>
+        <item quantity="many">Перевитрата у %1$d категоріях: %2$s</item>
+        <item quantity="other">Перевитрата у %1$d категорії: %2$s</item>
+    </plurals>
     <string name="feature_budget_cover">Покрити</string>
     <string name="feature_budget_ahead">Випереджає темп на %1$d%%</string>
     <string name="feature_budget_progress">Витрачено %1$s із %2$s</string>

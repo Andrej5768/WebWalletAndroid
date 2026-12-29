@@ -17,7 +17,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -134,20 +137,41 @@ fun StaleBanner(fetchedAt: Instant?, offline: Boolean, onRetry: () -> Unit, modi
     }
 }
 
-/** A warning surface with the warn tokens (overspent, bank difference, forecast dip). */
+/** Lines of a warning that still leave its action beside the text; a longer text gets the action under it. */
+private const val LINES_BESIDE_ACTION = 2
+
+/**
+ * A warning surface with the warn tokens (overspent, bank difference, forecast dip). A short text and its action
+ * share a row, so a one-line warning does not grow to three lines of height for its button.
+ */
 @Composable
 fun WarnCard(text: String, modifier: Modifier = Modifier, action: String? = null, onAction: () -> Unit = {}) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.medium)
-            .background(WwTheme.colors.warnBg)
-            .border(1.dp, WwTheme.colors.warnBorder, MaterialTheme.shapes.medium)
-            .padding(Spacing.md),
-    ) {
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = WwTheme.colors.warnText)
-        if (action != null) {
-            TextButton(onClick = onAction, modifier = Modifier.align(Alignment.End)) { Text(action) }
+    val surface = modifier
+        .fillMaxWidth()
+        .clip(MaterialTheme.shapes.medium)
+        .background(WwTheme.colors.warnBg)
+        .border(1.dp, WwTheme.colors.warnBorder, MaterialTheme.shapes.medium)
+    var long by remember(text, action) { mutableStateOf(false) }
+    if (action != null && !long) {
+        Row(
+            modifier = surface.padding(start = Spacing.md, end = Spacing.xs, top = Spacing.xs, bottom = Spacing.xs),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text,
+                style = MaterialTheme.typography.bodyMedium,
+                color = WwTheme.colors.warnText,
+                modifier = Modifier.weight(1f),
+                onTextLayout = { if (it.lineCount > LINES_BESIDE_ACTION) long = true },
+            )
+            TextButton(onClick = onAction) { Text(action) }
+        }
+    } else {
+        Column(modifier = surface.padding(Spacing.md)) {
+            Text(text, style = MaterialTheme.typography.bodyMedium, color = WwTheme.colors.warnText)
+            if (action != null) {
+                TextButton(onClick = onAction, modifier = Modifier.align(Alignment.End)) { Text(action) }
+            }
         }
     }
 }

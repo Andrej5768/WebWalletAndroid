@@ -68,6 +68,7 @@ import org.andrewdev.webwallet.core.ui.BackButton
 import org.andrewdev.webwallet.core.ui.ConfirmDialog
 import org.andrewdev.webwallet.core.ui.DatePickerDialogOf
 import org.andrewdev.webwallet.core.ui.ErrorState
+import org.andrewdev.webwallet.core.ui.SegmentLabel
 import org.andrewdev.webwallet.core.ui.SkeletonList
 import org.andrewdev.webwallet.core.ui.WarnCard
 import org.andrewdev.webwallet.core.ui.WwCard
@@ -368,7 +369,7 @@ private fun ScheduleFields(schedule: MonobankSchedule, onChange: (MonobankSchedu
                     selected = schedule.syncMode == mode,
                     onClick = { onChange(schedule.copy(syncMode = mode)) },
                     shape = SegmentedButtonDefaults.itemShape(index, modes.size),
-                ) { Text(modeName(mode), maxLines = 1) }
+                ) { SegmentLabel(modeName(mode), selected = schedule.syncMode == mode) }
             }
         }
         when (schedule.syncMode) {

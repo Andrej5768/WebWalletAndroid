@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.andrewdev.webwallet.core.common.staggerDelayMillis
 import org.andrewdev.webwallet.core.data.Forecast
@@ -199,7 +200,12 @@ internal fun ForecastCard(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(event.name, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                            Text(
+                                event.name,
+                                style = MaterialTheme.typography.bodyMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                             Text(
                                 if (event.overdue) {
                                     stringResource(R.string.feature_overview_forecast_overdue)
@@ -317,6 +323,7 @@ internal fun TopCategoriesCard(
                                 style = MaterialTheme.typography.bodyMedium,
                                 modifier = Modifier.weight(1f),
                                 maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                             Text(
                                 f.money.format(row.amount, currency),
@@ -423,6 +430,7 @@ internal fun EnvelopesCard(budget: BudgetMonth, progress: Float?, onBudget: () -
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.weight(1f),
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         "${f.money.format(spent, currency)} / ${f.money.format(budgeted, currency)}",

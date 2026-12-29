@@ -31,9 +31,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -294,11 +296,15 @@ private fun BudgetContent(
         }
         if (state.overspent.isNotEmpty()) {
             item {
-                val names = state.overspent.joinToString(
-                    ", ",
-                ) { "${it.name} ${f.money.format(it.available, currency)}" }
+                // Which envelopes and by how much is on their red rows below
+                val total = state.overspent.fold(BigDecimal.ZERO) { sum, envelope -> sum + envelope.available }
                 WarnCard(
-                    text = stringResource(R.string.feature_budget_overspent, names),
+                    text = pluralStringResource(
+                        R.plurals.feature_budget_overspent,
+                        state.overspent.size,
+                        state.overspent.size,
+                        f.money.format(total, currency),
+                    ),
                     action = stringResource(R.string.feature_budget_cover),
                     onAction = { onCover(state.overspent.first()) },
                 )
@@ -451,6 +457,7 @@ private fun EnvelopeCard(
                             fontWeight = FontWeight.Medium,
                             modifier = Modifier.weight(1f, fill = false),
                             maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                         if (envelope.carryOver) {
                             Spacer(Modifier.width(Spacing.xs))

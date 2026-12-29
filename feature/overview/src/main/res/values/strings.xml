@@ -13,7 +13,10 @@
     <string name="feature_overview_expense">Expenses this month</string>
     <string name="feature_overview_savings_rate">%1$s of income saved</string>
     <string name="feature_overview_to_budget">Open the budget</string>
-    <string name="feature_overview_monobank_difference">Differs from the bank: %1$s. Check that every transaction is recorded.</string>
+    <plurals name="feature_overview_monobank_difference">
+        <item quantity="one">%d account differs from the bank</item>
+        <item quantity="other">%d accounts differ from the bank</item>
+    </plurals>
     <string name="feature_overview_to_accounts">To accounts</string>
     <plurals name="feature_overview_overdue">
         <item quantity="one">%d planned payment is overdue</item>

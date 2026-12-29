@@ -215,6 +215,7 @@ private fun MarkText(mark: RowMark) {
             MaterialTheme.colorScheme.onSurfaceVariant
         },
         maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
         modifier = Modifier.padding(start = Spacing.sm, top = Spacing.xs, bottom = Spacing.md),
     )
 }
