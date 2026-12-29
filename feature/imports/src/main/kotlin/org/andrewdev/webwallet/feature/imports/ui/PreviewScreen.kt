@@ -108,7 +108,7 @@ fun ImportPreviewRoute(
 
 /** The preview as dense rows under pinned filters (docs/04 §13.3a). */
 @Composable
-private fun PreviewScreen(state: PreviewUiState, onBack: () -> Unit, viewModel: ImportPreviewViewModel) {
+internal fun PreviewScreen(state: PreviewUiState, onBack: () -> Unit, viewModel: ImportPreviewViewModel) {
     var bulkCategory by remember { mutableStateOf(false) }
     var bulkTag by remember { mutableStateOf(false) }
     // Keys, not operations: an open sheet shows the row as it is now.

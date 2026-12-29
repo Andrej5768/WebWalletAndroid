@@ -112,7 +112,7 @@ data class ImportsActions(
 
 /** Everything the screen can ask the view model for. */
 @Suppress("LongParameterList")
-private class ImportsCallbacks(
+internal class ImportsCallbacks(
     val refresh: () -> Unit,
     val openConnect: () -> Unit,
     val closeConnect: () -> Unit,
@@ -184,7 +184,7 @@ fun ImportsRoute(actions: ImportsActions, viewModel: ImportsViewModel = hiltView
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ImportsScreen(
+internal fun ImportsScreen(
     state: ImportsUiState,
     snackbar: SnackbarHostState,
     back: () -> Unit,
