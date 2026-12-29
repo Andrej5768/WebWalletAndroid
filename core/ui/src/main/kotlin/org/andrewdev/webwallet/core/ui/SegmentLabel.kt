@@ -5,19 +5,24 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 
-private val MIN_SIZE = 11.sp
+private val MIN_HEIGHT = 11.dp
 private val DEFAULT_SIZE = 14.sp
 private val STEP = 0.5.sp
 
 /**
- * The label of a segmented button: always one line. With larger system text or a long word it gets smaller, down to
- * [MIN_SIZE], before it is cut: a label broken in the middle of a word reads worse than a slightly smaller one.
+ * The label of a segmented button: always one line. With larger system text or a long word it gets smaller until
+ * it fits, before it is cut: a label broken or cut in the middle of a word reads worse than a smaller whole one.
+ *
+ * The floor is [MIN_HEIGHT] on the screen, not a text size: at 200 % text a floor in sp would still be twice the
+ * normal size, and "Expense" would be cut to "Expe…" in a row of four.
  *
  * [selected] makes the label heavier. Rows of four segments drop the check mark to leave room for the words, and
  * the weight keeps the choice visible without relying on the fill colour alone.
@@ -25,6 +30,7 @@ private val STEP = 0.5.sp
 @Composable
 fun SegmentLabel(text: String, modifier: Modifier = Modifier, selected: Boolean = false) {
     val size: TextUnit = LocalTextStyle.current.fontSize.takeIf { it.isSpecified } ?: DEFAULT_SIZE
+    val floor = with(LocalDensity.current) { MIN_HEIGHT.toSp() }
     Text(
         text = text,
         modifier = modifier,
@@ -32,6 +38,11 @@ fun SegmentLabel(text: String, modifier: Modifier = Modifier, selected: Boolean 
         maxLines = 1,
         softWrap = false,
         overflow = TextOverflow.Ellipsis,
-        autoSize = TextAutoSize.StepBased(minFontSize = MIN_SIZE, maxFontSize = size, stepSize = STEP),
+        autoSize = TextAutoSize.StepBased(
+            // With text made smaller than normal the floor could be above the size itself
+            minFontSize = if (floor.value < size.value) floor else size,
+            maxFontSize = size,
+            stepSize = STEP,
+        ),
     )
 }
