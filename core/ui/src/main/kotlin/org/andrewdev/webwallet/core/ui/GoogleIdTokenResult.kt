@@ -20,6 +20,13 @@ sealed interface GoogleIdTokenResult {
 }
 
 /**
+ * Whether a "cancelled" answer is Google's own refusal and not the person closing the screen. Play services report
+ * both with the same status, and a refusal comes after the account was chosen ("Account reauth failed"): taken
+ * for a cancel, it leaves the person on the sign-in screen with no word of what happened.
+ */
+internal fun isGoogleRefusal(message: String?): Boolean = message?.contains("reauth", ignoreCase = true) == true
+
+/**
  * Asks Credential Manager for a Google account and returns its ID token (docs/03 §3.7). [serverClientId] is the
  * backend's web client, so the token's audience is the one the backend checks. Needs an activity context.
  *
@@ -39,8 +46,13 @@ suspend fun requestGoogleIdToken(context: Context, serverClientId: String): Goog
             GoogleIdTokenResult.Failed(null)
         }
     } catch (e: GetCredentialCancellationException) {
-        Timber.d(e, "Google sign-in cancelled")
-        GoogleIdTokenResult.Cancelled
+        if (isGoogleRefusal(e.message)) {
+            Timber.w(e, "Google refused the sign-in")
+            GoogleIdTokenResult.Failed(e.message)
+        } else {
+            Timber.d(e, "Google sign-in cancelled")
+            GoogleIdTokenResult.Cancelled
+        }
     } catch (e: GetCredentialException) {
         Timber.w(e, "Google sign-in failed")
         GoogleIdTokenResult.Failed(e.message)
