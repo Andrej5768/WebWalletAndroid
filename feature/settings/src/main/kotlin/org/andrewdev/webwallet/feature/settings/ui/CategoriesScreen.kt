@@ -62,6 +62,7 @@ import org.andrewdev.webwallet.core.ui.EmptyState
 import org.andrewdev.webwallet.core.ui.ErrorState
 import org.andrewdev.webwallet.core.ui.IconGrid
 import org.andrewdev.webwallet.core.ui.MenuItem
+import org.andrewdev.webwallet.core.ui.SegmentLabel
 import org.andrewdev.webwallet.core.ui.SkeletonList
 import org.andrewdev.webwallet.core.ui.SwitchRow
 import org.andrewdev.webwallet.core.ui.message
@@ -133,7 +134,7 @@ fun CategoriesScreen(
                         selected = state.kind == kind,
                         onClick = { onKind(kind) },
                         shape = SegmentedButtonDefaults.itemShape(index, CategoryKind.entries.size),
-                        label = { Text(kindName(kind)) },
+                        label = { SegmentLabel(kindName(kind)) },
                     )
                 }
             }
@@ -442,7 +443,7 @@ fun CategoryEditorScreen(
                             selected = state.nature == nature,
                             onClick = { onNatureChange(nature) },
                             shape = SegmentedButtonDefaults.itemShape(index, CategoryNature.entries.size),
-                            label = { Text(natureName(nature)) },
+                            label = { SegmentLabel(natureName(nature)) },
                         )
                     }
                 }

@@ -45,6 +45,7 @@ import org.andrewdev.webwallet.core.ui.ColumnChart
 import org.andrewdev.webwallet.core.ui.Figure
 import org.andrewdev.webwallet.core.ui.LineChart
 import org.andrewdev.webwallet.core.ui.ProgressBar
+import org.andrewdev.webwallet.core.ui.SegmentLabel
 import org.andrewdev.webwallet.core.ui.SwitchRow
 import org.andrewdev.webwallet.core.ui.WarnCard
 import org.andrewdev.webwallet.core.ui.WwCard
@@ -544,7 +545,7 @@ internal fun CalculatorTab(state: GoalsUiState.Content, save: SaveInputs) {
                             selected = v.capitalization == option.name,
                             onClick = { save { it.copy(compound = it.compound.copy(capitalization = option.name)) } },
                             shape = SegmentedButtonDefaults.itemShape(index, Calculators.Capitalization.entries.size),
-                            label = { Text(capitalizationName(option)) },
+                            label = { SegmentLabel(capitalizationName(option)) },
                         )
                     }
                 }

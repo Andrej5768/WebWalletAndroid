@@ -48,6 +48,7 @@ import org.andrewdev.webwallet.core.model.Period
 import org.andrewdev.webwallet.core.model.Tag
 import org.andrewdev.webwallet.core.model.TransactionType
 import org.andrewdev.webwallet.core.ui.AccountTypeIcon
+import org.andrewdev.webwallet.core.ui.SegmentLabel
 import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.transactions.FeedFilters
 import org.andrewdev.webwallet.feature.transactions.R
@@ -129,7 +130,8 @@ fun FilterSheet(
                         selected = draft.type == type,
                         onClick = { draft = draft.copy(type = type) },
                         shape = SegmentedButtonDefaults.itemShape(index, types.size),
-                        label = { Text(typeFilterName(type)) },
+                        icon = {},
+                        label = { SegmentLabel(typeFilterName(type), selected = draft.type == type) },
                     )
                 }
             }
