@@ -1,0 +1,37 @@
+name: Record screenshot goldens
+
+# The images CI compares the screens with (ci.yml, "Screenshots match the goldens") are recorded here, on the same
+# system CI verifies on: an image drawn on Windows or macOS is not sure to match pixel for pixel. The run only uploads
+# the images; unpack the artifact over the repository root, look at the changes and commit them (README, "Screenshots").
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.daemon=false
+
+jobs:
+  record:
+    name: Record on Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Goldens of the commit are not carried over
+        run: find . -path '*/src/test/screenshots/*.png' -delete
+      - name: Record
+        run: ./gradlew recordRoborazziDebug -PscreenshotGoldens=true --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshot-goldens
+          path: '**/src/test/screenshots/*.png'
+          if-no-files-found: error

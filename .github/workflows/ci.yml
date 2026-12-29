@@ -39,6 +39,11 @@ jobs:
         run: ./gradlew lintDevDebug $GRADLE_ARGS
       - name: Unit tests
         run: ./gradlew testDevDebugUnitTest test $GRADLE_ARGS
+      - name: Screenshots match the goldens
+        # The goldens come from the "Record screenshot goldens" workflow; until the first set is committed there is
+        # nothing to compare with
+        if: hashFiles('**/src/test/screenshots/*.png') != ''
+        run: ./gradlew verifyRoborazziDebug -PscreenshotGoldens=true $GRADLE_ARGS
       - name: Test and lint reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -48,6 +53,7 @@ jobs:
             **/build/reports/
             **/build/test-results/
             **/build/compose-reports/
+            **/build/outputs/roborazzi/
           if-no-files-found: ignore
 
   assemble:
