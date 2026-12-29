@@ -16,6 +16,8 @@
     <string name="feature_budget_ready_zero">The plan equals the month\'s income.</string>
     <string name="feature_budget_ready_negative">The plan exceeds the month\'s income. Lower the plan or wait for income.</string>
     <string name="feature_budget_inflow">Month\'s income</string>
+    <string name="feature_budget_moved_out">%1$s moved off the budget</string>
+    <string name="feature_budget_moved_in">%1$s moved into the budget</string>
     <string name="feature_budget_assigned">Plan</string>
     <string name="feature_budget_spent">Spent</string>
     <string name="feature_budget_available">Left</string>

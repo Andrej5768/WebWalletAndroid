@@ -16,6 +16,8 @@
     <string name="feature_budget_ready_zero">План дорівнює доходу місяця.</string>
     <string name="feature_budget_ready_negative">План більший за дохід місяця. Зменште план або дочекайтесь доходів.</string>
     <string name="feature_budget_inflow">Дохід місяця</string>
+    <string name="feature_budget_moved_out">%1$s переказано з бюджету</string>
+    <string name="feature_budget_moved_in">%1$s переказано в бюджет</string>
     <string name="feature_budget_assigned">План</string>
     <string name="feature_budget_spent">Витрачено</string>
     <string name="feature_budget_available">Залишок</string>
