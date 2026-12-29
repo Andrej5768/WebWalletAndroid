@@ -206,7 +206,9 @@ class OverviewRepository @Inject constructor(
     )
 
     companion object {
-        const val KEY_MONTH = "overview:month"
+        /** Starts every key that holds figures of the overview, here and in [OverviewChartsRepository]. */
+        const val PREFIX = "overview:"
+        const val KEY_MONTH = PREFIX + "month"
         const val KEY_MONOBANK = "monobank"
         const val KEY_DEBTS = "debts"
         private const val OVERDUE_LOOKBACK_DAYS = 60L
