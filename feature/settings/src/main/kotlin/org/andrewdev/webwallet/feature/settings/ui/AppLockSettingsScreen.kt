@@ -89,6 +89,12 @@ fun AppLockSettingsRoute(
             lock.showBalancesInWidgets,
             viewModel::setShowBalancesInWidgets,
         )
+        SwitchRow(
+            stringResource(R.string.feature_settings_allow_screenshots),
+            lock.allowScreenshots,
+            viewModel::setAllowScreenshots,
+            hint = stringResource(R.string.feature_settings_allow_screenshots_hint),
+        )
         TextButton(onClick = {
             askPin = true
             pin = ""

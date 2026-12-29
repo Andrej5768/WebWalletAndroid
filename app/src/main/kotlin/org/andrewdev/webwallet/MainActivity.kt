@@ -2,6 +2,7 @@ package org.andrewdev.webwallet
 
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
 import android.widget.Toast
@@ -60,12 +61,16 @@ class MainActivity : FragmentActivity() {
         if (savedInstanceState != null || !receiveFile(intent)) pendingLink = DeepLinkParser.parse(intent?.dataString)
         ProcessLifecycleOwner.get().lifecycle.addObserver(lifecycleObserver)
         lifecycleScope.launch {
-            // The recents thumbnail is blanked whenever the lock is set up (docs/03 §6.2)
+            // With the lock set up the app is hidden in the recent apps; screenshots are the person's choice
+            // (docs/03 §6.2). Before Android 13 only FLAG_SECURE hides the thumbnail.
             viewModel.uiState.collect { state ->
-                if (state.lockEnabled) {
+                if (state.screenshotsBlocked) {
                     window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
                 } else {
                     window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    setRecentsScreenshotEnabled(!state.lockEnabled)
                 }
             }
         }

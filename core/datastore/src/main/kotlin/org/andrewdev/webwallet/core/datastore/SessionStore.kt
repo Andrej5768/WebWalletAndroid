@@ -35,6 +35,8 @@ data class LockData(
     /** Shown once after the first sign-in on a device. */
     val offered: Boolean = false,
     val showBalancesInWidgets: Boolean = false,
+    /** Off: the app is kept out of screenshots and screen recordings while the lock is set up (docs/03 §6.2). */
+    val allowScreenshots: Boolean = true,
 )
 
 /** The signed-in user's tokens and the lock settings; cleared on sign-out. */

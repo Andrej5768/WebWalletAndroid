@@ -13,6 +13,8 @@
     <string name="feature_lock_forgot_text">You will need to sign in again with your password.</string>
     <string name="feature_lock_sign_out">Sign out</string>
     <string name="feature_lock_biometric">Unlock with fingerprint or face</string>
+    <string name="feature_lock_allow_screenshots">Allow screenshots</string>
+    <string name="feature_lock_allow_screenshots_hint">When off, the app stays out of screenshots and screen recordings.</string>
     <string name="feature_lock_biometric_title">Unlock WebWallet</string>
     <string name="feature_lock_biometric_negative">Use PIN</string>
 

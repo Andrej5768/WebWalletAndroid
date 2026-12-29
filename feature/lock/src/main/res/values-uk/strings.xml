@@ -15,6 +15,8 @@
     <string name="feature_lock_forgot_text">Доведеться увійти знову з паролем.</string>
     <string name="feature_lock_sign_out">Вийти</string>
     <string name="feature_lock_biometric">Розблокувати відбитком або обличчям</string>
+    <string name="feature_lock_allow_screenshots">Дозволити знімки екрана</string>
+    <string name="feature_lock_allow_screenshots_hint">Якщо вимкнено, застосунок не потрапляє на знімки та записи екрана.</string>
     <string name="feature_lock_biometric_title">Розблокувати WebWallet</string>
     <string name="feature_lock_biometric_negative">Ввести PIN-код</string>
 

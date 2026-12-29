@@ -25,6 +25,7 @@ data class PinSetupUiState(
     val biometricAvailable: Boolean = false,
     val biometric: Boolean = true,
     val timeoutMinutes: Int = 0,
+    val allowScreenshots: Boolean = true,
     val saving: Boolean = false,
 )
 
@@ -83,6 +84,8 @@ class PinSetupViewModel @Inject constructor(private val lock: AppLock) : ViewMod
 
     fun onTimeoutChange(minutes: Int) = state.update { it.copy(timeoutMinutes = minutes) }
 
+    fun onAllowScreenshotsChange(allow: Boolean) = state.update { it.copy(allowScreenshots = allow) }
+
     /** Saves the lock; [change] keeps the existing options and only replaces the PIN. */
     fun save(change: Boolean, onDone: () -> Unit) {
         val current = state.value
@@ -93,7 +96,7 @@ class PinSetupViewModel @Inject constructor(private val lock: AppLock) : ViewMod
                     current.first,
                 )
             } else {
-                lock.enable(current.first, current.biometric, current.timeoutMinutes)
+                lock.enable(current.first, current.biometric, current.timeoutMinutes, current.allowScreenshots)
             }
             onDone()
         }

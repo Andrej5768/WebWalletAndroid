@@ -81,6 +81,8 @@
     <string name="feature_settings_timeout_immediately">Одразу</string>
     <string name="feature_settings_timeout_minutes">%1$d хв</string>
     <string name="feature_settings_widgets_balances">Показувати баланси у віджетах, коли заблоковано</string>
+    <string name="feature_settings_allow_screenshots">Дозволити знімки екрана</string>
+    <string name="feature_settings_allow_screenshots_hint">Якщо вимкнено, застосунок не потрапляє на знімки та записи екрана.</string>
     <string name="feature_settings_app_lock_disable">Вимкнути блокування</string>
     <string name="feature_settings_current_pin">Поточний PIN-код</string>
     <string name="feature_settings_wrong_pin">Неправильний PIN-код</string>

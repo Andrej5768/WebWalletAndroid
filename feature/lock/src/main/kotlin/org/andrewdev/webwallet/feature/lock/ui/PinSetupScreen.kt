@@ -61,6 +61,7 @@ fun PinSetupRoute(change: Boolean, onClose: () -> Unit, viewModel: PinSetupViewM
         onNext = viewModel::next,
         onBiometricChange = viewModel::onBiometricChange,
         onTimeoutChange = viewModel::onTimeoutChange,
+        onAllowScreenshotsChange = viewModel::onAllowScreenshotsChange,
         onDone = { viewModel.save(change = false, onDone = onClose) },
         onClose = onClose,
     )
@@ -75,6 +76,7 @@ fun PinSetupScreen(
     onNext: () -> Unit,
     onBiometricChange: (Boolean) -> Unit,
     onTimeoutChange: (Int) -> Unit,
+    onAllowScreenshotsChange: (Boolean) -> Unit,
     onDone: () -> Unit,
     onClose: () -> Unit,
 ) {
@@ -98,7 +100,7 @@ fun PinSetupScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (state.step == PinSetupStep.OPTIONS) {
-                OptionsStep(state, onBiometricChange, onTimeoutChange, onDone)
+                OptionsStep(state, onBiometricChange, onTimeoutChange, onAllowScreenshotsChange, onDone)
             } else {
                 PinStep(state, onDigit, onBackspace, onNext)
             }
@@ -160,6 +162,7 @@ private fun ColumnScope.OptionsStep(
     state: PinSetupUiState,
     onBiometricChange: (Boolean) -> Unit,
     onTimeoutChange: (Int) -> Unit,
+    onAllowScreenshotsChange: (Boolean) -> Unit,
     onDone: () -> Unit,
 ) {
     Text(
@@ -191,6 +194,13 @@ private fun ColumnScope.OptionsStep(
             )
         }
     }
+    Spacer(Modifier.height(Spacing.lg))
+    SwitchRow(
+        label = stringResource(R.string.feature_lock_allow_screenshots),
+        checked = state.allowScreenshots,
+        onCheckedChange = onAllowScreenshotsChange,
+        hint = stringResource(R.string.feature_lock_allow_screenshots_hint),
+    )
     Spacer(Modifier.weight(1f))
     Button(onClick = onDone, enabled = !state.saving, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.feature_lock_setup_done))
@@ -243,7 +253,7 @@ fun LockOfferScreen(onSetUp: () -> Unit, onNotNow: () -> Unit) {
 @PreviewLightDark
 @Composable
 private fun PinSetupPreview() {
-    WebWalletTheme { PinSetupScreen(PinSetupUiState(pin = "123", weakWarning = true), {}, {}, {}, {}, {}, {}, {}) }
+    WebWalletTheme { PinSetupScreen(PinSetupUiState(pin = "123", weakWarning = true), {}, {}, {}, {}, {}, {}, {}, {}) }
 }
 
 @PreviewLightDark
@@ -252,6 +262,7 @@ private fun OptionsPreview() {
     WebWalletTheme {
         PinSetupScreen(
             PinSetupUiState(step = PinSetupStep.OPTIONS, biometricAvailable = true),
+            {},
             {},
             {},
             {},
