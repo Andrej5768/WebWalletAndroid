@@ -90,6 +90,27 @@ class FeedModelTest {
     }
 
     @Test
+    fun `the budget opens the slice of the month a row of Outside the plan counts`() {
+        val today = LocalDate.of(2026, 12, 30)
+        val month = YearMonth.of(2026, 11)
+
+        val bare = FeedFilters.ofUncategorized(month).toFilter(today, null)
+        assertEquals(Period(LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30)), bare.period)
+        assertEquals(TransactionType.EXPENSE, bare.type)
+        assertEquals(true, bare.uncategorized)
+        assertEquals(true, bare.inBudget)
+        // Its pages are stored apart from those of all the expenses of the month
+        assertEquals("2026-11-01|2026-11-30|null|null|null|null|EXPENSE||bare|budget=true", bare.key)
+
+        val transfers = FeedFilters.ofAccount(7, month, transfersOnly = true).toFilter(today, null)
+        assertEquals(7L, transfers.accountId)
+        assertEquals(TransactionType.TRANSFER, transfers.type)
+        assertEquals(false, transfers.uncategorized)
+        assertNull(transfers.inBudget)
+        assertNull(FeedFilters.ofAccount(7, month, transfersOnly = false).toFilter(today, null).type)
+    }
+
+    @Test
     fun `the feed has no period until one is chosen, and the filter button counts a chosen one`() {
         val plain = FeedFilters()
         assertEquals(Period.ALL, plain.toFilter(LocalDate.of(2026, 12, 29), null).period)

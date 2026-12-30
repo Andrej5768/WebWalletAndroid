@@ -121,6 +121,17 @@ sealed interface FeedScope {
 
     data class Payee(val payeeId: Long, val name: String) : FeedScope
 
+    /** The expenses of the budget accounts without a category in one month (`yyyy-MM`), from the budget. */
+    data class Uncategorized(val month: String) : FeedScope
+
+    /** One account in one month (`yyyy-MM`), everything or only its transfers, from the budget. */
+    data class AccountMonth(
+        val accountId: Long,
+        val name: String,
+        val month: String,
+        val transfersOnly: Boolean,
+    ) : FeedScope
+
     /** One category in one month (`yyyy-MM`), from the budget. */
     data class Category(val categoryId: Long, val name: String, val month: String) : FeedScope
 }
@@ -133,6 +144,18 @@ class FeedActions(
     val editRecurring: (id: Long) -> Unit,
     val back: () -> Unit,
 )
+
+/** Narrows the feed to what the screen was opened for. */
+private fun FeedViewModel.preset(scope: FeedScope) = when (scope) {
+    is FeedScope.Account -> presetAccount(scope.accountId)
+    is FeedScope.Payee -> presetPayee(scope.payeeId)
+    is FeedScope.Category -> presetCategory(scope.categoryId, YearMonth.parse(scope.month))
+    is FeedScope.Uncategorized -> presetSlice(FeedFilters.ofUncategorized(YearMonth.parse(scope.month)))
+    is FeedScope.AccountMonth -> presetSlice(
+        FeedFilters.ofAccount(scope.accountId, YearMonth.parse(scope.month), scope.transfersOnly),
+    )
+    FeedScope.All -> Unit
+}
 
 /**
  * [header] and [barActions] turn the feed of an account into the account screen (docs/04 §5.1a): what is above
@@ -155,14 +178,7 @@ fun FeedRoute(
     val accounts by viewModel.accountsList.collectAsStateWithLifecycle()
     val payees by viewModel.payees.collectAsStateWithLifecycle()
     val tags by viewModel.tags.collectAsStateWithLifecycle()
-    LaunchedEffect(scope) {
-        when (scope) {
-            is FeedScope.Account -> viewModel.presetAccount(scope.accountId)
-            is FeedScope.Payee -> viewModel.presetPayee(scope.payeeId)
-            is FeedScope.Category -> viewModel.presetCategory(scope.categoryId, YearMonth.parse(scope.month))
-            FeedScope.All -> Unit
-        }
-    }
+    LaunchedEffect(scope) { viewModel.preset(scope) }
     val snackbar = remember { SnackbarHostState() }
     val report = rememberErrorReporter(snackbar)
     val title = when (scope) {
@@ -172,6 +188,8 @@ fun FeedRoute(
         }?.name ?: stringResource(R.string.feature_transactions_title)
         is FeedScope.Payee -> scope.name
         is FeedScope.Category -> scope.name
+        is FeedScope.Uncategorized -> stringResource(R.string.feature_transactions_uncategorized)
+        is FeedScope.AccountMonth -> scope.name
     }
     FeedScreen(
         title = title,

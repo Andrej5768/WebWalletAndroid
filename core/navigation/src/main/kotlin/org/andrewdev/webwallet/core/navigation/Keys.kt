@@ -81,6 +81,18 @@ data class TransactionEditorKey(
 /** The transactions of a category in one month, opened from the budget; [month] is `yyyy-MM`. */
 @Serializable data class CategoryTransactionsKey(val categoryId: Long, val name: String, val month: String) : NavKey
 
+/** The expenses of the budget accounts without a category in one month (`yyyy-MM`), opened from the budget. */
+@Serializable data class UncategorizedTransactionsKey(val month: String) : NavKey
+
+/** An account's operations of one month (`yyyy-MM`), or only its transfers, opened from the budget. */
+@Serializable
+data class AccountMonthTransactionsKey(
+    val accountId: Long,
+    val name: String,
+    val month: String,
+    val transfersOnly: Boolean,
+) : NavKey
+
 // Reports (docs/04 §9)
 
 @Serializable data object ReportsKey : NavKey

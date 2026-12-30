@@ -14,10 +14,9 @@
     <string name="feature_budget_ready_to_assign">Вільно після плану</string>
     <string name="feature_budget_ready_positive">Дохід місяця більший за план: ці гроші ще можна запланувати або відкласти.</string>
     <string name="feature_budget_ready_zero">План дорівнює доходу місяця.</string>
-    <string name="feature_budget_ready_negative">План більший за дохід місяця. Зменште план або дочекайтесь доходів.</string>
+    <string name="feature_budget_ready_negative">Заплановано більше, ніж дохід місяця: зменште план або дочекайтесь доходів.</string>
+    <string name="feature_budget_ready_negative_outside">Зменште план або перегляньте «Поза планом» унизу: доходу місяця на все не вистачає.</string>
     <string name="feature_budget_inflow">Дохід місяця</string>
-    <string name="feature_budget_moved_out">%1$s переказано з бюджету</string>
-    <string name="feature_budget_moved_in">%1$s переказано в бюджет</string>
     <string name="feature_budget_assigned">План</string>
     <string name="feature_budget_spent">Витрачено</string>
     <string name="feature_budget_available">Залишок</string>
@@ -52,4 +51,29 @@
     <string name="feature_budget_assign_as_received">Як отримано</string>
     <string name="feature_budget_change_plan">Змінити план</string>
     <string name="feature_budget_show_transactions">Показати операції</string>
+    <string name="feature_budget_outside_title">Поза планом</string>
+    <string name="feature_budget_outside_note">Ці суми теж змінюють «Вільно після плану»</string>
+    <string name="feature_budget_outside_uncategorized">Витрати без категорії</string>
+    <string name="feature_budget_outside_uncategorized_note">Дайте їм категорію</string>
+    <string name="feature_budget_outside_moved_out">Переказано з бюджету</string>
+    <string name="feature_budget_outside_moved_in">Переказано в бюджет</string>
+    <string name="feature_budget_outside_overspent">Перевитрата за %1$s</string>
+    <string name="feature_budget_outside_overspent_note">Категорії з перенесенням: їхня перевитрата переходить на цей місяць.</string>
+    <plurals name="feature_budget_outside_accounts">
+        <item quantity="one">%1$d рахунок: %2$s</item>
+        <item quantity="few">%1$d рахунки: %2$s</item>
+        <item quantity="many">%1$d рахунків: %2$s</item>
+        <item quantity="other">%1$d рахунку: %2$s</item>
+    </plurals>
+    <plurals name="feature_budget_outside_categories">
+        <item quantity="one">%1$d категорія: %2$s</item>
+        <item quantity="few">%1$d категорії: %2$s</item>
+        <item quantity="many">%1$d категорій: %2$s</item>
+        <item quantity="other">%1$d категорії: %2$s</item>
+    </plurals>
+    <string name="feature_budget_outside_open_month">Відкрити %1$s</string>
+    <string name="feature_budget_off_title">Рахунки поза бюджетом</string>
+    <string name="feature_budget_off_note">Огляд рахує ці суми, бюджет — ні</string>
+    <string name="feature_budget_off_income">Дохід</string>
+    <string name="feature_budget_off_spending">Витрати</string>
 </resources>

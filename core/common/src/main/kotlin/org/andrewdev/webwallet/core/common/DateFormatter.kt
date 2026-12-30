@@ -20,6 +20,7 @@ class DateFormatter(private val language: UiLanguage) {
     private val weekdayDayMonth = DateTimeFormatter.ofPattern("EEEE, d MMMM", locale)
     private val full = DateTimeFormatter.ofPattern("d MMMM yyyy", locale)
     private val monthYear = DateTimeFormatter.ofPattern("LLLL yyyy", locale)
+    private val monthOnly = DateTimeFormatter.ofPattern("LLLL", locale)
 
     /** `26 жовт.` or, in another year than today, `26 жовт. 2025`. */
     fun short(date: LocalDate, today: LocalDate): String =
@@ -40,6 +41,12 @@ class DateFormatter(private val language: UiLanguage) {
 
     /** `Жовтень 2026` for the month switcher. */
     fun month(month: YearMonth): String = monthYear.format(month).replaceFirstChar { it.titlecase(locale) }
+
+    /** `жовтень 2026` inside a sentence ("Open October 2026"): as the language writes it, not as a title. */
+    fun monthInText(month: YearMonth): String = monthYear.format(month)
+
+    /** `жовтень`: the name of a month alone, inside a sentence. */
+    fun monthName(month: YearMonth): String = monthOnly.format(month)
 
     /** `17 жовтня` for the "Due 17 Oct" label of planned payments. */
     fun dayMonth(date: LocalDate): String = dayMonthLong.format(date)

@@ -68,7 +68,18 @@ class HeavyDataTest {
     fun `the totals follow from the rows under them`() {
         val budget = HeavyData.budget
         assertEquals(budget.incomeRows.sumOf { it.received } + budget.uncategorizedIncome, budget.income)
-        assertEquals(budget.income - budget.assigned, budget.readyToAssign)
+        // The free money is the income less the plan and less what the month has outside the plan
+        val outside = budget.outsidePlan
+        assertEquals(
+            budget.income - outside.movedOut + outside.movedIn - budget.assigned -
+                outside.uncategorizedSpending - outside.carriedOverspending,
+            budget.readyToAssign,
+        )
+        assertEquals(outside.movedOutTo.sumOf { it.amount }, outside.movedOut)
+        assertEquals(outside.movedInFrom.sumOf { it.amount }, outside.movedIn)
+        assertEquals(outside.overspentEnvelopes.sumOf { it.amount }, outside.carriedOverspending)
+        assertEquals(outside.offBudgetAccounts.sumOf { it.income }, outside.offBudgetIncome)
+        assertEquals(outside.offBudgetAccounts.sumOf { it.spending }, outside.offBudgetSpending)
         assertEquals(HeavyData.accounts.mapNotNull { it.balanceInBase }.sumOf { it }, HeavyData.summary.netWorth)
         assertEquals(budget.readyToAssign, HeavyData.summary.readyToAssign)
         val (expense, income) = HeavyData.transferHalves

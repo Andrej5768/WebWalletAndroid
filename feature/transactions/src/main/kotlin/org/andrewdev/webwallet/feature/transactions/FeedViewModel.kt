@@ -108,6 +108,9 @@ data class FeedFilters(
     val payeeId: Long? = null,
     val tagId: Long? = null,
     val type: TransactionType? = null,
+    /** Set by the budget, not by the filter sheet: parts without a category, accounts in or outside the budget. */
+    val uncategorized: Boolean = false,
+    val inBudget: Boolean? = null,
 ) : java.io.Serializable {
     fun toFilter(today: LocalDate, query: String?): FeedFilter = FeedFilter(
         period = Period.of(preset, today, custom),
@@ -117,6 +120,8 @@ data class FeedFilters(
         tagId = tagId,
         type = type,
         query = query?.trim()?.ifEmpty { null },
+        uncategorized = uncategorized,
+        inBudget = inBudget,
     )
 
     val activeCount: Int get() = listOfNotNull(accountId, categoryId, payeeId, tagId, type).size
@@ -126,8 +131,19 @@ data class FeedFilters(
 
     companion object {
         /** The category's operations of one month, as the budget opens them. */
-        fun ofCategory(categoryId: Long, month: YearMonth) = FeedFilters(
-            categoryId = categoryId,
+        fun ofCategory(categoryId: Long, month: YearMonth) = ofMonth(month).copy(categoryId = categoryId)
+
+        /** What the budget counts as "without a category": expenses of the budget accounts in the month. */
+        fun ofUncategorized(month: YearMonth) =
+            ofMonth(month).copy(type = TransactionType.EXPENSE, uncategorized = true, inBudget = true)
+
+        /** One account in one month: everything, or only its transfers. */
+        fun ofAccount(accountId: Long, month: YearMonth, transfersOnly: Boolean) = ofMonth(month).copy(
+            accountId = accountId,
+            type = TransactionType.TRANSFER.takeIf { transfersOnly },
+        )
+
+        private fun ofMonth(month: YearMonth) = FeedFilters(
             preset = PeriodPreset.CUSTOM,
             custom = Period(month.atDay(1), month.atEndOfMonth()),
         )
@@ -257,6 +273,12 @@ class FeedViewModel @Inject constructor(
         val opened = FeedFilters.ofCategory(categoryId, month)
         base = opened
         filtersState.update { it.copy(categoryId = categoryId, preset = opened.preset, custom = opened.custom) }
+    }
+
+    /** From a row of "Outside the plan" in the budget: the slice of the month the row counts. */
+    fun presetSlice(opened: FeedFilters) {
+        base = opened
+        filtersState.update { opened }
     }
 
     fun refresh() = transactions.invalidateAll()

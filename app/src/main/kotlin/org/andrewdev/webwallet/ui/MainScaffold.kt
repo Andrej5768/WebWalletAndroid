@@ -44,6 +44,7 @@ import org.andrewdev.webwallet.core.model.CategoryKind
 import org.andrewdev.webwallet.core.model.TransactionType
 import org.andrewdev.webwallet.core.navigation.AboutKey
 import org.andrewdev.webwallet.core.navigation.AccountEditorKey
+import org.andrewdev.webwallet.core.navigation.AccountMonthTransactionsKey
 import org.andrewdev.webwallet.core.navigation.AccountTransactionsKey
 import org.andrewdev.webwallet.core.navigation.AccountsKey
 import org.andrewdev.webwallet.core.navigation.AppLockSettingsKey
@@ -80,6 +81,7 @@ import org.andrewdev.webwallet.core.navigation.TagsSettingsKey
 import org.andrewdev.webwallet.core.navigation.TransactionEditorKey
 import org.andrewdev.webwallet.core.navigation.TransactionsKey
 import org.andrewdev.webwallet.core.navigation.TransferPairsKey
+import org.andrewdev.webwallet.core.navigation.UncategorizedTransactionsKey
 import org.andrewdev.webwallet.core.ui.ArrivalScope
 import org.andrewdev.webwallet.core.ui.SegmentLabel
 import org.andrewdev.webwallet.core.ui.rememberSharedTextSize
@@ -307,7 +309,20 @@ fun MainScaffold(deepLink: DeepLink.Main?, onDeepLinkConsumed: () -> Unit) {
                                 openCategoryTransactions = { id, name, month ->
                                     stack.add(CategoryTransactionsKey(id, name, month.toString()))
                                 },
+                                openUncategorized = { stack.add(UncategorizedTransactionsKey(it.toString())) },
+                                openAccountMonth = { id, name, month, transfersOnly ->
+                                    stack.add(AccountMonthTransactionsKey(id, name, month.toString(), transfersOnly))
+                                },
                             ),
+                        )
+                    }
+                    entry<UncategorizedTransactionsKey> { key ->
+                        FeedRoute(FeedScope.Uncategorized(key.month), feedActions(stack, openEditor))
+                    }
+                    entry<AccountMonthTransactionsKey> { key ->
+                        FeedRoute(
+                            FeedScope.AccountMonth(key.accountId, key.name, key.month, key.transfersOnly),
+                            feedActions(stack, openEditor, key.accountId),
                         )
                     }
                     entry<CategoryTransactionsKey> { key ->

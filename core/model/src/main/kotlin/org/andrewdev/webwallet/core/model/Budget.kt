@@ -26,6 +26,7 @@ data class BudgetMonth(
     val income: BigDecimal = BigDecimal.ZERO,
     val uncategorizedIncome: BigDecimal = BigDecimal.ZERO,
     val incomeRows: List<IncomeRow> = emptyList(),
+    val outsidePlan: OutsidePlan = OutsidePlan(),
 ) {
     /** Every row with its subcategories, depth first. */
     fun flatten(): List<BudgetRow> = rows.flatMap { it.flatten() }
@@ -38,6 +39,37 @@ data class BudgetMonth(
         get() = assigned.signum() != 0 || activity.signum() != 0 || available.signum() != 0 ||
             plannedIncome.signum() != 0
 }
+
+/**
+ * The money of a month that is in no category of the plan; every sum is positive. With it the free money can be
+ * counted from what the screen shows: income, minus [movedOut], plus [movedIn], minus the plan, minus
+ * [uncategorizedSpending], minus [carriedOverspending]. The sums outside the budget are what the Overview counts
+ * and the budget leaves out.
+ */
+data class OutsidePlan(
+    /** Expenses of the budget accounts without a category. */
+    val uncategorizedSpending: BigDecimal = BigDecimal.ZERO,
+    /** Transfers from budget accounts to accounts outside the budget, and the accounts that got them. */
+    val movedOut: BigDecimal = BigDecimal.ZERO,
+    val movedOutTo: List<AccountAmount> = emptyList(),
+    val movedIn: BigDecimal = BigDecimal.ZERO,
+    val movedInFrom: List<AccountAmount> = emptyList(),
+    /** Overspending the envelopes with carry-over brought from the previous month. */
+    val carriedOverspending: BigDecimal = BigDecimal.ZERO,
+    val overspentEnvelopes: List<EnvelopeAmount> = emptyList(),
+    val offBudgetIncome: BigDecimal = BigDecimal.ZERO,
+    val offBudgetSpending: BigDecimal = BigDecimal.ZERO,
+    val offBudgetAccounts: List<OffBudgetAccount> = emptyList(),
+)
+
+/** A sum of the month that belongs to one account outside the budget. */
+data class AccountAmount(val accountId: Long, val name: String, val amount: BigDecimal)
+
+/** The overspending an envelope brought into the month. */
+data class EnvelopeAmount(val categoryId: Long, val name: String, val amount: BigDecimal)
+
+/** Income and spending of the month on one account outside the budget. */
+data class OffBudgetAccount(val accountId: Long, val name: String, val income: BigDecimal, val spending: BigDecimal)
 
 /** The income expected in an income category this month and the income received in it. */
 data class IncomeRow(

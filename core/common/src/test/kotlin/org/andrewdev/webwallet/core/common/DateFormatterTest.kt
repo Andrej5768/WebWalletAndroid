@@ -32,6 +32,10 @@ class DateFormatterTest {
     fun `months and long dates`() {
         assertEquals("Жовтень 2026", uk.month(YearMonth.of(2026, 10)))
         assertEquals("October 2026", en.month(YearMonth.of(2026, 10)))
+        assertEquals("жовтень 2026", uk.monthInText(YearMonth.of(2026, 10)))
+        assertEquals("October 2026", en.monthInText(YearMonth.of(2026, 10)))
+        assertEquals("жовтень", uk.monthName(YearMonth.of(2026, 10)))
+        assertEquals("October", en.monthName(YearMonth.of(2026, 10)))
         assertEquals("26 жовтня 2026", uk.long(today))
         assertEquals("26 October 2026", en.long(today))
     }

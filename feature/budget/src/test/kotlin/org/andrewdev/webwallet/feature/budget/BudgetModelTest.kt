@@ -1,7 +1,10 @@
 package org.andrewdev.webwallet.feature.budget
 
+import org.andrewdev.webwallet.core.model.AccountAmount
 import org.andrewdev.webwallet.core.model.BudgetRow
+import org.andrewdev.webwallet.core.model.EnvelopeAmount
 import org.andrewdev.webwallet.core.model.IncomeRow
+import org.andrewdev.webwallet.core.model.OutsidePlan
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -11,6 +14,41 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 class BudgetModelTest {
+
+    @Test
+    fun `the rows outside the plan carry the sign of what they do to the free money`() {
+        val plan = OutsidePlan(
+            uncategorizedSpending = BigDecimal("151"),
+            movedOut = BigDecimal("2700"),
+            movedOutTo = listOf(
+                AccountAmount(1, "Deposit", BigDecimal("2000")),
+                AccountAmount(2, "Broker", BigDecimal("700")),
+            ),
+            movedIn = BigDecimal("500"),
+            movedInFrom = listOf(AccountAmount(1, "Deposit", BigDecimal("500"))),
+            carriedOverspending = BigDecimal("30"),
+            overspentEnvelopes = listOf(EnvelopeAmount(7, "Transport", BigDecimal("30"))),
+        )
+
+        val lines = BudgetModel.outsideLines(plan)
+
+        assertEquals(
+            listOf(OutsideKind.UNCATEGORIZED, OutsideKind.MOVED_OUT, OutsideKind.MOVED_IN, OutsideKind.OVERSPENT),
+            lines.map { it.kind },
+        )
+        assertEquals(listOf("-151", "-2700", "500", "-30"), lines.map { it.effect.toPlainString() })
+        assertEquals(listOf("Deposit", "Broker"), lines[1].names)
+        // Income 10000 and plan 1000: with the rows the free money of the month is counted on the screen
+        val free = BigDecimal("10000") - BigDecimal("1000") + lines.sumOf { it.effect }
+        assertEquals(BigDecimal("6619"), free)
+    }
+
+    @Test
+    fun `a month with nothing outside the plan has no rows`() {
+        assertTrue(BudgetModel.outsideLines(OutsidePlan()).isEmpty())
+        val onlyOne = BudgetModel.outsideLines(OutsidePlan(movedIn = BigDecimal("0.01")))
+        assertEquals(listOf(OutsideKind.MOVED_IN), onlyOne.map { it.kind })
+    }
 
     private fun row(
         id: Long,

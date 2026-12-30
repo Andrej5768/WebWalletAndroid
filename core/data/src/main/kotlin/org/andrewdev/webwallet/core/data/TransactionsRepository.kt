@@ -57,6 +57,10 @@ data class FeedFilter(
     val tagId: Long? = null,
     val type: TransactionType? = null,
     val query: String? = null,
+    /** Only expenses and incomes with a part without a category. */
+    val uncategorized: Boolean = false,
+    /** Only accounts in the budget (true) or outside it (false). */
+    val inBudget: Boolean? = null,
 ) {
     val key: String
         get() = listOf(
@@ -68,7 +72,11 @@ data class FeedFilter(
             tagId,
             type,
             query.orEmpty(),
-        ).joinToString("|")
+        ).joinToString("|") + budgetKey
+
+    /** Added to the key only when set, so the pages stored under the old keys stay valid. */
+    private val budgetKey: String
+        get() = (if (uncategorized) "|bare" else "") + (inBudget?.let { "|budget=$it" } ?: "")
 
     /** How many filters besides the period are set, for the badge on the filter icon. */
     val activeCount: Int get() = listOfNotNull(accountId, categoryId, payeeId, tagId, type).size
@@ -191,6 +199,8 @@ class TransactionsRepository @Inject constructor(
             payeeId = filter.payeeId,
             tagId = filter.tagId,
             q = filter.query?.ifBlank { null },
+            uncategorized = true.takeIf { filter.uncategorized },
+            inBudget = filter.inBudget,
             page = page,
             size = PAGE_SIZE,
         )

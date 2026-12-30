@@ -2,6 +2,7 @@ package org.andrewdev.webwallet.feature.budget
 
 import org.andrewdev.webwallet.core.model.BudgetRow
 import org.andrewdev.webwallet.core.model.IncomeRow
+import org.andrewdev.webwallet.core.model.OutsidePlan
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
@@ -61,6 +62,17 @@ data class IncomeLine(
 }
 
 /** The web's `budget/model.ts`: grouping, pace and shares, with the plans being saved laid over the server's. */
+/** The rows of "Outside the plan": the terms of the free money that are in no category. */
+enum class OutsideKind { UNCATEGORIZED, MOVED_OUT, MOVED_IN, OVERSPENT }
+
+/**
+ * A row of "Outside the plan".
+ *
+ * @param effect what the row does to the free money of the month: negative takes from it
+ * @param names the accounts or envelopes behind the sum, the largest first
+ */
+data class OutsideLine(val kind: OutsideKind, val effect: BigDecimal, val names: List<String> = emptyList())
+
 object BudgetModel {
 
     /** Spending ahead of the month by more than this share is pointed out. */
@@ -116,6 +128,14 @@ object BudgetModel {
                 (if (ownHasMoney) listOf(own) else emptyList()) + children
             }
         }
+
+    /** The rows of "Outside the plan" that have money in the month, in the order the free money is counted. */
+    fun outsideLines(plan: OutsidePlan): List<OutsideLine> = listOf(
+        OutsideLine(OutsideKind.UNCATEGORIZED, plan.uncategorizedSpending.negate()),
+        OutsideLine(OutsideKind.MOVED_OUT, plan.movedOut.negate(), plan.movedOutTo.map { it.name }),
+        OutsideLine(OutsideKind.MOVED_IN, plan.movedIn, plan.movedInFrom.map { it.name }),
+        OutsideLine(OutsideKind.OVERSPENT, plan.carriedOverspending.negate(), plan.overspentEnvelopes.map { it.name }),
+    ).filter { it.effect.signum() != 0 }
 
     fun overspent(rows: List<BudgetRow>): List<Envelope> = flatEnvelopes(rows).filter { it.available.signum() < 0 }
 

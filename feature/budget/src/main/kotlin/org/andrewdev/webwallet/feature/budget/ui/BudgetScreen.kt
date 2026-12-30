@@ -77,6 +77,7 @@ import org.andrewdev.webwallet.feature.budget.BudgetViewModel
 import org.andrewdev.webwallet.feature.budget.Envelope
 import org.andrewdev.webwallet.feature.budget.EnvelopeGroup
 import org.andrewdev.webwallet.feature.budget.IncomeLine
+import org.andrewdev.webwallet.feature.budget.OutsideKind
 import org.andrewdev.webwallet.feature.budget.R
 import java.math.BigDecimal
 import java.time.YearMonth
@@ -85,6 +86,11 @@ import java.time.YearMonth
 class BudgetActions(
     /** The transactions of a category in the month of the budget. */
     val openCategoryTransactions: (categoryId: Long, name: String, month: YearMonth) -> Unit,
+    /** The expenses of the budget accounts without a category in the month. */
+    val openUncategorized: (month: YearMonth) -> Unit = {},
+    /** An account's operations of the month, or only its transfers. */
+    val openAccountMonth: (accountId: Long, name: String, month: YearMonth, transfersOnly: Boolean) -> Unit =
+        { _, _, _, _ -> },
 )
 
 /** What the screen asks the view model to do. */
@@ -132,6 +138,11 @@ private sealed interface BudgetSheet {
     data class Assign(val envelope: Envelope, val income: Boolean = false) : BudgetSheet
 
     data class Move(val from: Long?, val to: Long?, val amount: BigDecimal?) : BudgetSheet
+
+    /** What is behind a row of "Outside the plan". */
+    data class Outside(val kind: OutsideKind) : BudgetSheet
+
+    data object OffBudget : BudgetSheet
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -185,6 +196,15 @@ fun BudgetScreen(
                             sheet = BudgetSheet.Move(from = null, to = it.categoryId, amount = it.available.negate())
                         },
                         onCopyPrevious = { sheet = BudgetSheet.ConfirmCopy },
+                        onOutside = { kind ->
+                            // The expenses without a category are a list of operations already: no sheet between
+                            if (kind == OutsideKind.UNCATEGORIZED) {
+                                actions.openUncategorized(state.month)
+                            } else {
+                                sheet = BudgetSheet.Outside(kind)
+                            }
+                        },
+                        onOffBudget = { sheet = BudgetSheet.OffBudget },
                     )
                 }
             }
@@ -194,6 +214,7 @@ fun BudgetScreen(
         BudgetSheets(
             sheet = sheet,
             state = content,
+            actions = actions,
             callbacks = callbacks,
             onOpen = { sheet = it },
             onClose = { sheet = null },
@@ -205,6 +226,7 @@ fun BudgetScreen(
 private fun BudgetSheets(
     sheet: BudgetSheet?,
     state: BudgetUiState.Content,
+    actions: BudgetActions,
     callbacks: BudgetCallbacks,
     onOpen: (BudgetSheet) -> Unit,
     onClose: () -> Unit,
@@ -258,6 +280,27 @@ private fun BudgetSheets(
             onMove = { from, to, amount -> callbacks.onMove(from, to, amount) { ok -> if (ok) onClose() } },
             onDismiss = onClose,
         )
+        is BudgetSheet.Outside -> OutsideSheet(
+            kind = sheet.kind,
+            data = state.data,
+            onAccount = { account ->
+                onClose()
+                actions.openAccountMonth(account.accountId, account.name, state.month, true)
+            },
+            onPreviousMonth = {
+                onClose()
+                callbacks.onMonth(state.month.minusMonths(1))
+            },
+            onDismiss = onClose,
+        )
+        BudgetSheet.OffBudget -> OffBudgetSheet(
+            data = state.data,
+            onAccount = { account ->
+                onClose()
+                actions.openAccountMonth(account.accountId, account.name, state.month, false)
+            },
+            onDismiss = onClose,
+        )
     }
 }
 
@@ -270,6 +313,8 @@ private fun BudgetContent(
     onPlanIncome: (IncomeLine) -> Unit,
     onCover: (Envelope) -> Unit,
     onCopyPrevious: () -> Unit,
+    onOutside: (OutsideKind) -> Unit,
+    onOffBudget: () -> Unit,
 ) {
     val currency = state.data.currency.code
     val f = formatters
@@ -336,6 +381,22 @@ private fun BudgetContent(
                 )
             }
         }
+        val outside = BudgetModel.outsideLines(state.data.outsidePlan)
+        // More air above than between two category cards: what follows is not the end of the last group
+        val apart = Modifier.padding(top = Spacing.md)
+        if (outside.isNotEmpty()) {
+            item(key = "outside") { OutsidePlanCard(outside, state.month, currency, onOpen = onOutside, apart) }
+        }
+        if (state.data.outsidePlan.offBudgetAccounts.isNotEmpty()) {
+            item(key = "off-budget") {
+                OffBudgetCard(
+                    plan = state.data.outsidePlan,
+                    currency = currency,
+                    onOpen = onOffBudget,
+                    modifier = if (outside.isEmpty()) apart else Modifier,
+                )
+            }
+        }
     }
 }
 
@@ -343,6 +404,10 @@ private fun BudgetContent(
 private fun ReadyCard(data: BudgetMonth) {
     val ready = data.readyToAssign
     val hint = when {
+        // Money that left the budget or was spent past the plan can put the figure in the red with a plan under
+        // the income: then the rows under the categories say why, and the hint sends there
+        ready.signum() < 0 && BudgetModel.outsideLines(data.outsidePlan).isNotEmpty() ->
+            R.string.feature_budget_ready_negative_outside
         ready.signum() < 0 -> R.string.feature_budget_ready_negative
         ready.signum() > 0 -> R.string.feature_budget_ready_positive
         else -> R.string.feature_budget_ready_zero
@@ -373,22 +438,14 @@ private fun ReadyCard(data: BudgetMonth) {
 @Composable
 private fun FiguresCard(data: BudgetMonth) {
     val currency = data.currency.code
-    val money = formatters.money
-    // The card shows the income the table below shows. The free money is counted from what stayed on the budget
-    // accounts, so the difference (money moved to a deposit, a broker) is named under the figure, as on the web.
-    val movedOut = data.income - data.inflow
-    val incomeNote = when (movedOut.signum()) {
-        1 -> stringResource(R.string.feature_budget_moved_out, money.format(movedOut, currency))
-        -1 -> stringResource(R.string.feature_budget_moved_in, money.format(movedOut.negate(), currency))
-        else -> null
-    }
+    // The card shows the income the table below shows. What else the free money is counted from (money moved to a
+    // deposit, spending without a category) is the "Outside the plan" card under the categories.
     val sizes = rememberSharedTextSize()
     WwCard {
         Row(modifier = Modifier.fillMaxWidth()) {
             Figure(
                 label = stringResource(R.string.feature_budget_inflow),
                 modifier = Modifier.weight(1f),
-                note = incomeNote,
             ) {
                 Amount(data.income, currency, animated = true, sizes = sizes)
             }
@@ -565,7 +622,7 @@ private fun BudgetPreview() {
                 busy = false,
             ),
             snackbar = SnackbarHostState(),
-            actions = BudgetActions { _, _, _ -> },
+            actions = BudgetActions(openCategoryTransactions = { _, _, _ -> }),
             callbacks = BudgetCallbacks({}, {}, { _, _ -> }, { _, _, _, _ -> }, {}, { _, _ -> }),
         )
     }

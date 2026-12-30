@@ -1,6 +1,7 @@
 package org.andrewdev.webwallet.core.testing
 
 import org.andrewdev.webwallet.core.model.Account
+import org.andrewdev.webwallet.core.model.AccountAmount
 import org.andrewdev.webwallet.core.model.AccountSummary
 import org.andrewdev.webwallet.core.model.AccountType
 import org.andrewdev.webwallet.core.model.BudgetMonth
@@ -10,6 +11,7 @@ import org.andrewdev.webwallet.core.model.CategoryKind
 import org.andrewdev.webwallet.core.model.CategoryNature
 import org.andrewdev.webwallet.core.model.CurrencyCode
 import org.andrewdev.webwallet.core.model.DebtPerson
+import org.andrewdev.webwallet.core.model.EnvelopeAmount
 import org.andrewdev.webwallet.core.model.ImportAccount
 import org.andrewdev.webwallet.core.model.ImportOperation
 import org.andrewdev.webwallet.core.model.ImportPreview
@@ -22,6 +24,8 @@ import org.andrewdev.webwallet.core.model.MonobankSchedule
 import org.andrewdev.webwallet.core.model.Named
 import org.andrewdev.webwallet.core.model.Occurrence
 import org.andrewdev.webwallet.core.model.OccurrenceStatus
+import org.andrewdev.webwallet.core.model.OffBudgetAccount
+import org.andrewdev.webwallet.core.model.OutsidePlan
 import org.andrewdev.webwallet.core.model.Payee
 import org.andrewdev.webwallet.core.model.Tag
 import org.andrewdev.webwallet.core.model.Transaction
@@ -366,14 +370,46 @@ object HeavyData {
         incomeRow(32, "Кешбек і відсотки за депозитами", "0.00", SMALLEST),
     )
     private val UNCATEGORIZED_INCOME = BigDecimal("32250.00")
+    private const val DEPOSIT_NAME = "Депозит «Накопичувальний на відпустку та непередбачені витрати»"
     private val monthIncome = incomeRows.sumOf { it.received } + UNCATEGORIZED_INCOME
+
+    /**
+     * Every row of "Outside the plan" at once, with the longest names and the largest sums: money moved to three
+     * accounts and back from one, spending without a category, two envelopes overspent the month before, and two
+     * accounts outside the budget with income and spending of their own.
+     */
+    val outsidePlan = OutsidePlan(
+        uncategorizedSpending = BigDecimal("151.00"),
+        movedOut = BigDecimal("1348600.00"), // LARGEST + 113988.00 + 44.11
+        movedOutTo = listOf(
+            AccountAmount(41, DEPOSIT_NAME, BigDecimal(LARGEST)),
+            AccountAmount(42, "Interactive Brokers", BigDecimal("113988.00")),
+            AccountAmount(43, "ОВДП", BigDecimal("44.11")),
+        ),
+        movedIn = BigDecimal("6.97"),
+        movedInFrom = listOf(AccountAmount(41, DEPOSIT_NAME, BigDecimal("6.97"))),
+        carriedOverspending = BigDecimal("11330.00"),
+        overspentEnvelopes = listOf(
+            EnvelopeAmount(11, "Продукти", BigDecimal("11000.00")),
+            EnvelopeAmount(12, "Кав’ярні та ресторани", BigDecimal("330.00")),
+        ),
+        offBudgetIncome = BigDecimal("1247476.98"), // LARGEST + 12909.09
+        offBudgetSpending = BigDecimal("1249101.37"), // LARGEST + 390.00 + 14143.48
+        offBudgetAccounts = listOf(
+            OffBudgetAccount(41, DEPOSIT_NAME, BigDecimal(LARGEST), BigDecimal(LARGEST)),
+            OffBudgetAccount(42, "Interactive Brokers", BigDecimal("12909.09"), BigDecimal("390.00")),
+            OffBudgetAccount(43, "ОВДП", BigDecimal.ZERO, BigDecimal("14143.48")),
+        ),
+    )
 
     /** More is planned than came in, so the month is in the red and several envelopes are overspent. */
     val budget = BudgetMonth(
         month = MONTH,
         currency = UAH,
-        readyToAssign = monthIncome - budgetRows.sumOf { it.assigned },
-        inflow = monthIncome,
+        outsidePlan = outsidePlan,
+        readyToAssign = monthIncome - outsidePlan.movedOut + outsidePlan.movedIn - budgetRows.sumOf { it.assigned } -
+            outsidePlan.uncategorizedSpending - outsidePlan.carriedOverspending,
+        inflow = monthIncome - outsidePlan.movedOut + outsidePlan.movedIn,
         assigned = budgetRows.sumOf { it.assigned },
         activity = budgetRows.sumOf { it.activity },
         available = budgetRows.sumOf { it.available },
@@ -396,6 +432,7 @@ object HeavyData {
         plannedIncome = BigDecimal.ZERO,
         income = BigDecimal.ZERO,
         uncategorizedIncome = BigDecimal.ZERO,
+        outsidePlan = OutsidePlan(),
         unconvertedCurrencies = emptyList(),
         incomeRows = budget.incomeRows.map {
             it.copy(

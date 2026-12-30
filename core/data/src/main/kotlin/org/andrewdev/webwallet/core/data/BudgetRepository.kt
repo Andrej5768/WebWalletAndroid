@@ -3,10 +3,14 @@ package org.andrewdev.webwallet.core.data
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
+import org.andrewdev.webwallet.core.model.AccountAmount
 import org.andrewdev.webwallet.core.model.BudgetMonth
 import org.andrewdev.webwallet.core.model.BudgetRow
 import org.andrewdev.webwallet.core.model.CurrencyCode
+import org.andrewdev.webwallet.core.model.EnvelopeAmount
 import org.andrewdev.webwallet.core.model.IncomeRow
+import org.andrewdev.webwallet.core.model.OffBudgetAccount
+import org.andrewdev.webwallet.core.model.OutsidePlan
 import org.andrewdev.webwallet.core.network.ApiResult
 import org.andrewdev.webwallet.core.network.apiCall
 import org.andrewdev.webwallet.core.network.generated.api.BudgetApi
@@ -19,6 +23,7 @@ import java.math.BigDecimal
 import java.time.YearMonth
 import javax.inject.Inject
 import javax.inject.Singleton
+import org.andrewdev.webwallet.core.network.generated.model.AccountAmount as AccountAmountResponse
 import org.andrewdev.webwallet.core.network.generated.model.IncomeRow as IncomeRowResponse
 
 @Serializable
@@ -37,6 +42,36 @@ internal data class BudgetMonthJson(
     val income: String = "0",
     val uncategorizedIncome: String = "0",
     val incomeRows: List<IncomeRowJson> = emptyList(),
+    // A month cached before the money outside the plan was added has none
+    val outsidePlan: OutsidePlanJson = OutsidePlanJson(),
+)
+
+@Serializable
+internal data class OutsidePlanJson(
+    val uncategorizedSpending: String = "0",
+    val movedOut: String = "0",
+    val movedOutTo: List<AccountAmountJson> = emptyList(),
+    val movedIn: String = "0",
+    val movedInFrom: List<AccountAmountJson> = emptyList(),
+    val carriedOverspending: String = "0",
+    val overspentEnvelopes: List<EnvelopeAmountJson> = emptyList(),
+    val offBudgetIncome: String = "0",
+    val offBudgetSpending: String = "0",
+    val offBudgetAccounts: List<OffBudgetAccountJson> = emptyList(),
+)
+
+@Serializable
+internal data class AccountAmountJson(val accountId: Long, val name: String, val amount: String)
+
+@Serializable
+internal data class EnvelopeAmountJson(val categoryId: Long, val name: String, val amount: String)
+
+@Serializable
+internal data class OffBudgetAccountJson(
+    val accountId: Long,
+    val name: String,
+    val income: String,
+    val spending: String,
 )
 
 @Serializable
@@ -132,7 +167,25 @@ class BudgetRepository @Inject constructor(
         income = income.toPlainString(),
         uncategorizedIncome = uncategorizedIncome.toPlainString(),
         incomeRows = incomeCategories.map { it.toJson() },
+        outsidePlan = OutsidePlanJson(
+            uncategorizedSpending = outsidePlan.uncategorizedSpending.toPlainString(),
+            movedOut = outsidePlan.movedOut.toPlainString(),
+            movedOutTo = outsidePlan.movedOutTo.map { it.toJson() },
+            movedIn = outsidePlan.movedIn.toPlainString(),
+            movedInFrom = outsidePlan.movedInFrom.map { it.toJson() },
+            carriedOverspending = outsidePlan.carriedOverspending.toPlainString(),
+            overspentEnvelopes = outsidePlan.overspentEnvelopes.map {
+                EnvelopeAmountJson(it.categoryId, it.name, it.amount.toPlainString())
+            },
+            offBudgetIncome = outsidePlan.offBudgetIncome.toPlainString(),
+            offBudgetSpending = outsidePlan.offBudgetSpending.toPlainString(),
+            offBudgetAccounts = outsidePlan.offBudgetAccounts.map {
+                OffBudgetAccountJson(it.accountId, it.name, it.income.toPlainString(), it.spending.toPlainString())
+            },
+        ),
     )
+
+    private fun AccountAmountResponse.toJson() = AccountAmountJson(accountId, name, amount.toPlainString())
 
     private fun IncomeRowResponse.toJson(): IncomeRowJson = IncomeRowJson(
         categoryId = categoryId,
@@ -180,6 +233,22 @@ internal fun BudgetMonthJson.toModel() = BudgetMonth(
     income = BigDecimal(income),
     uncategorizedIncome = BigDecimal(uncategorizedIncome),
     incomeRows = incomeRows.map { it.toModel() },
+    outsidePlan = outsidePlan.toModel(),
+)
+
+internal fun OutsidePlanJson.toModel() = OutsidePlan(
+    uncategorizedSpending = BigDecimal(uncategorizedSpending),
+    movedOut = BigDecimal(movedOut),
+    movedOutTo = movedOutTo.map { AccountAmount(it.accountId, it.name, BigDecimal(it.amount)) },
+    movedIn = BigDecimal(movedIn),
+    movedInFrom = movedInFrom.map { AccountAmount(it.accountId, it.name, BigDecimal(it.amount)) },
+    carriedOverspending = BigDecimal(carriedOverspending),
+    overspentEnvelopes = overspentEnvelopes.map { EnvelopeAmount(it.categoryId, it.name, BigDecimal(it.amount)) },
+    offBudgetIncome = BigDecimal(offBudgetIncome),
+    offBudgetSpending = BigDecimal(offBudgetSpending),
+    offBudgetAccounts = offBudgetAccounts.map {
+        OffBudgetAccount(it.accountId, it.name, BigDecimal(it.income), BigDecimal(it.spending))
+    },
 )
 
 internal fun IncomeRowJson.toModel(): IncomeRow = IncomeRow(

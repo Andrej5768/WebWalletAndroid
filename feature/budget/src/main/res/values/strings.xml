@@ -14,10 +14,9 @@
     <string name="feature_budget_ready_to_assign">Free after the plan</string>
     <string name="feature_budget_ready_positive">The month\'s income exceeds the plan: this money can still be planned or set aside.</string>
     <string name="feature_budget_ready_zero">The plan equals the month\'s income.</string>
-    <string name="feature_budget_ready_negative">The plan exceeds the month\'s income. Lower the plan or wait for income.</string>
+    <string name="feature_budget_ready_negative">More is planned than this month\'s income: lower the plan or wait for income.</string>
+    <string name="feature_budget_ready_negative_outside">Lower the plan or check “Outside the plan” below: this month’s income does not cover it all.</string>
     <string name="feature_budget_inflow">Month\'s income</string>
-    <string name="feature_budget_moved_out">%1$s moved off the budget</string>
-    <string name="feature_budget_moved_in">%1$s moved into the budget</string>
     <string name="feature_budget_assigned">Plan</string>
     <string name="feature_budget_spent">Spent</string>
     <string name="feature_budget_available">Left</string>
@@ -50,4 +49,25 @@
     <string name="feature_budget_assign_as_received">As received</string>
     <string name="feature_budget_change_plan">Change the plan</string>
     <string name="feature_budget_show_transactions">Show transactions</string>
+    <string name="feature_budget_outside_title">Outside the plan</string>
+    <string name="feature_budget_outside_note">These sums also change “Free after the plan”</string>
+    <string name="feature_budget_outside_uncategorized">Uncategorized expenses</string>
+    <string name="feature_budget_outside_uncategorized_note">Give them a category</string>
+    <string name="feature_budget_outside_moved_out">Moved out of the budget</string>
+    <string name="feature_budget_outside_moved_in">Moved into the budget</string>
+    <string name="feature_budget_outside_overspent">Overspent in %1$s</string>
+    <string name="feature_budget_outside_overspent_note">Carry-over categories: their overspending moves to this month.</string>
+    <plurals name="feature_budget_outside_accounts">
+        <item quantity="one">%1$d account: %2$s</item>
+        <item quantity="other">%1$d accounts: %2$s</item>
+    </plurals>
+    <plurals name="feature_budget_outside_categories">
+        <item quantity="one">%1$d category: %2$s</item>
+        <item quantity="other">%1$d categories: %2$s</item>
+    </plurals>
+    <string name="feature_budget_outside_open_month">Open %1$s</string>
+    <string name="feature_budget_off_title">Accounts outside the budget</string>
+    <string name="feature_budget_off_note">The Overview counts these sums, the budget does not</string>
+    <string name="feature_budget_off_income">Income</string>
+    <string name="feature_budget_off_spending">Spending</string>
 </resources>
