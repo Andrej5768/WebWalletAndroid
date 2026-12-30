@@ -34,10 +34,11 @@ internal class ScrollDown(private val screens: Int) :
     }
 
     override fun beforeCapture() {
-        if (screens <= 0) return
         checkNotNull(scenario).onActivity { activity ->
             val looper = shadowOf(Looper.getMainLooper())
-            looper.idle()
+            // The first page waits too: texts that take one size together (SharedTextSize) settle a frame later
+            looper.idleFor(SETTLE)
+            if (screens <= 0) return@onActivity
             val root = checkNotNull(activity.window.decorView.composeRoot()) { "No Compose content to scroll" }
             repeat(screens) { done ->
                 val list = checkNotNull(root.semanticsOwner.rootSemanticsNode.firstScrollable()) {

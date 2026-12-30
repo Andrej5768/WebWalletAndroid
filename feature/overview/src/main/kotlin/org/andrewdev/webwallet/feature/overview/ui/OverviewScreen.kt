@@ -67,6 +67,7 @@ import org.andrewdev.webwallet.core.ui.StaleBanner
 import org.andrewdev.webwallet.core.ui.WarnCard
 import org.andrewdev.webwallet.core.ui.WwCard
 import org.andrewdev.webwallet.core.ui.formatters
+import org.andrewdev.webwallet.core.ui.rememberSharedTextSize
 import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.overview.OverviewUiState
 import org.andrewdev.webwallet.feature.overview.OverviewViewModel
@@ -309,10 +310,17 @@ private fun balanceModeHint(mode: BalanceMode): String = stringResource(
 private fun MonthCard(month: MonthFigures?, summary: AccountSummary?, onBudget: () -> Unit) {
     val currency = month?.currency?.code ?: summary?.currency?.code ?: "UAH"
     val f = formatters
+    val sizes = rememberSharedTextSize()
     WwCard {
         Row(modifier = Modifier.fillMaxWidth()) {
             Figure(label = stringResource(R.string.feature_overview_income), modifier = Modifier.weight(1f)) {
-                Amount(month?.income ?: BigDecimal.ZERO, currency, color = WwTheme.colors.income, animated = true)
+                Amount(
+                    month?.income ?: BigDecimal.ZERO,
+                    currency,
+                    color = WwTheme.colors.income,
+                    animated = true,
+                    sizes = sizes,
+                )
             }
             Figure(
                 label = stringResource(R.string.feature_overview_expense),
@@ -324,7 +332,13 @@ private fun MonthCard(month: MonthFigures?, summary: AccountSummary?, onBudget: 
                     )
                 },
             ) {
-                Amount(month?.expense ?: BigDecimal.ZERO, currency, color = WwTheme.colors.expense, animated = true)
+                Amount(
+                    month?.expense ?: BigDecimal.ZERO,
+                    currency,
+                    color = WwTheme.colors.expense,
+                    animated = true,
+                    sizes = sizes,
+                )
             }
         }
         summary?.let {
@@ -333,7 +347,13 @@ private fun MonthCard(month: MonthFigures?, summary: AccountSummary?, onBudget: 
                 onClick = onBudget,
                 note = stringResource(R.string.feature_overview_to_budget),
             ) {
-                Amount(it.readyToAssign, it.currency.code, tone = AmountTone.BySign, animated = true)
+                Amount(
+                    it.readyToAssign,
+                    it.currency.code,
+                    tone = AmountTone.BySign,
+                    animated = true,
+                    sizes = sizes,
+                )
             }
         }
     }

@@ -75,6 +75,7 @@ import org.andrewdev.webwallet.core.ui.WwCard
 import org.andrewdev.webwallet.core.ui.formatters
 import org.andrewdev.webwallet.core.ui.message
 import org.andrewdev.webwallet.core.ui.rememberErrorReporter
+import org.andrewdev.webwallet.core.ui.rememberSharedTextSize
 import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.imports.ConnectStep
 import org.andrewdev.webwallet.feature.imports.FileSource
@@ -363,6 +364,7 @@ private fun ScheduleFields(schedule: MonobankSchedule, onChange: (MonobankSchedu
         SyncMode.WEBHOOK.takeIf { schedule.syncMode == SyncMode.WEBHOOK },
     )
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        val sizes = rememberSharedTextSize()
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             modes.forEachIndexed { index, mode ->
                 SegmentedButton(
@@ -371,7 +373,7 @@ private fun ScheduleFields(schedule: MonobankSchedule, onChange: (MonobankSchedu
                     shape = SegmentedButtonDefaults.itemShape(index, modes.size),
                     // Three long names in a row: the mark would take the room of the chosen one and shrink it alone
                     icon = {},
-                ) { SegmentLabel(modeName(mode), selected = schedule.syncMode == mode) }
+                ) { SegmentLabel(modeName(mode), selected = schedule.syncMode == mode, sizes = sizes) }
             }
         }
         when (schedule.syncMode) {

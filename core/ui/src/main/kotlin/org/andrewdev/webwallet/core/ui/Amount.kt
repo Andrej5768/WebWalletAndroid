@@ -2,10 +2,10 @@
 
 package org.andrewdev.webwallet.core.ui
 
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
@@ -39,6 +39,7 @@ private val AMOUNT_STEP = 0.5.sp
  *
  * An amount is never cut to "2 145 17…": where it has less room than it needs (half a card at large system text)
  * it gets smaller, down to [MIN_SHARE] of its size, and only then ends in an ellipsis.
+ * Amounts read together (the figures of one card) share [sizes] and get smaller together.
  */
 @Composable
 fun Amount(
@@ -52,6 +53,7 @@ fun Amount(
     compact: Boolean = false,
     color: Color = Color.Unspecified,
     animated: Boolean = false,
+    sizes: SharedTextSize? = null,
 ) {
     val money = formatters.money
     val format = { value: BigDecimal ->
@@ -71,22 +73,23 @@ fun Amount(
         tone is AmountTone.BySign && amount.signum() > 0 -> colors.income
         else -> MaterialTheme.colorScheme.onSurface
     }
-    Text(
-        text = text,
-        style = style,
-        color = resolved,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        softWrap = false,
-        autoSize = if (style.fontSize.isSpecified) {
-            TextAutoSize.StepBased(
-                minFontSize = steppedFloor(style.fontSize, style.fontSize * MIN_SHARE, AMOUNT_STEP),
-                maxFontSize = style.fontSize,
-                stepSize = AMOUNT_STEP,
-            )
-        } else {
-            null
-        },
-        modifier = modifier.semantics { contentDescription = final.replace('\u00a0', ' ') },
-    )
+    val autoSize = if (style.fontSize.isSpecified) {
+        rememberSharedAutoSize(style.fontSize, style.fontSize * MIN_SHARE, AMOUNT_STEP, sizes)
+    } else {
+        null
+    }
+    // A text that is already laid out does not take a new auto-size (seen with the shared one, 2026-12): a new
+    // share makes a new text
+    key(autoSize) {
+        Text(
+            text = text,
+            style = style,
+            color = resolved,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            softWrap = false,
+            autoSize = autoSize,
+            modifier = modifier.semantics { contentDescription = final.replace('\u00a0', ' ') },
+        )
+    }
 }

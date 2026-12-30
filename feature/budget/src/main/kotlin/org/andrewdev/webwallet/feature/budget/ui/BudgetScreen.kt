@@ -69,6 +69,7 @@ import org.andrewdev.webwallet.core.ui.WarnCard
 import org.andrewdev.webwallet.core.ui.WwCard
 import org.andrewdev.webwallet.core.ui.formatters
 import org.andrewdev.webwallet.core.ui.rememberErrorReporter
+import org.andrewdev.webwallet.core.ui.rememberSharedTextSize
 import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.budget.BudgetModel
 import org.andrewdev.webwallet.feature.budget.BudgetUiState
@@ -381,6 +382,7 @@ private fun FiguresCard(data: BudgetMonth) {
         -1 -> stringResource(R.string.feature_budget_moved_in, money.format(movedOut.negate(), currency))
         else -> null
     }
+    val sizes = rememberSharedTextSize()
     WwCard {
         Row(modifier = Modifier.fillMaxWidth()) {
             Figure(
@@ -388,18 +390,18 @@ private fun FiguresCard(data: BudgetMonth) {
                 modifier = Modifier.weight(1f),
                 note = incomeNote,
             ) {
-                Amount(data.income, currency, animated = true)
+                Amount(data.income, currency, animated = true, sizes = sizes)
             }
             Figure(label = stringResource(R.string.feature_budget_assigned), modifier = Modifier.weight(1f)) {
-                Amount(data.assigned, currency, animated = true)
+                Amount(data.assigned, currency, animated = true, sizes = sizes)
             }
         }
         Row(modifier = Modifier.fillMaxWidth()) {
             Figure(label = stringResource(R.string.feature_budget_spent), modifier = Modifier.weight(1f)) {
-                Amount(data.activity.negate(), currency, animated = true)
+                Amount(data.activity.negate(), currency, animated = true, sizes = sizes)
             }
             Figure(label = stringResource(R.string.feature_budget_available), modifier = Modifier.weight(1f)) {
-                Amount(data.available, currency, tone = AmountTone.BySign, animated = true)
+                Amount(data.available, currency, tone = AmountTone.BySign, animated = true, sizes = sizes)
             }
         }
     }
