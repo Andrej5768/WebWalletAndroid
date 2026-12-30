@@ -15,6 +15,7 @@ import org.andrewdev.webwallet.core.data.BankDifference
 import org.andrewdev.webwallet.core.data.BudgetRepository
 import org.andrewdev.webwallet.core.data.CacheState
 import org.andrewdev.webwallet.core.data.CatalogRepository
+import org.andrewdev.webwallet.core.data.Feed
 import org.andrewdev.webwallet.core.data.FeedFilter
 import org.andrewdev.webwallet.core.data.Forecast
 import org.andrewdev.webwallet.core.data.MonthFigures
@@ -51,6 +52,8 @@ sealed interface OverviewUiState {
         val balanceMode: BalanceMode,
         val month: MonthFigures?,
         val recent: List<Transaction>,
+        /** No row yet because the feed has not been answered: empty does not mean "no transactions" so far. */
+        val recentLoading: Boolean,
         val accountsById: Map<Long, Account>,
         val categoriesById: Map<Long, Category>,
         val differences: List<BankDifference>,
@@ -71,6 +74,17 @@ sealed interface OverviewUiState {
         val offline: Boolean,
         val refreshing: Boolean,
     ) : OverviewUiState
+}
+
+/**
+ * Whether an empty feed is only not read yet: nothing stored and no answer so far, or a stored empty page the
+ * backend has not confirmed in this run of the app. After a failed read with nothing stored the card keeps its
+ * empty text, as it did.
+ */
+internal fun CacheState<Feed>.awaitsFirstAnswer(): Boolean = when (this) {
+    is CacheState.Fresh -> false
+    is CacheState.Stale -> refreshing && fetchedAt == null && data.transactions.isEmpty()
+    is CacheState.Missing -> error == null
 }
 
 /** The overview of M1 (docs/04 §4): the hero figure, this month, the alerts and the recent transactions. */
@@ -118,6 +132,7 @@ class OverviewViewModel @Inject constructor(
                 balanceMode = extra.settings.balanceMode,
                 month = month.dataOrNull,
                 recent = recent.dataOrNull?.transactions.orEmpty().take(RECENT_COUNT),
+                recentLoading = recent.awaitsFirstAnswer(),
                 accountsById = accountList.dataOrNull.orEmpty().associateBy { it.id },
                 categoriesById = extra.categories.dataOrNull.orEmpty().flatMap { it.flatten() }.associateBy { it.id },
                 differences = extra.monobank.dataOrNull?.differences.orEmpty(),

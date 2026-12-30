@@ -18,7 +18,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -64,6 +63,7 @@ import com.composables.icons.lucide.User
 import com.composables.icons.lucide.Wand
 import org.andrewdev.webwallet.core.datastore.LanguageSetting
 import org.andrewdev.webwallet.core.datastore.ThemeSetting
+import org.andrewdev.webwallet.core.designsystem.component.WwFilterChip
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import org.andrewdev.webwallet.core.ui.SwitchRow
 import org.andrewdev.webwallet.core.ui.message
@@ -236,7 +236,7 @@ fun ProfileRoute(onBack: () -> Unit, viewModel: ProfileViewModel = hiltViewModel
         )
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             LanguageSetting.entries.forEach { language ->
-                FilterChip(selected = state.language == language, onClick = {
+                WwFilterChip(selected = state.language == language, onClick = {
                     viewModel.onLanguageChange(language)
                 }, label = { Text(languageName(language)) })
             }
@@ -248,7 +248,7 @@ fun ProfileRoute(onBack: () -> Unit, viewModel: ProfileViewModel = hiltViewModel
         )
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             ThemeSetting.entries.forEach { theme ->
-                FilterChip(selected = state.theme == theme, onClick = {
+                WwFilterChip(selected = state.theme == theme, onClick = {
                     viewModel.onThemeChange(theme)
                 }, label = { Text(themeName(theme)) })
             }

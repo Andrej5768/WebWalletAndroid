@@ -26,6 +26,10 @@ class BudgetScreenshotTest(shot: Shot) : ScreenshotTest(shot) {
         fun shots(): List<Shot> =
             shots("budget", "loaded", Variant.MATRIX) { Screen(content(HeavyData.budget)) } +
                 shots("budget", "loaded", pages = 2..4) { Screen(content(HeavyData.budget)) } +
+                // The total of the income card at the largest text: its sums leave the word no room beside them
+                shots("budget", "loaded", listOf(Variant.LARGE_DARK) + Variant.STACKED, pages = 2..3) {
+                    Screen(content(HeavyData.budget))
+                } +
                 shots("budget", "empty") { Screen(content(HeavyData.emptyBudget)) } +
                 shots("budget", "error") {
                     Screen(BudgetUiState.Error(HeavyData.MONTH, ApiError.Network(IOException())))

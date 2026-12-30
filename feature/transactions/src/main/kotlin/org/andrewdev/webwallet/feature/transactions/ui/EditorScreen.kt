@@ -23,7 +23,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
@@ -59,6 +58,7 @@ import com.composables.icons.lucide.ArrowLeftRight
 import com.composables.icons.lucide.EllipsisVertical
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.X
+import org.andrewdev.webwallet.core.designsystem.component.WwFilterChip
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import org.andrewdev.webwallet.core.designsystem.theme.WebWalletTheme
 import org.andrewdev.webwallet.core.model.Account
@@ -457,21 +457,21 @@ private fun EditorForm(state: EditorUiState, callbacks: EditorCallbacks, modifie
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            FilterChip(selected = state.date == f.today, onClick = {
+            WwFilterChip(selected = state.date == f.today, onClick = {
                 callbacks.onDateChange(f.today)
             }, enabled = !state.imported, label = {
                 Text(
                     stringResource(R.string.feature_transactions_form_date_today),
                 )
             })
-            FilterChip(selected = state.date == f.today.minusDays(1), onClick = {
+            WwFilterChip(selected = state.date == f.today.minusDays(1), onClick = {
                 callbacks.onDateChange(f.today.minusDays(1))
             }, enabled = !state.imported, label = {
                 Text(
                     stringResource(R.string.feature_transactions_form_date_yesterday),
                 )
             })
-            FilterChip(
+            WwFilterChip(
                 selected = state.date != f.today && state.date != f.today.minusDays(1),
                 onClick = { pickDate = true },
                 enabled = !state.imported,

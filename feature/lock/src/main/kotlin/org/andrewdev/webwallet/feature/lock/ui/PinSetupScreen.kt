@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.X
 import org.andrewdev.webwallet.core.auth.AppLock
+import org.andrewdev.webwallet.core.designsystem.component.WwFilterChip
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import org.andrewdev.webwallet.core.designsystem.theme.WebWalletTheme
 import org.andrewdev.webwallet.core.ui.Logo
@@ -187,7 +187,7 @@ private fun ColumnScope.OptionsStep(
     Spacer(Modifier.height(Spacing.sm))
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         AppLock.TIMEOUT_CHOICES_MINUTES.forEach { minutes ->
-            FilterChip(
+            WwFilterChip(
                 selected = state.timeoutMinutes == minutes,
                 onClick = { onTimeoutChange(minutes) },
                 label = { Text(timeoutLabel(minutes)) },

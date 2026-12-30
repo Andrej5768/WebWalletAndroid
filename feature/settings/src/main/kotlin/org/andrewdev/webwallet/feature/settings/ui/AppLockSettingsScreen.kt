@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -22,6 +21,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.andrewdev.webwallet.core.auth.AppLock
+import org.andrewdev.webwallet.core.designsystem.component.WwFilterChip
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import org.andrewdev.webwallet.core.ui.SwitchRow
 import org.andrewdev.webwallet.core.ui.sectionHeading
@@ -67,7 +67,7 @@ fun AppLockSettingsRoute(
         )
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             AppLock.TIMEOUT_CHOICES_MINUTES.forEach { minutes ->
-                FilterChip(
+                WwFilterChip(
                     selected = lock.timeoutMinutes == minutes,
                     onClick = { viewModel.setTimeout(minutes) },
                     label = {

@@ -62,6 +62,7 @@ import org.andrewdev.webwallet.core.ui.EmptyState
 import org.andrewdev.webwallet.core.ui.ErrorState
 import org.andrewdev.webwallet.core.ui.Figure
 import org.andrewdev.webwallet.core.ui.IconTile
+import org.andrewdev.webwallet.core.ui.Skeleton
 import org.andrewdev.webwallet.core.ui.SkeletonList
 import org.andrewdev.webwallet.core.ui.StaleBanner
 import org.andrewdev.webwallet.core.ui.WarnCard
@@ -376,7 +377,9 @@ private fun RecentCard(state: OverviewUiState.Content, actions: OverviewActions)
                     onClick = actions.openTransactions,
                 ) { Text(stringResource(R.string.feature_overview_all_transactions)) }
             }
-            if (state.recent.isEmpty()) {
+            if (state.recentLoading) {
+                repeat(RECENT_SKELETON_ROWS) { RecentRowSkeleton() }
+            } else if (state.recent.isEmpty()) {
                 Text(
                     stringResource(R.string.feature_overview_no_transactions),
                     style = MaterialTheme.typography.bodyMedium,
@@ -390,6 +393,23 @@ private fun RecentCard(state: OverviewUiState.Content, actions: OverviewActions)
                 })
             }
         }
+    }
+}
+
+/** A row of the card before the feed is read: the tile, the two lines and the sum where [RecentRow] has them. */
+@Composable
+private fun RecentRowSkeleton() {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.md, vertical = Spacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+    ) {
+        Skeleton(height = 36.dp, width = 36.dp)
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            Skeleton(width = 160.dp)
+            Skeleton(width = 100.dp, height = 12.dp)
+        }
+        Skeleton(width = 72.dp)
     }
 }
 
@@ -502,6 +522,7 @@ private fun OverviewPreview() {
                     emptyList(),
                 ),
                 recent = listOf(transaction),
+                recentLoading = false,
                 accountsById = emptyMap(),
                 categoriesById = emptyMap(),
                 differences = listOf(BankDifference(1, "Чорна картка", BigDecimal("-120"), CurrencyCode.UAH)),
@@ -526,3 +547,6 @@ private fun OverviewPreview() {
         )
     }
 }
+
+/** As many rows as a short month fills the card with, so the card does not jump much when they arrive. */
+private const val RECENT_SKELETON_ROWS = 3

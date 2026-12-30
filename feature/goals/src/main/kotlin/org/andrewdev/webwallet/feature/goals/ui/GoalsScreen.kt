@@ -2,6 +2,8 @@ package org.andrewdev.webwallet.feature.goals.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,7 +24,6 @@ import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -60,18 +61,22 @@ import org.andrewdev.webwallet.core.ui.ConfirmDialog
 import org.andrewdev.webwallet.core.ui.EmptyState
 import org.andrewdev.webwallet.core.ui.ErrorState
 import org.andrewdev.webwallet.core.ui.Figure
+import org.andrewdev.webwallet.core.ui.HeadingWithAmounts
 import org.andrewdev.webwallet.core.ui.IconTile
 import org.andrewdev.webwallet.core.ui.MenuItem
 import org.andrewdev.webwallet.core.ui.MoneyField
 import org.andrewdev.webwallet.core.ui.ProgressBar
 import org.andrewdev.webwallet.core.ui.RingProgress
 import org.andrewdev.webwallet.core.ui.SkeletonList
+import org.andrewdev.webwallet.core.ui.StackedAmounts
 import org.andrewdev.webwallet.core.ui.StaleBanner
+import org.andrewdev.webwallet.core.ui.StatusLabel
 import org.andrewdev.webwallet.core.ui.SwitchRow
 import org.andrewdev.webwallet.core.ui.WarnCard
 import org.andrewdev.webwallet.core.ui.WwCard
 import org.andrewdev.webwallet.core.ui.formatters
 import org.andrewdev.webwallet.core.ui.rememberErrorReporter
+import org.andrewdev.webwallet.core.ui.rowStacks
 import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.goals.GoalsActions
 import org.andrewdev.webwallet.feature.goals.GoalsUiState
@@ -137,7 +142,7 @@ fun GoalsScreen(
         },
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
-            PrimaryScrollableTabRow(selectedTabIndex = tab) {
+            PrimaryScrollableTabRow(selectedTabIndex = tab, edgePadding = 0.dp, minTabWidth = 0.dp) {
                 GoalsTab.entries.forEachIndexed { index, item ->
                     Tab(selected = tab == index, onClick = { tab = index }, text = { Text(stringResource(item.title)) })
                 }
@@ -249,7 +254,6 @@ private fun GoalsList(
                 goal = goal,
                 index = index,
                 accountName = goal.accountId?.let { state.accountsById[it]?.name },
-                busy = goal.id in state.busy,
                 onClick = { sheet = GoalSheet.Menu(goal) },
             )
         }
@@ -309,8 +313,9 @@ private fun GoalsList(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun GoalCard(goal: Goal, index: Int, accountName: String?, busy: Boolean, onClick: () -> Unit) {
+private fun GoalCard(goal: Goal, index: Int, accountName: String?, onClick: () -> Unit) {
     val f = formatters
     val currency = goal.currency.code
     val dark = WwTheme.isDark
@@ -355,16 +360,32 @@ private fun GoalCard(goal: Goal, index: Int, accountName: String?, busy: Boolean
                     label = f.money.formatPercent(goal.progress, 0),
                 )
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Amount(goal.saved, currency, style = WwTheme.type.amountM, animated = true)
-                Spacer(Modifier.width(Spacing.xs))
-                Text(
-                    stringResource(R.string.feature_goals_progress, f.money.format(goal.targetAmount, currency)),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+            val sums: @Composable () -> Unit = {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Amount(goal.saved, currency, style = WwTheme.type.amountM, animated = true)
+                    Text(
+                        stringResource(R.string.feature_goals_progress, f.money.format(goal.targetAmount, currency)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            val status: @Composable () -> Unit = {
+                StatusLabel(
+                    statusName(goal.status),
+                    warn = goal.status == GoalStatus.BEHIND || goal.status == GoalStatus.OVERDUE,
                 )
-                Spacer(Modifier.weight(1f))
-                SuggestionChip(onClick = onClick, label = { Text(statusName(goal.status)) }, enabled = !busy)
+            }
+            // Beside long sums the status would get a column one letter wide. At large text it goes under them in
+            // every card, so two cards of one list do not differ; otherwise only where the two do not fit
+            if (rowStacks()) {
+                sums()
+                StackedAmounts { status() }
+            } else {
+                HeadingWithAmounts(heading = sums) { status() }
             }
             ProgressBar(
                 share = share,

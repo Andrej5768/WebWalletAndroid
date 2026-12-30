@@ -16,7 +16,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -51,6 +50,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Trash2
 import com.composables.icons.lucide.X
+import org.andrewdev.webwallet.core.designsystem.component.WwFilterChip
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import org.andrewdev.webwallet.core.model.Frequency
 import org.andrewdev.webwallet.core.model.TransactionType
@@ -345,7 +345,7 @@ private fun ScheduleFields(state: RecurringEditorUiState, callbacks: RecurringEd
     when (state.frequency) {
         Frequency.WEEKLY -> FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             DayOfWeek.entries.forEach { day ->
-                FilterChip(
+                WwFilterChip(
                     selected = state.weekday == day,
                     onClick = { callbacks.onWeekdayChange(day) },
                     label = { Text(day.getDisplayName(TextStyle.SHORT_STANDALONE, locale)) },

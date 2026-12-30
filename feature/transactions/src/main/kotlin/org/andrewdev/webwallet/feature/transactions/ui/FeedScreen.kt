@@ -22,7 +22,6 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -74,6 +73,7 @@ import com.composables.icons.lucide.Plus
 import com.composables.icons.lucide.Search
 import com.composables.icons.lucide.X
 import org.andrewdev.webwallet.core.data.TransferPair
+import org.andrewdev.webwallet.core.designsystem.component.WwFilterChip
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import org.andrewdev.webwallet.core.designsystem.theme.WwTheme
 import org.andrewdev.webwallet.core.model.Category
@@ -437,7 +437,7 @@ fun PeriodChips(selected: PeriodPreset, onPick: (PeriodPreset) -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
         items(PeriodPreset.entries, key = { it.name }) { preset ->
-            FilterChip(
+            WwFilterChip(
                 selected = preset == selected,
                 onClick = { onPick(preset) },
                 label = { Text(presetName(preset)) },

@@ -2,6 +2,7 @@ package org.andrewdev.webwallet.feature.reports.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,13 +16,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,6 +40,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -52,6 +56,7 @@ import com.composables.icons.lucide.ChevronRight
 import com.composables.icons.lucide.Lucide
 import org.andrewdev.webwallet.core.common.staggerDelayMillis
 import org.andrewdev.webwallet.core.data.CacheState
+import org.andrewdev.webwallet.core.designsystem.component.WwFilterChip
 import org.andrewdev.webwallet.core.designsystem.theme.PaletteColor
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import org.andrewdev.webwallet.core.designsystem.theme.WwTheme
@@ -94,6 +99,7 @@ import org.andrewdev.webwallet.feature.reports.ReportsViewModel
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.YearMonth
+import kotlin.math.roundToInt
 
 @Composable
 fun ReportsRoute(actions: ReportsActions, viewModel: ReportsViewModel = hiltViewModel()) {
@@ -135,42 +141,26 @@ fun ReportsScreen(
         },
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
-            PrimaryScrollableTabRow(selectedTabIndex = state.tab.ordinal) {
+            PrimaryScrollableTabRow(selectedTabIndex = state.tab.ordinal, edgePadding = 0.dp, minTabWidth = 0.dp) {
                 ReportTab.entries.forEach { tab ->
                     Tab(selected = state.tab == tab, onClick = { onTab(tab) }, text = { Text(tabName(tab)) })
                 }
             }
             if (state.tab != ReportTab.ANALYTICS) {
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.sm),
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-                ) {
-                    items(PeriodPreset.entries, key = { it.name }) { preset ->
-                        FilterChip(
-                            selected = state.preset == preset,
-                            onClick = {
-                                if (preset == PeriodPreset.CUSTOM) {
-                                    pickFrom = true
-                                } else {
-                                    onPreset(
-                                        preset,
-                                        state.custom,
-                                    )
-                                }
-                            },
-                            label = {
-                                Text(
-                                    if (preset == PeriodPreset.CUSTOM && state.preset == PeriodPreset.CUSTOM) {
-                                        "${state.period.from?.let { f.date.short(it, f.today) }} – " +
-                                            state.period.to?.let { f.date.short(it, f.today) }
-                                    } else {
-                                        presetName(preset)
-                                    },
-                                )
-                            },
-                        )
-                    }
-                }
+                PeriodChips(
+                    chosen = state.preset,
+                    name = { preset ->
+                        if (preset == PeriodPreset.CUSTOM && state.preset == PeriodPreset.CUSTOM) {
+                            "${state.period.from?.let { f.date.short(it, f.today) }} – " +
+                                state.period.to?.let { f.date.short(it, f.today) }
+                        } else {
+                            presetName(preset)
+                        }
+                    },
+                    onPick = { preset ->
+                        if (preset == PeriodPreset.CUSTOM) pickFrom = true else onPreset(preset, state.custom)
+                    },
+                )
             }
             when (state.tab) {
                 ReportTab.SPENDING -> Report(state.spending, onRefresh) { report ->
@@ -200,6 +190,53 @@ fun ReportsScreen(
 
 /** The loading, error and stale handling every report shares. */
 @OptIn(ExperimentalMaterial3Api::class)
+/**
+ * The period chips in one row that scrolls. The period a report opens with (twelve months, or the one chosen last
+ * time) may lie past the edge, and then the total above the chart is a number of nothing: the row moves just far
+ * enough to show the chosen chip whole. It goes by the measured place of the chip, once the row knows its width.
+ */
+@Composable
+private fun PeriodChips(
+    chosen: PeriodPreset,
+    name: @Composable (PeriodPreset) -> String,
+    onPick: (PeriodPreset) -> Unit,
+) {
+    val scroll = rememberScrollState()
+    val edge = with(LocalDensity.current) { Spacing.lg.roundToPx() }
+    // The chosen chip in the row, from the start of the row's padding to the end of the padding after the chip
+    var span by remember { mutableStateOf<IntRange?>(null) }
+    LaunchedEffect(span, scroll.viewportSize) {
+        val place = span ?: return@LaunchedEffect
+        val width = scroll.viewportSize
+        if (width == 0) return@LaunchedEffect
+        when {
+            place.first < scroll.value -> scroll.scrollTo(place.first)
+            place.last > scroll.value + width -> scroll.scrollTo(place.last - width)
+        }
+    }
+    Row(
+        modifier = Modifier.horizontalScroll(scroll).padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+    ) {
+        PeriodPreset.entries.forEach { preset ->
+            val place = if (preset == chosen) {
+                Modifier.onPlaced { chip ->
+                    val start = chip.positionInParent().x.roundToInt()
+                    span = start..(start + chip.size.width + 2 * edge)
+                }
+            } else {
+                Modifier
+            }
+            WwFilterChip(
+                selected = preset == chosen,
+                onClick = { onPick(preset) },
+                label = { Text(name(preset)) },
+                modifier = place,
+            )
+        }
+    }
+}
+
 @Composable
 internal fun <T : Any> Report(state: CacheState<T>, onRefresh: () -> Unit, content: @Composable (T) -> Unit) {
     val data = state.dataOrNull

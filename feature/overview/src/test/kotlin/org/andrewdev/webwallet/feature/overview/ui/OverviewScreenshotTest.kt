@@ -39,6 +39,7 @@ class OverviewScreenshotTest(shot: Shot) : ScreenshotTest(shot) {
             shots("overview", "loaded", Variant.MATRIX) { Screen(loaded) } +
                 shots("overview", "loaded", pages = 2..3) { Screen(loaded) } +
                 shots("overview", "empty") { Screen(empty) } +
+                shots("overview", "feed-loading") { Screen(feedLoading) } +
                 shots("overview", "error") { Screen(OverviewUiState.Error(ApiError.Network(IOException()))) }
 
         private val UAH = CurrencyCode.UAH
@@ -78,6 +79,7 @@ class OverviewScreenshotTest(shot: Shot) : ScreenshotTest(shot) {
             balanceMode = BalanceMode.NET_WORTH,
             month = MonthFigures(UAH, budget.income, spent, BigDecimal("0.89"), listOf("PLN")),
             recent = HeavyData.transactions.take(5),
+            recentLoading = false,
             accountsById = HeavyData.accounts.associateBy { it.id },
             categoriesById = HeavyData.categories.flatMap { it.flatten() }.associateBy { it.id },
             differences = HeavyData.monobank.links.filter { it.difference != null && it.difference?.signum() != 0 }
@@ -116,6 +118,19 @@ class OverviewScreenshotTest(shot: Shot) : ScreenshotTest(shot) {
             fetchedAt = null,
             offline = false,
             refreshing = false,
+        )
+
+        /** Seconds after sign-in: the accounts and the month are here, the feed and the charts are still read. */
+        private val feedLoading = loaded.copy(
+            recent = emptyList(),
+            recentLoading = true,
+            differences = emptyList(),
+            overdueCount = 0,
+            forecast = null,
+            forecastMinimum = null,
+            spending = null,
+            sixMonths = null,
+            budget = null,
         )
 
         /** Right after registration: no accounts, so no figures and no charts. */

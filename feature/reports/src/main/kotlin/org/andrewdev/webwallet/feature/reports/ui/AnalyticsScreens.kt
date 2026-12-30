@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SecondaryScrollableTabRow
 import androidx.compose.material3.Slider
@@ -31,6 +30,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import org.andrewdev.webwallet.core.common.staggerDelayMillis
+import org.andrewdev.webwallet.core.designsystem.component.WwFilterChip
 import org.andrewdev.webwallet.core.designsystem.theme.PaletteColor
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import org.andrewdev.webwallet.core.designsystem.theme.WwTheme
@@ -219,7 +219,7 @@ private fun CompareView(
         item {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 ComparePreset.entries.forEach { preset ->
-                    FilterChip(
+                    WwFilterChip(
                         selected = state.comparePreset == preset,
                         onClick = { if (preset == ComparePreset.CUSTOM) picking = 0 else onPreset(preset) },
                         label = {
@@ -406,7 +406,7 @@ private fun TrendsView(report: TrendsReport, selection: Set<Long?>, onToggle: (L
                     MonthLabels(report.months)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                         report.categories.forEach { trend ->
-                            FilterChip(
+                            WwFilterChip(
                                 selected = trend.categoryId in selection,
                                 onClick = { onToggle(trend.categoryId) },
                                 label = { Text(trend.name ?: stringResource(R.string.feature_reports_uncategorized)) },

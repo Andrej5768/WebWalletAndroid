@@ -18,12 +18,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import org.andrewdev.webwallet.core.designsystem.theme.WwTheme
 import org.andrewdev.webwallet.core.model.BudgetMonth
 import org.andrewdev.webwallet.core.ui.Amount
+import org.andrewdev.webwallet.core.ui.HeadingWithAmounts
 import org.andrewdev.webwallet.core.ui.ProgressBar
 import org.andrewdev.webwallet.core.ui.WwCard
 import org.andrewdev.webwallet.core.ui.formatters
@@ -74,21 +76,25 @@ internal fun IncomeCard(
                 }
             }
             HorizontalDivider(thickness = TOTAL_LINE)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.feature_budget_income_total),
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f),
-                )
+            // The sums take what they need first: beside them the word would get what is left, down to a letter
+            HeadingWithAmounts(
+                heading = {
+                    Text(
+                        stringResource(R.string.feature_budget_income_total),
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                },
+            ) {
                 Text(
                     stringResource(
                         R.string.feature_budget_income_of_plan,
                         f.money.format(data.income, currency),
                         f.money.format(data.plannedIncome, currency),
                     ),
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = WwTheme.type.amountM,
                     fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.End,
                 )
             }
         }

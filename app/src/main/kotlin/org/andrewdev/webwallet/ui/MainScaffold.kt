@@ -14,7 +14,6 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,7 +25,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntryDecorator
@@ -83,6 +81,8 @@ import org.andrewdev.webwallet.core.navigation.TransactionEditorKey
 import org.andrewdev.webwallet.core.navigation.TransactionsKey
 import org.andrewdev.webwallet.core.navigation.TransferPairsKey
 import org.andrewdev.webwallet.core.ui.ArrivalScope
+import org.andrewdev.webwallet.core.ui.SegmentLabel
+import org.andrewdev.webwallet.core.ui.rememberSharedTextSize
 import org.andrewdev.webwallet.feature.accounts.ui.AccountEditorRoute
 import org.andrewdev.webwallet.feature.accounts.ui.AccountHeaderRoute
 import org.andrewdev.webwallet.feature.accounts.ui.AccountMenuAction
@@ -177,6 +177,7 @@ fun MainScaffold(deepLink: DeepLink.Main?, onDeepLinkConsumed: () -> Unit) {
         bottomBar = {
             if (stack.size == 1) {
                 NavigationBar {
+                    val labelSizes = rememberSharedTextSize()
                     TABS.forEachIndexed { index, key ->
                         NavigationBarItem(
                             selected = tab == index,
@@ -185,8 +186,9 @@ fun MainScaffold(deepLink: DeepLink.Main?, onDeepLinkConsumed: () -> Unit) {
                             },
                             icon = { Icon(tabIcon(key), contentDescription = null) },
                             label = {
-                                // One line whatever the font scale: a label never breaks in the middle of a word
-                                Text(tabName(key), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                                // One line whatever the font scale, and whole: five names share the width, so
+                                // at large text they get smaller together before any of them is cut ("Trans…")
+                                SegmentLabel(tabName(key), sizes = labelSizes)
                             },
                         )
                     }

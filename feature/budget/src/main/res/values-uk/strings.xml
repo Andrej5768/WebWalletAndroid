@@ -43,7 +43,7 @@
     <string name="feature_budget_income">Доходи</string>
     <string name="feature_budget_income_columns">отримано · план</string>
     <string name="feature_budget_income_total">Разом</string>
-    <string name="feature_budget_income_of_plan">%1$s з %2$s</string>
+    <string name="feature_budget_income_of_plan">%1$s з\u00A0%2$s</string>
     <string name="feature_budget_income_progress">Отримано %1$s з %2$s</string>
     <string name="feature_budget_income_remaining">ще %1$s</string>
     <string name="feature_budget_income_received_all">Отримано повністю</string>

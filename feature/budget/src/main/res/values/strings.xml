@@ -41,7 +41,7 @@
     <string name="feature_budget_income">Income</string>
     <string name="feature_budget_income_columns">received · plan</string>
     <string name="feature_budget_income_total">Total</string>
-    <string name="feature_budget_income_of_plan">%1$s of %2$s</string>
+    <string name="feature_budget_income_of_plan">%1$s of\u00A0%2$s</string>
     <string name="feature_budget_income_progress">%1$s received of %2$s</string>
     <string name="feature_budget_income_remaining">%1$s still to come</string>
     <string name="feature_budget_income_received_all">Received in full</string>
