@@ -89,14 +89,17 @@ import org.andrewdev.webwallet.core.ui.CategoryIcon
 import org.andrewdev.webwallet.core.ui.ConfirmDialog
 import org.andrewdev.webwallet.core.ui.EmptyState
 import org.andrewdev.webwallet.core.ui.ErrorState
+import org.andrewdev.webwallet.core.ui.HeadingWithAmounts
 import org.andrewdev.webwallet.core.ui.IconTile
 import org.andrewdev.webwallet.core.ui.MenuItem
 import org.andrewdev.webwallet.core.ui.SkeletonList
+import org.andrewdev.webwallet.core.ui.StackedAmounts
 import org.andrewdev.webwallet.core.ui.StaleBanner
 import org.andrewdev.webwallet.core.ui.WarnCard
 import org.andrewdev.webwallet.core.ui.autoFocusOnce
 import org.andrewdev.webwallet.core.ui.formatters
 import org.andrewdev.webwallet.core.ui.rememberErrorReporter
+import org.andrewdev.webwallet.core.ui.rowStacks
 import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.transactions.DayGroup
 import org.andrewdev.webwallet.feature.transactions.DebtDirection
@@ -557,32 +560,27 @@ private const val LOAD_MORE_AHEAD = 8
 @Composable
 private fun DayHeader(day: DayGroup) {
     val f = formatters
-    Row(
+    // Where the totals of the day leave the date too little room ("Сьогод / ні" at large text), they go under it
+    HeadingWithAmounts(
+        heading = {
+            Text(
+                f.date.dayHeader(
+                    day.date,
+                    f.today,
+                    stringResource(R.string.feature_transactions_today),
+                    stringResource(R.string.feature_transactions_yesterday),
+                ),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.sectionHeading(),
+            )
+        },
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            f.date.dayHeader(
-                day.date,
-                f.today,
-                stringResource(R.string.feature_transactions_today),
-                stringResource(R.string.feature_transactions_yesterday),
-            ),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f).sectionHeading(),
-        )
         day.totals.forEach { (currency, amount) ->
-            Amount(
-                amount,
-                currency,
-                style = WwTheme.type.amountS,
-                tone = AmountTone.BySign,
-                signed = true,
-                modifier = Modifier.padding(start = Spacing.sm),
-            )
+            Amount(amount, currency, style = WwTheme.type.amountS, tone = AmountTone.BySign, signed = true)
         }
     }
 }
@@ -634,6 +632,7 @@ fun TransactionRow(
                 else -> CategoryIcon(row.category)
             }
         }
+        val stacked = rowStacks()
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 rowTitle(row),
@@ -669,26 +668,33 @@ fun TransactionRow(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+            if (stacked) StackedAmounts { TransactionAmounts(transaction) }
         }
-        Column(horizontalAlignment = Alignment.End) {
-            Amount(
-                transaction.signedAmount,
-                transaction.currency.code,
-                tone = AmountTone.ByType(transaction.type),
-                signed = !transaction.isTransfer,
-            )
-            val toAmount = transaction.toAmount
-            val toCurrency = transaction.toCurrency
-            val foreign = toAmount != null && toCurrency != null && toCurrency != transaction.currency
-            if (transaction.isTransfer && foreign) {
-                Amount(
-                    toAmount,
-                    toCurrency.code,
-                    style = WwTheme.type.amountS,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+        if (!stacked) {
+            Column(horizontalAlignment = Alignment.End) { TransactionAmounts(transaction) }
         }
+    }
+}
+
+/** The signed amount, and for a transfer between currencies also what arrived. */
+@Composable
+private fun TransactionAmounts(transaction: Transaction) {
+    Amount(
+        transaction.signedAmount,
+        transaction.currency.code,
+        tone = AmountTone.ByType(transaction.type),
+        signed = !transaction.isTransfer,
+    )
+    val toAmount = transaction.toAmount
+    val toCurrency = transaction.toCurrency
+    val foreign = toAmount != null && toCurrency != null && toCurrency != transaction.currency
+    if (transaction.isTransfer && foreign) {
+        Amount(
+            toAmount,
+            toCurrency.code,
+            style = WwTheme.type.amountS,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

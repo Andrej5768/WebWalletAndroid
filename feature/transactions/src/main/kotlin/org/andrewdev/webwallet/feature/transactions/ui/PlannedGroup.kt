@@ -62,8 +62,10 @@ import org.andrewdev.webwallet.core.ui.CategoryIcon
 import org.andrewdev.webwallet.core.ui.DatePickerDialogOf
 import org.andrewdev.webwallet.core.ui.MenuItem
 import org.andrewdev.webwallet.core.ui.MoneyField
+import org.andrewdev.webwallet.core.ui.StackedAmounts
 import org.andrewdev.webwallet.core.ui.formatters
 import org.andrewdev.webwallet.core.ui.message
+import org.andrewdev.webwallet.core.ui.rowStacks
 import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.transactions.PlannedActions
 import org.andrewdev.webwallet.feature.transactions.PlannedRow
@@ -134,6 +136,7 @@ fun PlannedGroup(state: PlannedUiState, actions: PlannedActions) {
     OccurrenceSheets(sheet, state, actions, onOpen = { sheet = it }, onClose = { sheet = null })
 }
 
+@Suppress("CyclomaticComplexMethod") // One row with its states: overdue, automatic, repeating, busy, stacked
 @Composable
 private fun PlannedRowItem(row: PlannedRow, state: PlannedUiState, onClick: () -> Unit) {
     val occurrence = row.occurrence
@@ -150,7 +153,7 @@ private fun PlannedRowItem(row: PlannedRow, state: PlannedUiState, onClick: () -
     val account = state.accountsById[occurrence.accountId]?.name.orEmpty()
     val detail = buildList {
         add("${f.date.short(occurrence.date, state.today)} · $due")
-        if (account.isNotEmpty()) add(account)
+        // What is special about the payment comes before the account: the end of the line is what gets cut
         if (occurrence.overdue && !occurrence.autoCreate) {
             add(stringResource(R.string.feature_transactions_planned_not_found))
         }
@@ -159,6 +162,7 @@ private fun PlannedRowItem(row: PlannedRow, state: PlannedUiState, onClick: () -
                 stringResource(R.string.feature_transactions_planned_auto),
             )
         }
+        if (account.isNotEmpty()) add(account)
         if (row.repeats > 1) {
             add(
                 pluralStringResource(
@@ -194,6 +198,7 @@ private fun PlannedRowItem(row: PlannedRow, state: PlannedUiState, onClick: () -
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
         CategoryIcon(state.categoriesById[occurrence.categoryId])
+        val stacked = rowStacks()
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 occurrence.payee?.name ?: occurrence.name,
@@ -209,17 +214,24 @@ private fun PlannedRowItem(row: PlannedRow, state: PlannedUiState, onClick: () -
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (stacked) StackedAmounts { OccurrenceAmount(occurrence, busy) }
         }
-        if (busy) {
-            CircularProgressIndicator(modifier = Modifier.padding(Spacing.xs), strokeWidth = 2.dp)
-        } else {
-            Amount(
-                occurrence.signedAmount,
-                occurrence.currency.code,
-                tone = AmountTone.ByType(occurrence.type),
-                signed = occurrence.type != TransactionType.TRANSFER,
-            )
-        }
+        if (!stacked) OccurrenceAmount(occurrence, busy)
+    }
+}
+
+/** The amount of a planned payment, or the wheel while it is being saved. */
+@Composable
+private fun OccurrenceAmount(occurrence: Occurrence, busy: Boolean) {
+    if (busy) {
+        CircularProgressIndicator(modifier = Modifier.padding(Spacing.xs), strokeWidth = 2.dp)
+    } else {
+        Amount(
+            occurrence.signedAmount,
+            occurrence.currency.code,
+            tone = AmountTone.ByType(occurrence.type),
+            signed = occurrence.type != TransactionType.TRANSFER,
+        )
     }
 }
 

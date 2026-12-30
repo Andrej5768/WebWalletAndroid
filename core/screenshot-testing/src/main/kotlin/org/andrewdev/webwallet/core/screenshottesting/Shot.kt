@@ -16,6 +16,9 @@ data class Variant(val dark: Boolean, val language: UiLanguage, val fontScale: F
         /** The hardest one for a layout: the largest font, and the theme where contrast slips first. */
         val LARGE_DARK = Variant(dark = true, language = UiLanguage.UK, fontScale = 2f)
 
+        /** The two text scales at which a row of a list puts its amounts under its text, in both themes and languages. */
+        val STACKED: List<Variant> = listOf(Variant(false, UiLanguage.UK, 1.3f), Variant(true, UiLanguage.EN, 2f))
+
         /** Light and dark, Ukrainian and English, font scale 1.0, 1.3 and 2.0: what the design gate looks at. */
         val MATRIX: List<Variant> = listOf(false, true).flatMap { dark ->
             listOf(UiLanguage.UK, UiLanguage.EN).flatMap { language ->

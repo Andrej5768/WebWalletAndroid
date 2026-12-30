@@ -22,6 +22,8 @@ class AccountsScreenshotTest(shot: Shot) : ScreenshotTest(shot) {
         fun shots(): List<Shot> =
             shots("accounts", "loaded", Variant.MATRIX) { Screen(loaded) } +
                 shots("accounts", "loaded", pages = 2..3) { Screen(loaded) } +
+                // The debts close the list, pages below at large text: here they are what the screen opens with
+                shots("accounts", "debts", Variant.STACKED) { Screen(loaded.copy(groups = emptyList())) } +
                 shots("accounts", "stale-bank-error") {
                     Screen(
                         loaded.copy(

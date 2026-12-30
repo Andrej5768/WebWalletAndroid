@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import org.andrewdev.webwallet.core.data.TransferPair
 import org.andrewdev.webwallet.core.model.AccountType
+import org.andrewdev.webwallet.core.model.TransactionType
 import org.andrewdev.webwallet.core.network.ApiError
 import org.andrewdev.webwallet.core.screenshottesting.ScreenshotTest
 import org.andrewdev.webwallet.core.screenshottesting.Shot
@@ -32,6 +33,7 @@ class FeedScreenshotTest(shot: Shot) : ScreenshotTest(shot) {
         @Parameters(name = "{0}")
         fun shots(): List<Shot> =
             shots("transactions", "loaded", Variant.MATRIX) { Screen(loaded, planned) } +
+                shots("transactions", "earlier-days", listOf(Variant.BASE) + Variant.STACKED) { Screen(earlier) } +
                 shots("transactions", "empty") { Screen(loaded.copy(days = emptyList(), totalItems = 0)) } +
                 shots("transactions", "error") { Screen(FeedUiState.Error(ApiError.Network(IOException()))) }
 
@@ -73,6 +75,17 @@ class FeedScreenshotTest(shot: Shot) : ScreenshotTest(shot) {
             fetchedAt = null,
             offline = false,
             categories = HeavyData.categories,
+        )
+
+        /**
+         * What the first screen of the feed does not reach: the days before today without their plain expenses,
+         * which leaves the transfers (one of them between currencies, with both amounts), the income and the
+         * headings of days with totals in three currencies.
+         */
+        private val earlier = loaded.copy(
+            days = loaded.days.drop(1)
+                .map { day -> day.copy(transactions = day.transactions.filter { it.type != TransactionType.EXPENSE }) }
+                .filter { it.transactions.isNotEmpty() },
         )
 
         /** Collapsed, as the feed opens: the overdue payment and the nearest one, the rest behind "show all". */

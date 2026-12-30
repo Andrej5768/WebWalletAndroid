@@ -8,8 +8,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -40,7 +38,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -72,6 +69,7 @@ import org.andrewdev.webwallet.core.ui.ErrorState
 import org.andrewdev.webwallet.core.ui.Figure
 import org.andrewdev.webwallet.core.ui.MenuItem
 import org.andrewdev.webwallet.core.ui.SkeletonList
+import org.andrewdev.webwallet.core.ui.StackedAmounts
 import org.andrewdev.webwallet.core.ui.StaleBanner
 import org.andrewdev.webwallet.core.ui.WarnCard
 import org.andrewdev.webwallet.core.ui.WwCard
@@ -79,6 +77,7 @@ import org.andrewdev.webwallet.core.ui.expandable
 import org.andrewdev.webwallet.core.ui.formatters
 import org.andrewdev.webwallet.core.ui.rememberErrorReporter
 import org.andrewdev.webwallet.core.ui.rememberSharedTextSize
+import org.andrewdev.webwallet.core.ui.rowStacks
 import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.accounts.AccountGroupRow
 import org.andrewdev.webwallet.feature.accounts.AccountsUiState
@@ -347,7 +346,7 @@ fun typeName(type: AccountType): String = stringResource(
     },
 )
 
-@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun AccountRow(
     account: Account,
@@ -374,8 +373,7 @@ private fun AccountRow(
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
         AccountTypeIcon(account.type)
-        // At large text the name and the balance do not fit one line ("Рах…" beside the sum): the balance goes under
-        val stacked = LocalDensity.current.fontScale >= STACKED_FROM
+        val stacked = rowStacks()
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 account.name,
@@ -385,12 +383,7 @@ private fun AccountRow(
             )
             AccountStatus(account, difference, linked)
             if (stacked) {
-                // Both at full size: where the balance leaves no room, its worth in the main currency goes under it
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.End),
-                    itemVerticalAlignment = Alignment.CenterVertically,
-                ) { AccountAmounts(account, baseCurrency) }
+                StackedAmounts { AccountAmounts(account, baseCurrency) }
             }
         }
         if (!stacked) {
@@ -401,9 +394,6 @@ private fun AccountRow(
         }
     }
 }
-
-/** The system text scale from which a row of the list puts the balance under the name. */
-private const val STACKED_FROM = 1.3f
 
 /** The line under an account's name: what needs attention first, else what kind of account it is. */
 @Composable
@@ -443,6 +433,15 @@ private fun AccountAmounts(account: Account, baseCurrency: String) {
 private fun formattedDifference(value: BigDecimal, currency: CurrencyCode): String =
     formatters.money.format(value, currency.code, signed = true)
 
+@Composable
+private fun DebtAmount(person: DebtPerson) {
+    Amount(
+        person.balance,
+        person.currency.code,
+        color = if (person.balance.signum() < 0) WwTheme.colors.expense else MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
 /** The people of `GET /debts` under the loans group (docs/04 Debts); settled ones behind a toggle, as on the web. */
 @Composable
 private fun DebtsSection(people: List<DebtPerson>, onPerson: (DebtPerson) -> Unit) {
@@ -463,7 +462,9 @@ private fun DebtsSection(people: List<DebtPerson>, onPerson: (DebtPerson) -> Uni
                     .clickable(role = Role.Button) { onPerson(person) }
                     .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
+                val stacked = rowStacks()
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         person.name ?: stringResource(R.string.feature_accounts_debts_no_name),
@@ -480,16 +481,9 @@ private fun DebtsSection(people: List<DebtPerson>, onPerson: (DebtPerson) -> Uni
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    if (stacked) StackedAmounts { DebtAmount(person) }
                 }
-                Amount(
-                    person.balance,
-                    person.currency.code,
-                    color = if (person.balance.signum() < 0) {
-                        WwTheme.colors.expense
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                )
+                if (!stacked) DebtAmount(person)
             }
         }
         if (settled.isNotEmpty()) {
