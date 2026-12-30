@@ -28,10 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.CircleDashed
@@ -47,7 +44,9 @@ import org.andrewdev.webwallet.core.model.TransactionType
 import org.andrewdev.webwallet.core.ui.AccountTypeIcon
 import org.andrewdev.webwallet.core.ui.Amount
 import org.andrewdev.webwallet.core.ui.IconTile
+import org.andrewdev.webwallet.core.ui.StackedAmounts
 import org.andrewdev.webwallet.core.ui.formatters
+import org.andrewdev.webwallet.core.ui.rowStacks
 import org.andrewdev.webwallet.feature.imports.LinkState
 import org.andrewdev.webwallet.feature.imports.MonobankLinks
 import org.andrewdev.webwallet.feature.imports.R
@@ -129,6 +128,7 @@ private fun LinkRow(link: MonobankLink, accountType: AccountType?, onClick: () -
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
+        val stacked = rowStacks()
         if (state == LinkState.UNLINKED) {
             IconTile(Lucide.CircleDashed, faint, MaterialTheme.colorScheme.surfaceContainerHigh, size = ICON)
         } else {
@@ -142,35 +142,48 @@ private fun LinkRow(link: MonobankLink, accountType: AccountType?, onClick: () -
                 overflow = TextOverflow.Ellipsis,
             )
             LinkStatus(link, state)
+            if (stacked) StackedAmounts { LinkBalance(link, state) }
         }
-        link.bankBalance?.let {
-            Amount(it, link.currency.code, color = if (state == LinkState.UNLINKED) faint else Color.Unspecified)
-        }
+        if (!stacked) LinkBalance(link, state)
     }
 }
 
-/** "→ Картка", with "розбіжність −100,00 ₴" in the warning colour, or that the card is not synced. */
+@Composable
+private fun LinkBalance(link: MonobankLink, state: LinkState) {
+    link.bankBalance?.let {
+        Amount(
+            it,
+            link.currency.code,
+            color = if (state == LinkState.UNLINKED) WwTheme.colors.faint else Color.Unspecified,
+        )
+    }
+}
+
+/**
+ * One line: "→ Картка"; where the balances differ, "На 100,00 ₴ менше в банку" in the warning colour instead (the
+ * sheet the row opens names the account); or that the card is not synced.
+ */
 @Composable
 private fun LinkStatus(link: MonobankLink, state: LinkState) {
     val differs = link.difference?.takeIf { state == LinkState.DIFFERS }?.let {
         stringResource(
-            R.string.feature_imports_mono_differs,
-            formatters.money.format(it, link.currency.code, signed = true),
+            if (it.signum() > 0) R.string.feature_imports_mono_bank_more else R.string.feature_imports_mono_bank_less,
+            formatters.money.format(it.abs(), link.currency.code),
         )
     }
-    val warn = WwTheme.colors.warnText
     Text(
-        if (state == LinkState.UNLINKED) {
-            buildAnnotatedString { append(stringResource(R.string.feature_imports_mono_unlinked)) }
-        } else {
-            buildAnnotatedString {
-                append("→ " + link.accountName.orEmpty())
-                if (differs != null) withStyle(SpanStyle(color = warn)) { append(" · $differs") }
-            }
+        when {
+            state == LinkState.UNLINKED -> stringResource(R.string.feature_imports_mono_unlinked)
+            differs != null -> differs
+            else -> "→ " + link.accountName.orEmpty()
         },
         style = MaterialTheme.typography.bodySmall,
-        color = if (state == LinkState.UNLINKED) WwTheme.colors.faint else MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 2,
+        color = when {
+            state == LinkState.UNLINKED -> WwTheme.colors.faint
+            differs != null -> WwTheme.colors.warnText
+            else -> MaterialTheme.colorScheme.onSurfaceVariant
+        },
+        maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )
 }

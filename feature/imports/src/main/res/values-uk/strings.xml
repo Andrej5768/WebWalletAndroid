@@ -42,7 +42,8 @@
     <string name="feature_imports_mono_cards">Картки й банки</string>
     <string name="feature_imports_mono_not_synced">Не синхронізувати</string>
     <string name="feature_imports_mono_unlinked">Не синхронізується</string>
-    <string name="feature_imports_mono_differs">розбіжність %1$s</string>
+    <string name="feature_imports_mono_bank_more">На %1$s більше в банку</string>
+    <string name="feature_imports_mono_bank_less">На %1$s менше в банку</string>
     <string name="feature_imports_mono_ours">В обліку: %1$s</string>
     <string name="feature_imports_mono_bank">У банку: %1$s</string>
     <string name="feature_imports_mono_missing_income">Банк показує більше: бракує доходів?</string>
@@ -95,7 +96,12 @@
     <string name="feature_imports_preview_title">Перегляд перед імпортом</string>
     <string name="feature_imports_preview_expired">Попередній перегляд застарів. Завантажте файл ще раз.</string>
     <string name="feature_imports_preview_accounts_created">Нових рахунків: %1$d</string>
-    <string name="feature_imports_preview_categories_created">Нових категорій: %1$d</string>
+    <plurals name="feature_imports_preview_categories_created">
+        <item quantity="one">Імпорт створить %1$d нову категорію</item>
+        <item quantity="few">Імпорт створить %1$d нові категорії</item>
+        <item quantity="many">Імпорт створить %1$d нових категорій</item>
+        <item quantity="other">Імпорт створить %1$d нової категорії</item>
+    </plurals>
     <string name="feature_imports_preview_pairs">Можливих переказів між вашими рахунками: %1$d · об’єднати: %2$d. Точні збіги вибрано, решту перевірте.</string>
     <string name="feature_imports_filter_all">Усі</string>
     <string name="feature_imports_filter_uncategorized">Без категорії</string>

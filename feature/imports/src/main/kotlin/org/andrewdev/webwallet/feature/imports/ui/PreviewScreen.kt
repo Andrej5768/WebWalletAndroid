@@ -19,7 +19,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -49,6 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.composables.icons.lucide.ArrowLeft
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.X
+import org.andrewdev.webwallet.core.designsystem.component.WwFilterChip
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import org.andrewdev.webwallet.core.model.Category
 import org.andrewdev.webwallet.core.model.CategoryKind
@@ -301,7 +301,7 @@ private fun FilterBar(state: PreviewUiState, onFilter: (PreviewFilter) -> Unit) 
                 PreviewFilter.UNCATEGORIZED -> state.edits.uncategorizedCount.toLong()
                 PreviewFilter.DUPLICATES -> state.duplicates
             }
-            FilterChip(
+            WwFilterChip(
                 selected = state.filter == filter,
                 onClick = { onFilter(filter) },
                 label = { Text("$name $count") },
@@ -360,7 +360,13 @@ private fun PreviewNotes(state: PreviewUiState) {
             Text(stringResource(R.string.feature_imports_preview_accounts_created, summary.accountsCreated))
         }
         if (summary.categoriesCreated > 0) {
-            Text(stringResource(R.string.feature_imports_preview_categories_created, summary.categoriesCreated))
+            Text(
+                pluralStringResource(
+                    R.plurals.feature_imports_preview_categories_created,
+                    summary.categoriesCreated,
+                    summary.categoriesCreated,
+                ),
+            )
         }
         if (pairs > 0) {
             Text(
@@ -456,7 +462,7 @@ internal fun TagDialog(known: List<String>, onAdd: (String) -> Unit, onDismiss: 
                 )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                     (if (name.isBlank()) known.take(MAX_TAG_HINTS) else matches).forEach { tag ->
-                        FilterChip(selected = false, onClick = {
+                        WwFilterChip(selected = false, onClick = {
                             onAdd(tag)
                             onDismiss()
                         }, label = { Text(tag) })

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
@@ -37,6 +38,7 @@ import org.andrewdev.webwallet.core.model.TransactionType
 import org.andrewdev.webwallet.core.ui.Amount
 import org.andrewdev.webwallet.core.ui.AmountTone
 import org.andrewdev.webwallet.core.ui.formatters
+import org.andrewdev.webwallet.core.ui.rowStacks
 import org.andrewdev.webwallet.feature.imports.PreviewEdits
 import org.andrewdev.webwallet.feature.imports.R
 import org.andrewdev.webwallet.feature.imports.RowEdit
@@ -45,6 +47,9 @@ import java.math.BigDecimal
 import java.time.LocalDate
 
 private const val DIMMED = 0.5f
+
+/** The most a category pill takes of a row at usual text: about half of a phone, the details keep the rest. */
+private val PILL_MAX = 200.dp
 
 /**
  * One operation of the preview in two lines (docs/04 §13.3a): who and how much, then when, where and the category.
@@ -87,15 +92,18 @@ internal fun PreviewRow(
             )
         }
         Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            val stacked = rowStacks()
+            val title = @Composable { modifier: Modifier ->
                 Text(
                     operation.payee ?: operation.comment ?: "—",
                     style = MaterialTheme.typography.bodyLarge,
                     textDecoration = if (edit.include) null else TextDecoration.LineThrough,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
+                    modifier = modifier,
                 )
+            }
+            val amount = @Composable {
                 Amount(
                     amount = signed,
                     currency = operation.currency,
@@ -104,15 +112,17 @@ internal fun PreviewRow(
                     modifier = Modifier.padding(start = Spacing.sm),
                 )
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            val details = @Composable { modifier: Modifier ->
                 Text(
                     whenAndWhere(operation),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
+                    modifier = modifier,
                 )
+            }
+            val categoryMark = @Composable { modifier: Modifier, alignment: Alignment ->
                 if (mark == RowMark.CATEGORY) {
                     CategoryPill(
                         text = category ?: stringResource(R.string.feature_imports_uncategorized),
@@ -120,10 +130,31 @@ internal fun PreviewRow(
                         // While rows are being selected a tap anywhere in the row marks it.
                         enabled = edit.include && selection == null,
                         onClick = onCategory,
-                        modifier = Modifier.weight(1f, fill = false).padding(start = Spacing.sm),
+                        modifier = modifier,
+                        alignment = alignment,
                     )
                 } else {
-                    MarkText(mark)
+                    MarkText(mark, modifier)
+                }
+            }
+            if (stacked) {
+                // At large text the title and the details take the whole width; the category shares the last
+                // line with the amount, which is never cut
+                title(Modifier.fillMaxWidth())
+                details(Modifier.fillMaxWidth())
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { categoryMark(Modifier, Alignment.CenterStart) }
+                    amount()
+                }
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    title(Modifier.weight(1f))
+                    amount()
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    details(Modifier.weight(1f))
+                    // The pill takes what its text needs, up to a share of the row; the details keep the rest
+                    categoryMark(Modifier.padding(start = Spacing.sm).widthIn(max = PILL_MAX), Alignment.CenterEnd)
                 }
             }
             if (PreviewEdits.offersPair(operation, edit)) {
@@ -157,6 +188,7 @@ private fun CategoryPill(
     enabled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    alignment: Alignment = Alignment.CenterEnd,
 ) {
     val content = if (warn) WwTheme.colors.warnText else MaterialTheme.colorScheme.onSurfaceVariant
     Box(
@@ -168,7 +200,7 @@ private fun CategoryPill(
                 role = Role.Button,
                 onClick = onClick,
             ),
-        contentAlignment = Alignment.CenterEnd,
+        contentAlignment = alignment,
     ) {
         Row(
             modifier = Modifier
@@ -199,7 +231,7 @@ private fun CategoryPill(
 
 /** What a row without a category to choose says instead of it. */
 @Composable
-private fun MarkText(mark: RowMark) {
+private fun MarkText(mark: RowMark, modifier: Modifier = Modifier) {
     Text(
         stringResource(
             when (mark) {
@@ -216,7 +248,7 @@ private fun MarkText(mark: RowMark) {
         },
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.padding(start = Spacing.sm, top = Spacing.xs, bottom = Spacing.md),
+        modifier = modifier.padding(top = Spacing.xs, bottom = Spacing.md),
     )
 }
 

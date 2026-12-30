@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.X
+import org.andrewdev.webwallet.core.designsystem.component.WwFilterChip
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import org.andrewdev.webwallet.core.model.Account
 import org.andrewdev.webwallet.core.model.ImportOperation
@@ -74,7 +74,7 @@ internal fun OperationSheet(
             )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 PreviewEdits.allowedTypes(operation.type).forEach { type ->
-                    FilterChip(
+                    WwFilterChip(
                         selected = edit.type == type,
                         onClick = { onChange { it.copy(type = type) } },
                         label = { Text(typeName(type)) },

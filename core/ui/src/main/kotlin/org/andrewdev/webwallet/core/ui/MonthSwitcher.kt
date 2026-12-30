@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.ChevronLeft
 import com.composables.icons.lucide.ChevronRight
 import com.composables.icons.lucide.Lucide
+import org.andrewdev.webwallet.core.designsystem.component.WwFilterChip
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import java.time.Month
 import java.time.YearMonth
@@ -101,7 +101,7 @@ private fun MonthPicker(month: YearMonth, onPick: (YearMonth) -> Unit, onDismiss
             ) {
                 Month.entries.forEach { m ->
                     val candidate = YearMonth.of(year, m)
-                    FilterChip(
+                    WwFilterChip(
                         selected = candidate == month,
                         onClick = { onPick(candidate) },
                         label = {

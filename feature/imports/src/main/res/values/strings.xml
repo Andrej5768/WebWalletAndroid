@@ -43,7 +43,8 @@
     <string name="feature_imports_mono_cards">Cards and jars</string>
     <string name="feature_imports_mono_not_synced">Do not sync</string>
     <string name="feature_imports_mono_unlinked">Not synced</string>
-    <string name="feature_imports_mono_differs">differs by %1$s</string>
+    <string name="feature_imports_mono_bank_more">%1$s more in the bank</string>
+    <string name="feature_imports_mono_bank_less">%1$s less in the bank</string>
     <string name="feature_imports_mono_ours">In the ledger: %1$s</string>
     <string name="feature_imports_mono_bank">In the bank: %1$s</string>
     <string name="feature_imports_mono_missing_income">The bank shows more: missing income?</string>
@@ -98,7 +99,10 @@
     <string name="feature_imports_preview_title">Review before import</string>
     <string name="feature_imports_preview_expired">The preview has expired. Upload the file again.</string>
     <string name="feature_imports_preview_accounts_created">New accounts: %1$d</string>
-    <string name="feature_imports_preview_categories_created">New categories: %1$d</string>
+    <plurals name="feature_imports_preview_categories_created">
+        <item quantity="one">The import will create %1$d new category</item>
+        <item quantity="other">The import will create %1$d new categories</item>
+    </plurals>
     <string name="feature_imports_preview_pairs">Possible transfers between your accounts: %1$d · to merge: %2$d. Exact matches are chosen, check the rest.</string>
     <string name="feature_imports_filter_all">All</string>
     <string name="feature_imports_filter_uncategorized">Without category</string>

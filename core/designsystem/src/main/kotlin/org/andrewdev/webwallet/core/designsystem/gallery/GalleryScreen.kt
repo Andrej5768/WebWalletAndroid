@@ -19,7 +19,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -35,6 +34,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import org.andrewdev.webwallet.core.designsystem.R
+import org.andrewdev.webwallet.core.designsystem.component.WwFilterChip
 import org.andrewdev.webwallet.core.designsystem.icons.AccountTypeIcons
 import org.andrewdev.webwallet.core.designsystem.icons.CategoryIcons
 import org.andrewdev.webwallet.core.designsystem.theme.PaletteColor
@@ -172,12 +172,12 @@ private fun ComponentsSection() {
             OutlinedButton(onClick = {}) { Text(stringResource(R.string.core_designsystem_gallery_button)) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            FilterChip(
+            WwFilterChip(
                 selected = true,
                 onClick = {},
                 label = { Text(stringResource(R.string.core_designsystem_gallery_chip)) },
             )
-            FilterChip(
+            WwFilterChip(
                 selected = false,
                 onClick = {},
                 label = { Text(stringResource(R.string.core_designsystem_gallery_chip)) },
