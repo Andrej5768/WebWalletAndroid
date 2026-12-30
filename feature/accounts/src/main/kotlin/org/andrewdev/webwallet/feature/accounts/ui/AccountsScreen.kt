@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -68,12 +69,15 @@ import org.andrewdev.webwallet.core.ui.ErrorState
 import org.andrewdev.webwallet.core.ui.Figure
 import org.andrewdev.webwallet.core.ui.MenuItem
 import org.andrewdev.webwallet.core.ui.SkeletonList
+import org.andrewdev.webwallet.core.ui.StackedAmounts
 import org.andrewdev.webwallet.core.ui.StaleBanner
 import org.andrewdev.webwallet.core.ui.WarnCard
 import org.andrewdev.webwallet.core.ui.WwCard
 import org.andrewdev.webwallet.core.ui.expandable
 import org.andrewdev.webwallet.core.ui.formatters
 import org.andrewdev.webwallet.core.ui.rememberErrorReporter
+import org.andrewdev.webwallet.core.ui.rememberSharedTextSize
+import org.andrewdev.webwallet.core.ui.rowStacks
 import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.accounts.AccountGroupRow
 import org.andrewdev.webwallet.feature.accounts.AccountsUiState
@@ -222,6 +226,7 @@ private fun AccountsContent(
                         account = account,
                         baseCurrency = state.baseCurrency,
                         difference = state.differences[account.id],
+                        linked = account.id in state.linked,
                         onClick = { actions.openTransactions(account.id) },
                         onMenu = { onMenu(account) },
                     )
@@ -259,13 +264,14 @@ private fun SummaryStrip(summary: AccountSummary, groups: List<AccountGroupRow>)
         .filter { it.type != AccountType.DEBT }
         .mapNotNull { it.balanceInBase }
         .fold(BigDecimal.ZERO) { sum, value -> sum + value }
+    val sizes = rememberSharedTextSize()
     WwCard(modifier = Modifier.padding(Spacing.lg)) {
         Row(modifier = Modifier.fillMaxWidth()) {
             Figure(label = stringResource(R.string.feature_accounts_available), modifier = Modifier.weight(1f)) {
-                Amount(summary.available, currency, style = WwTheme.type.amountM)
+                Amount(summary.available, currency, style = WwTheme.type.amountM, sizes = sizes)
             }
             Figure(label = stringResource(R.string.feature_accounts_credit_debt), modifier = Modifier.weight(1f)) {
-                Amount(credit, currency, style = WwTheme.type.amountM, tone = AmountTone.BySign)
+                Amount(credit, currency, style = WwTheme.type.amountM, tone = AmountTone.BySign, sizes = sizes)
             }
         }
         if (summary.unconvertedCurrencies.isNotEmpty()) {
@@ -346,6 +352,7 @@ private fun AccountRow(
     account: Account,
     baseCurrency: String,
     difference: BigDecimal?,
+    linked: Boolean,
     onClick: () -> Unit,
     onMenu: () -> Unit,
 ) {
@@ -366,40 +373,21 @@ private fun AccountRow(
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
         AccountTypeIcon(account.type)
+        val stacked = rowStacks()
         Column(modifier = Modifier.weight(1f)) {
-            Text(account.name, style = MaterialTheme.typography.titleSmall, maxLines = 1)
-            val limit = account.creditLimit
-            val status = when {
-                account.archived -> stringResource(R.string.feature_accounts_archived)
-                difference != null -> stringResource(
-                    R.string.feature_accounts_differs,
-                    formattedDifference(difference, account.currency),
-                )
-                account.type == AccountType.CREDIT_CARD && limit != null && limit.signum() > 0 ->
-                    stringResource(
-                        R.string.feature_accounts_limit,
-                        formatters.money.format(limit, account.currency.code),
-                    )
-                else -> typeName(account.type)
-            }
             Text(
-                status,
-                style = MaterialTheme.typography.bodySmall,
-                color = if (difference != null) WwTheme.colors.warnText else MaterialTheme.colorScheme.onSurfaceVariant,
+                account.name,
+                style = MaterialTheme.typography.titleSmall,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
-        }
-        Column(horizontalAlignment = Alignment.End) {
-            Amount(account.balance, account.currency.code, tone = AmountTone.BySign)
-            val inBase = account.balanceInBase
-            if (inBase != null && account.currency.code != baseCurrency) {
-                Amount(
-                    inBase,
-                    baseCurrency,
-                    style = WwTheme.type.amountS,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            AccountStatus(account, difference, linked)
+            if (stacked) {
+                StackedAmounts { AccountAmounts(account, baseCurrency) }
             }
+        }
+        if (!stacked) {
+            Column(horizontalAlignment = Alignment.End) { AccountAmounts(account, baseCurrency) }
         }
         IconButton(onClick = onMenu, modifier = Modifier.size(48.dp)) {
             Icon(Lucide.EllipsisVertical, contentDescription = stringResource(R.string.feature_accounts_actions))
@@ -407,9 +395,52 @@ private fun AccountRow(
     }
 }
 
+/** The line under an account's name: what needs attention first, else what kind of account it is. */
+@Composable
+private fun AccountStatus(account: Account, difference: BigDecimal?, linked: Boolean) {
+    val limit = account.creditLimit
+    val status = when {
+        account.archived -> stringResource(R.string.feature_accounts_archived)
+        difference != null -> stringResource(
+            R.string.feature_accounts_differs,
+            formattedDifference(difference, account.currency),
+        )
+        account.type == AccountType.CREDIT_CARD && limit != null && limit.signum() > 0 ->
+            stringResource(R.string.feature_accounts_limit, formatters.money.format(limit, account.currency.code))
+        linked -> stringResource(R.string.feature_accounts_linked, typeName(account.type))
+        else -> typeName(account.type)
+    }
+    Text(
+        status,
+        style = MaterialTheme.typography.bodySmall,
+        color = if (difference != null) WwTheme.colors.warnText else MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+/** The balance, and in another currency also what it is worth in the main one. */
+@Composable
+private fun AccountAmounts(account: Account, baseCurrency: String) {
+    Amount(account.balance, account.currency.code, tone = AmountTone.BySign)
+    val inBase = account.balanceInBase
+    if (inBase != null && account.currency.code != baseCurrency) {
+        Amount(inBase, baseCurrency, style = WwTheme.type.amountS, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
 @Composable
 private fun formattedDifference(value: BigDecimal, currency: CurrencyCode): String =
     formatters.money.format(value, currency.code, signed = true)
+
+@Composable
+private fun DebtAmount(person: DebtPerson) {
+    Amount(
+        person.balance,
+        person.currency.code,
+        color = if (person.balance.signum() < 0) WwTheme.colors.expense else MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
 
 /** The people of `GET /debts` under the loans group (docs/04 Debts); settled ones behind a toggle, as on the web. */
 @Composable
@@ -431,11 +462,15 @@ private fun DebtsSection(people: List<DebtPerson>, onPerson: (DebtPerson) -> Uni
                     .clickable(role = Role.Button) { onPerson(person) }
                     .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
+                val stacked = rowStacks()
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         person.name ?: stringResource(R.string.feature_accounts_debts_no_name),
                         style = MaterialTheme.typography.titleSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         when {
@@ -446,16 +481,9 @@ private fun DebtsSection(people: List<DebtPerson>, onPerson: (DebtPerson) -> Uni
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    if (stacked) StackedAmounts { DebtAmount(person) }
                 }
-                Amount(
-                    person.balance,
-                    person.currency.code,
-                    color = if (person.balance.signum() < 0) {
-                        WwTheme.colors.expense
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                )
+                if (!stacked) DebtAmount(person)
             }
         }
         if (settled.isNotEmpty()) {

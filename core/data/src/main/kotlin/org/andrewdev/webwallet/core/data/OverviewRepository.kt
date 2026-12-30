@@ -17,6 +17,7 @@ import org.andrewdev.webwallet.core.network.generated.api.RecurringPaymentsApi
 import org.andrewdev.webwallet.core.network.generated.api.ReportsApi
 import org.andrewdev.webwallet.core.network.map
 import java.math.BigDecimal
+import java.time.OffsetDateTime
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -43,6 +44,8 @@ data class MonobankStatus(
     val lastError: String?,
     val differences: List<BankDifference>,
     val linkedAccountIds: Set<Long>,
+    /** Up to when the bank's operations of a linked account are loaded, by account id. */
+    val syncedUntil: Map<Long, OffsetDateTime> = emptyMap(),
 )
 
 @Serializable
@@ -60,6 +63,7 @@ internal data class MonobankJson(
     val lastError: String?,
     val differences: List<DifferenceJson>,
     val linked: List<Long>,
+    val syncedUntil: Map<Long, String> = emptyMap(),
 )
 
 @Serializable
@@ -163,6 +167,9 @@ class OverviewRepository @Inject constructor(
                             )
                         },
                         linked = status.accounts.mapNotNull { it.accountId },
+                        syncedUntil = status.accounts.mapNotNull { link ->
+                            link.accountId?.let { it to link.syncedUntil.toString() }
+                        }.toMap(),
                     ),
                 )
                 ApiResult.Ok(Unit)
@@ -203,6 +210,7 @@ class OverviewRepository @Inject constructor(
             )
         },
         linkedAccountIds = linked.toSet(),
+        syncedUntil = syncedUntil.mapValues { OffsetDateTime.parse(it.value) },
     )
 
     companion object {

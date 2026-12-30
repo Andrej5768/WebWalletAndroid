@@ -46,6 +46,8 @@ data class PreviewUiState(
     val loadingMore: Boolean = false,
     val edits: PreviewEditState = PreviewEditState(),
     val filter: PreviewFilter = PreviewFilter.ALL,
+    /** Rows are being selected: a tap marks a row and the bottom bar acts on the marked ones. */
+    val selecting: Boolean = false,
     val selected: Set<String> = emptySet(),
     /** A confirm was tried with transfers that miss the other account: those rows are marked. */
     val showErrors: Boolean = false,
@@ -159,18 +161,24 @@ class ImportPreviewViewModel @Inject constructor(
     fun change(operation: ImportOperation, patch: (RowEdit) -> RowEdit) =
         state.update { it.copy(edits = it.edits.update(operation, patch)) }
 
+    fun startSelection() = state.update { it.copy(selecting = true) }
+
     fun toggleSelected(key: String) = state.update {
-        it.copy(selected = if (key in it.selected) it.selected - key else it.selected + key)
+        it.copy(selecting = true, selected = if (key in it.selected) it.selected - key else it.selected + key)
     }
 
     fun selectVisible() = state.update { s ->
         s.copy(selected = s.selected + s.visible.filter { !it.duplicate }.map { it.key })
     }
 
-    fun clearSelection() = state.update { it.copy(selected = emptySet()) }
+    fun clearSelection() = state.update { it.copy(selecting = false, selected = emptySet()) }
 
     fun applyBulk(categoryId: Long?, tag: String?) = state.update {
-        it.copy(edits = it.edits.applyBulk(it.selected, categoryId, tag), selected = emptySet())
+        it.copy(edits = it.edits.applyBulk(it.selected, categoryId, tag), selecting = false, selected = emptySet())
+    }
+
+    fun excludeSelected() = state.update {
+        it.copy(edits = it.edits.exclude(it.selected), selecting = false, selected = emptySet())
     }
 
     /** Creates the tags that do not exist yet, then sends the changed rows. */

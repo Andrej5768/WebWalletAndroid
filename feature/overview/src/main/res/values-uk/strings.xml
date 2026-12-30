@@ -13,7 +13,12 @@
     <string name="feature_overview_expense">Витрати за місяць</string>
     <string name="feature_overview_savings_rate">Заощаджено %1$s доходу</string>
     <string name="feature_overview_to_budget">Відкрити бюджет</string>
-    <string name="feature_overview_monobank_difference">Розбіжність із банком: %1$s. Перевірте, чи всі операції враховано.</string>
+    <plurals name="feature_overview_monobank_difference">
+        <item quantity="one">Розбіжність із банком на %d рахунку</item>
+        <item quantity="few">Розбіжність із банком на %d рахунках</item>
+        <item quantity="many">Розбіжність із банком на %d рахунках</item>
+        <item quantity="other">Розбіжність із банком на %d рахунку</item>
+    </plurals>
     <string name="feature_overview_to_accounts">До рахунків</string>
     <plurals name="feature_overview_overdue">
         <item quantity="one">Прострочено %d запланований платіж</item>

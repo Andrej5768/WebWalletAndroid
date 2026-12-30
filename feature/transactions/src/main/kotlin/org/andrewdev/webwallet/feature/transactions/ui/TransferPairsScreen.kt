@@ -18,14 +18,19 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.andrewdev.webwallet.core.data.TransferPair
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
+import org.andrewdev.webwallet.core.model.PeriodPreset
 import org.andrewdev.webwallet.core.ui.BackButton
 import org.andrewdev.webwallet.core.ui.EmptyState
 import org.andrewdev.webwallet.core.ui.SkeletonList
@@ -45,6 +50,14 @@ import org.andrewdev.webwallet.feature.transactions.R
 fun TransferPairsRoute(onBack: () -> Unit, onOpen: (Long) -> Unit, viewModel: FeedViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val filters by viewModel.filters.collectAsStateWithLifecycle()
+    // The pairs are looked for in a period; the screen starts with this month as before, the feed with all time
+    var started by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!started) {
+            viewModel.setPreset(PeriodPreset.MONTH)
+            started = true
+        }
+    }
     val snackbar = remember { SnackbarHostState() }
     val report = rememberErrorReporter(snackbar)
     val f = formatters

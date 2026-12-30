@@ -151,6 +151,65 @@ class PreviewEditsTest {
     }
 
     @Test
+    fun `excluding the selected rows lets their pairs go and never touches a duplicate`() {
+        val out = operation("a", suggestions = listOf(suggestion(operationKey = "b")))
+        val into = operation("b", type = TransactionType.INCOME, suggestions = listOf(suggestion(operationKey = "a")))
+        val plain = operation("c")
+        val duplicate = operation("d", duplicate = true)
+        val loaded = PreviewEditState().withOperations(listOf(out, into, plain, duplicate))
+        assertEquals(TransferHalf("a", null), loaded.editOf(into).pair)
+
+        val state = loaded.exclude(setOf("a", "c", "d", "unknown"))
+
+        assertFalse(state.editOf(out).include)
+        assertFalse(state.editOf(plain).include)
+        assertEquals(2, state.excludedCount)
+        assertNull(state.editOf(into).pair)
+        assertTrue(state.editOf(into).include)
+        assertTrue(state.editOf(duplicate).include)
+        assertEquals(listOf("a", "b", "c"), state.request(emptyMap()).map { it.key }.sorted())
+        assertEquals(listOf(false, true, false), state.request(emptyMap()).sortedBy { it.key }.map { it.include })
+    }
+
+    @Test
+    fun `the import button counts only the rows it imports without a category`() {
+        val kept = operation("a")
+        val excluded = operation("b")
+        val categorized = operation("c", categoryId = 3)
+        val state = PreviewEditState().withOperations(listOf(kept, excluded, categorized)).exclude(setOf("b"))
+        assertEquals(2, state.uncategorizedCount)
+        assertEquals(1, state.uncategorizedToImport)
+    }
+
+    @Test
+    fun `a row says what it is in place of the category`() {
+        val expense = operation("a")
+        val initial = PreviewEdits.initialEdit(expense, emptyMap())
+        assertEquals(RowMark.CATEGORY, PreviewEdits.mark(expense, initial))
+        val turned = initial.copy(type = TransactionType.TRANSFER)
+        assertEquals(RowMark.NO_ACCOUNT, PreviewEdits.mark(expense, turned))
+        assertEquals(RowMark.TRANSFER, PreviewEdits.mark(expense, turned.copy(transferAccountId = 2)))
+        assertEquals(RowMark.TRANSFER, PreviewEdits.mark(expense, turned.copy(include = false)))
+
+        val transfer = operation("b", type = TransactionType.TRANSFER)
+        assertEquals(RowMark.TRANSFER, PreviewEdits.mark(transfer, PreviewEdits.initialEdit(transfer, emptyMap())))
+        val duplicate = operation("c", duplicate = true)
+        assertEquals(RowMark.DUPLICATE, PreviewEdits.mark(duplicate, PreviewEdits.initialEdit(duplicate, emptyMap())))
+    }
+
+    @Test
+    fun `a row offers to merge only while it can and is not merged`() {
+        val offered = operation("a", suggestions = listOf(suggestion(transactionId = 7, exact = false)))
+        val edit = PreviewEdits.initialEdit(offered, emptyMap())
+        assertTrue(PreviewEdits.offersPair(offered, edit))
+        val merged = edit.copy(pair = TransferHalf(null, 7))
+        assertFalse(PreviewEdits.offersPair(offered, merged))
+        assertEquals(RowMark.TRANSFER, PreviewEdits.mark(offered, merged))
+        assertFalse(PreviewEdits.offersPair(offered, edit.copy(include = false)))
+        assertFalse(PreviewEdits.offersPair(operation("b"), PreviewEdits.initialEdit(operation("b"), emptyMap())))
+    }
+
+    @Test
     fun `allows the web's type changes`() {
         assertEquals(
             listOf(TransactionType.EXPENSE, TransactionType.TRANSFER),

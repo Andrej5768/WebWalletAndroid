@@ -12,7 +12,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -33,6 +32,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import org.andrewdev.webwallet.core.datastore.CalculatorInputs
 import org.andrewdev.webwallet.core.datastore.FireInputs
+import org.andrewdev.webwallet.core.designsystem.component.WwFilterChip
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import org.andrewdev.webwallet.core.designsystem.theme.WwTheme
 import org.andrewdev.webwallet.core.model.Account
@@ -414,7 +414,7 @@ internal fun FymTab(state: GoalsUiState.Content, save: SaveInputs) {
                 Text(stringResource(R.string.feature_goals_fym_target), style = MaterialTheme.typography.titleSmall)
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     FYM_TARGETS.forEach { target ->
-                        FilterChip(
+                        WwFilterChip(
                             selected = inputs.target == target,
                             onClick = { save { it.copy(fym = it.fym.copy(target = target)) } },
                             label = {

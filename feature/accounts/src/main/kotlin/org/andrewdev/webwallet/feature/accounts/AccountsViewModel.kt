@@ -44,6 +44,8 @@ sealed interface AccountsUiState {
         val hasArchived: Boolean,
         /** Accounts whose balance differs from Monobank's, by id. */
         val differences: Map<Long, BigDecimal>,
+        /** Accounts a card or jar of Monobank fills. */
+        val linked: Set<Long> = emptySet(),
         val monobankError: String?,
         val stale: Boolean,
         val fetchedAt: Instant?,
@@ -85,6 +87,7 @@ class AccountsViewModel @Inject constructor(
                     showArchived = prefs.showArchivedAccounts,
                     hasArchived = all.any { it.archived },
                     differences = status?.differences?.associate { it.accountId to it.difference }.orEmpty(),
+                    linked = status?.linkedAccountIds.orEmpty(),
                     monobankError = status?.lastError,
                     stale = list is CacheState.Stale,
                     fetchedAt = (list as? CacheState.Stale)?.fetchedAt,

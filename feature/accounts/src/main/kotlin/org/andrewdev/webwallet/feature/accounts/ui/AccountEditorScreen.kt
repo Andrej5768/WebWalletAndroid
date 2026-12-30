@@ -17,7 +17,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -45,8 +44,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.composables.icons.lucide.Lucide
-import com.composables.icons.lucide.Trash2
 import com.composables.icons.lucide.X
+import org.andrewdev.webwallet.core.designsystem.component.WwFilterChip
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import org.andrewdev.webwallet.core.designsystem.theme.WebWalletTheme
 import org.andrewdev.webwallet.core.model.AccountType
@@ -86,9 +85,7 @@ fun AccountEditorRoute(id: Long?, onClose: () -> Unit, viewModel: AccountEditorV
         onCreditLimitChange = viewModel::onCreditLimitChange,
         onInterestRateChange = viewModel::onInterestRateChange,
         onInBudgetChange = viewModel::onInBudgetChange,
-        onArchivedChange = viewModel::onArchivedChange,
         onSave = { viewModel.save(onClose) },
-        onDelete = { viewModel.delete(onClose) },
         onClose = onClose,
     )
 }
@@ -105,13 +102,10 @@ fun AccountEditorScreen(
     onCreditLimitChange: (String, BigDecimal?) -> Unit,
     onInterestRateChange: (String) -> Unit,
     onInBudgetChange: (Boolean) -> Unit,
-    onArchivedChange: (Boolean) -> Unit,
     onSave: () -> Unit,
-    onDelete: () -> Unit,
     onClose: () -> Unit,
 ) {
     var confirmDiscard by remember { mutableStateOf(false) }
-    var confirmDelete by remember { mutableStateOf(false) }
     var pickCurrency by remember { mutableStateOf(false) }
     val close = { if (state.dirty) confirmDiscard = true else onClose() }
     val nameRequired = stringResource(R.string.feature_accounts_form_name_required)
@@ -137,14 +131,6 @@ fun AccountEditorScreen(
                     }
                 },
                 actions = {
-                    if (!state.isNew) {
-                        IconButton(onClick = { confirmDelete = true }) {
-                            Icon(
-                                Lucide.Trash2,
-                                contentDescription = stringResource(R.string.feature_accounts_form_delete),
-                            )
-                        }
-                    }
                     TextButton(onClick = onSave, enabled = !state.saving && state.loaded) {
                         Text(stringResource(R.string.feature_accounts_form_save))
                     }
@@ -184,7 +170,7 @@ fun AccountEditorScreen(
                 verticalArrangement = Arrangement.spacedBy(Spacing.xs),
             ) {
                 AccountType.entries.forEach { type ->
-                    FilterChip(
+                    WwFilterChip(
                         selected = state.type == type,
                         onClick = { onTypeChange(type) },
                         label = { Text(typeName(type)) },
@@ -255,22 +241,8 @@ fun AccountEditorScreen(
                 onCheckedChange = onInBudgetChange,
                 hint = stringResource(R.string.feature_accounts_form_in_budget_hint),
             )
-            if (!state.isNew) {
-                SwitchRow(
-                    label = stringResource(R.string.feature_accounts_form_archived),
-                    checked = state.archived,
-                    onCheckedChange = onArchivedChange,
-                )
-            }
             state.error?.let {
                 Text(it.message(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-            }
-            if (state.deleteBlocked) {
-                Text(
-                    stringResource(R.string.feature_accounts_form_delete_blocked),
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall,
-                )
             }
         }
     }
@@ -290,19 +262,6 @@ fun AccountEditorScreen(
                 onClose()
             },
             onDismiss = { confirmDiscard = false },
-        )
-    }
-    if (confirmDelete) {
-        ConfirmDialog(
-            title = stringResource(R.string.feature_accounts_form_delete_title, state.name),
-            body = stringResource(R.string.feature_accounts_form_delete_text),
-            confirmText = stringResource(R.string.feature_accounts_form_delete),
-            destructive = true,
-            onConfirm = {
-                confirmDelete = false
-                onDelete()
-            },
-            onDismiss = { confirmDelete = false },
         )
     }
 }
@@ -359,7 +318,7 @@ private fun AccountEditorPreview() {
                 type = AccountType.CREDIT_CARD,
                 creditLimitText = "20000",
             ),
-            {}, {}, {}, { _, _ -> }, { _, _ -> }, {}, {}, {}, {}, {}, {},
+            {}, {}, {}, { _, _ -> }, { _, _ -> }, {}, {}, {}, {},
         )
     }
 }

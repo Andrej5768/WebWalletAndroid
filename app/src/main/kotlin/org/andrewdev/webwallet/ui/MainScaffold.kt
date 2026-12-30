@@ -84,6 +84,8 @@ import org.andrewdev.webwallet.core.navigation.TransactionsKey
 import org.andrewdev.webwallet.core.navigation.TransferPairsKey
 import org.andrewdev.webwallet.core.ui.ArrivalScope
 import org.andrewdev.webwallet.feature.accounts.ui.AccountEditorRoute
+import org.andrewdev.webwallet.feature.accounts.ui.AccountHeaderRoute
+import org.andrewdev.webwallet.feature.accounts.ui.AccountMenuAction
 import org.andrewdev.webwallet.feature.accounts.ui.AccountsActions
 import org.andrewdev.webwallet.feature.accounts.ui.AccountsRoute
 import org.andrewdev.webwallet.feature.budget.ui.BudgetActions
@@ -233,9 +235,19 @@ fun MainScaffold(deepLink: DeepLink.Main?, onDeepLinkConsumed: () -> Unit) {
                         FeedRoute(FeedScope.All, feedActions(stack, openEditor))
                     }
                     entry<AccountTransactionsKey> { key ->
+                        val accountId = key.accountId
                         FeedRoute(
-                            FeedScope.Account(key.accountId),
-                            feedActions(stack, openEditor),
+                            FeedScope.Account(accountId),
+                            feedActions(stack, openEditor, accountId),
+                            header = { AccountHeaderRoute(accountId, onOpenImports = { stack.add(ImportsKey) }) },
+                            barActions = { report ->
+                                AccountMenuAction(
+                                    accountId = accountId,
+                                    onEdit = { stack.add(AccountEditorKey(accountId)) },
+                                    onDeleted = { stack.removeLastOrNull() },
+                                    onError = report,
+                                )
+                            },
                         )
                     }
                     entry<PayeeTransactionsKey> { key ->
@@ -487,9 +499,14 @@ fun MainScaffold(deepLink: DeepLink.Main?, onDeepLinkConsumed: () -> Unit) {
     }
 }
 
-private fun feedActions(stack: NavBackStack<NavKey>, openEditor: (TransactionEditorKey) -> Unit) = FeedActions(
+/** [accountId] is the account of the account screen: a transaction added there starts with it. */
+private fun feedActions(
+    stack: NavBackStack<NavKey>,
+    openEditor: (TransactionEditorKey) -> Unit,
+    accountId: Long? = null,
+) = FeedActions(
     openEditor = { openEditor(TransactionEditorKey(id = it)) },
-    newTransaction = { openEditor(TransactionEditorKey(type = TransactionType.EXPENSE)) },
+    newTransaction = { openEditor(TransactionEditorKey(type = TransactionType.EXPENSE, accountId = accountId)) },
     openTransferPairs = { stack.add(TransferPairsKey) },
     openRecurring = { stack.add(RecurringListKey) },
     editRecurring = { stack.add(RecurringEditorKey(it)) },

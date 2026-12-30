@@ -28,6 +28,9 @@ data class RowEdit(
     val touched: Boolean,
 )
 
+/** What a preview row shows where its category would be. */
+enum class RowMark { CATEGORY, TRANSFER, NO_ACCOUNT, DUPLICATE }
+
 /** The row logic of the preview (web `src/imports/edits.ts`), kept free of Android for the tests. */
 object PreviewEdits {
 
@@ -92,6 +95,18 @@ object PreviewEdits {
             edit.type == TransactionType.TRANSFER &&
             operation.type != TransactionType.TRANSFER &&
             edit.transferAccountId == null
+
+    /** What the end of a row says in place of the category, or [RowMark.CATEGORY] when it shows the category. */
+    fun mark(operation: ImportOperation, edit: RowEdit): RowMark = when {
+        operation.duplicate -> RowMark.DUPLICATE
+        needsTransferAccount(operation, edit) -> RowMark.NO_ACCOUNT
+        edit.type == TransactionType.TRANSFER || (edit.pair != null && canPair(operation, edit)) -> RowMark.TRANSFER
+        else -> RowMark.CATEGORY
+    }
+
+    /** The row can be merged into a transfer and is not: the row offers it (docs/04 §13.3a). */
+    fun offersPair(operation: ImportOperation, edit: RowEdit): Boolean =
+        edit.include && edit.pair == null && canPair(operation, edit)
 
     /** The row shows no category and the import would not give it one. */
     fun isUncategorized(operation: ImportOperation, edit: RowEdit): Boolean {
@@ -219,9 +234,18 @@ data class PreviewEditState(
         return copy(edits = next)
     }
 
+    /** Leaves the selected rows out of the import; a pair of such a row is let go, as when one row is left out. */
+    fun exclude(keys: Set<String>): PreviewEditState = keys.mapNotNull { known[it] }
+        .filter { !it.duplicate }
+        .fold(this) { state, operation -> state.update(operation) { it.copy(include = false) } }
+
     val fresh: List<ImportOperation> get() = known.values.filter { !it.duplicate }
 
     val uncategorizedCount: Int get() = fresh.count { PreviewEdits.isUncategorized(it, editOf(it)) }
+
+    /** Rows that would be imported without a category: what the import button warns about. */
+    val uncategorizedToImport: Int
+        get() = fresh.count { editOf(it).include && PreviewEdits.isUncategorized(it, editOf(it)) }
 
     val excludedCount: Int get() = fresh.count { !editOf(it).include }
 

@@ -45,10 +45,12 @@ import org.andrewdev.webwallet.core.model.Account
 import org.andrewdev.webwallet.core.model.Category
 import org.andrewdev.webwallet.core.model.Payee
 import org.andrewdev.webwallet.core.model.Period
+import org.andrewdev.webwallet.core.model.PeriodPreset
 import org.andrewdev.webwallet.core.model.Tag
 import org.andrewdev.webwallet.core.model.TransactionType
 import org.andrewdev.webwallet.core.ui.AccountTypeIcon
 import org.andrewdev.webwallet.core.ui.SegmentLabel
+import org.andrewdev.webwallet.core.ui.formatters
 import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.transactions.FeedFilters
 import org.andrewdev.webwallet.feature.transactions.R
@@ -63,7 +65,7 @@ data class FilterOptions(
     val tags: List<Tag>,
 )
 
-/** The filter sheet (docs/04 §6.2): account, category, payee, tag, type; Reset and Apply. */
+/** The filter sheet (docs/04 §6.2, §6.1a): period, account, category, payee, tag, type; Reset and Apply. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FilterSheet(
@@ -86,6 +88,7 @@ fun FilterSheet(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.sectionHeading(),
             )
+            PeriodField(draft, onChange = { draft = it })
             if (!lockAccount) {
                 PickerField(
                     label = stringResource(R.string.feature_transactions_filters_account),
@@ -199,6 +202,68 @@ fun typeFilterName(type: TransactionType?): String = stringResource(
         TransactionType.TRANSFER -> R.string.feature_transactions_types_transfer
     },
 )
+
+/** The period of the feed: a preset from a sheet, or own dates from the range picker. */
+@Composable
+private fun PeriodField(filters: FeedFilters, onChange: (FeedFilters) -> Unit) {
+    var picking by remember { mutableStateOf(false) }
+    var custom by remember { mutableStateOf(false) }
+    PickerField(
+        label = stringResource(R.string.feature_transactions_filters_period),
+        value = periodName(filters),
+        onClick = { picking = true },
+    )
+    if (picking) {
+        PeriodPickerSheet(
+            selected = filters.preset,
+            onPick = { preset ->
+                if (preset == PeriodPreset.CUSTOM) custom = true else onChange(filters.copy(preset = preset))
+                picking = false
+            },
+            onDismiss = { picking = false },
+        )
+    }
+    if (custom) {
+        CustomPeriodDialog(
+            filters.custom,
+            onPick = {
+                onChange(filters.copy(preset = PeriodPreset.CUSTOM, custom = it))
+                custom = false
+            },
+            onDismiss = { custom = false },
+        )
+    }
+}
+
+/** The chosen period in words: the preset, or the dates of a custom one with an open end as "…". */
+@Composable
+private fun periodName(filters: FeedFilters): String {
+    if (filters.preset != PeriodPreset.CUSTOM) return presetName(filters.preset)
+    val f = formatters
+    val from = filters.custom.from?.let { f.date.short(it, f.today) } ?: "…"
+    val to = filters.custom.to?.let { f.date.short(it, f.today) } ?: "…"
+    return "$from – $to"
+}
+
+/** The period presets; "All time" first, as it is what the feed shows without a choice. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PeriodPickerSheet(selected: PeriodPreset, onPick: (PeriodPreset) -> Unit, onDismiss: () -> Unit) {
+    val presets = remember { listOf(PeriodPreset.ALL) + (PeriodPreset.entries - PeriodPreset.ALL) }
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        LazyColumn(contentPadding = PaddingValues(bottom = Spacing.xxl)) {
+            items(presets, key = { it.name }) { preset ->
+                ListItem(
+                    headlineContent = { Text(presetName(preset)) },
+                    trailingContent = if (preset == selected) ({ PickedMark() }) else null,
+                    modifier = Modifier.selectable(selected = preset == selected, role = Role.RadioButton) {
+                        onPick(preset)
+                    },
+                )
+            }
+        }
+    }
+}
 
 @Composable
 private fun PickerField(label: String, value: String, onClick: () -> Unit) {

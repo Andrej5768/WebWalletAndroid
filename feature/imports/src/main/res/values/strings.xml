@@ -42,6 +42,9 @@
     <string name="feature_imports_mono_syncing">Syncing…</string>
     <string name="feature_imports_mono_cards">Cards and jars</string>
     <string name="feature_imports_mono_not_synced">Do not sync</string>
+    <string name="feature_imports_mono_unlinked">Not synced</string>
+    <string name="feature_imports_mono_bank_more">%1$s more in the bank</string>
+    <string name="feature_imports_mono_bank_less">%1$s less in the bank</string>
     <string name="feature_imports_mono_ours">In the ledger: %1$s</string>
     <string name="feature_imports_mono_bank">In the bank: %1$s</string>
     <string name="feature_imports_mono_missing_income">The bank shows more: missing income?</string>
@@ -95,9 +98,11 @@
     <!-- Preview -->
     <string name="feature_imports_preview_title">Review before import</string>
     <string name="feature_imports_preview_expired">The preview has expired. Upload the file again.</string>
-    <string name="feature_imports_preview_summary">Operations: %1$d · duplicates: %2$d · without category: %3$d</string>
     <string name="feature_imports_preview_accounts_created">New accounts: %1$d</string>
-    <string name="feature_imports_preview_categories_created">New categories: %1$d</string>
+    <plurals name="feature_imports_preview_categories_created">
+        <item quantity="one">The import will create %1$d new category</item>
+        <item quantity="other">The import will create %1$d new categories</item>
+    </plurals>
     <string name="feature_imports_preview_pairs">Possible transfers between your accounts: %1$d · to merge: %2$d. Exact matches are chosen, check the rest.</string>
     <string name="feature_imports_filter_all">All</string>
     <string name="feature_imports_filter_uncategorized">Without category</string>
@@ -106,7 +111,9 @@
     <string name="feature_imports_select_all">Select all</string>
     <string name="feature_imports_bulk_category">Category</string>
     <string name="feature_imports_bulk_tag">Tag</string>
-    <string name="feature_imports_duplicate">Duplicate — already in the ledger</string>
+    <string name="feature_imports_bulk_exclude">Exclude</string>
+    <string name="feature_imports_row_more">More actions</string>
+    <string name="feature_imports_duplicate">Duplicate</string>
     <string name="feature_imports_new_account">new</string>
     <string name="feature_imports_type_expense">Expense</string>
     <string name="feature_imports_type_income">Income</string>
@@ -127,6 +134,7 @@
     <string name="feature_imports_pair_less">less by %1$s</string>
     <string name="feature_imports_pair_more">more by %1$s</string>
     <string name="feature_imports_transfers_incomplete">Transfers without the other account: %1$d.</string>
+    <string name="feature_imports_submit_uncategorized">%1$d without category</string>
     <plurals name="feature_imports_submit">
         <item quantity="one">Import %1$d operation</item>
         <item quantity="other">Import %1$d operations</item>

@@ -23,6 +23,7 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -69,6 +70,7 @@ import com.composables.icons.lucide.EllipsisVertical
 import com.composables.icons.lucide.Landmark
 import com.composables.icons.lucide.ListFilter
 import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.Plus
 import com.composables.icons.lucide.Search
 import com.composables.icons.lucide.X
 import org.andrewdev.webwallet.core.data.TransferPair
@@ -78,6 +80,7 @@ import org.andrewdev.webwallet.core.model.Category
 import org.andrewdev.webwallet.core.model.PeriodPreset
 import org.andrewdev.webwallet.core.model.Transaction
 import org.andrewdev.webwallet.core.model.TransactionType
+import org.andrewdev.webwallet.core.network.ApiError
 import org.andrewdev.webwallet.core.ui.Amount
 import org.andrewdev.webwallet.core.ui.AmountTone
 import org.andrewdev.webwallet.core.ui.BackButton
@@ -86,14 +89,17 @@ import org.andrewdev.webwallet.core.ui.CategoryIcon
 import org.andrewdev.webwallet.core.ui.ConfirmDialog
 import org.andrewdev.webwallet.core.ui.EmptyState
 import org.andrewdev.webwallet.core.ui.ErrorState
+import org.andrewdev.webwallet.core.ui.HeadingWithAmounts
 import org.andrewdev.webwallet.core.ui.IconTile
 import org.andrewdev.webwallet.core.ui.MenuItem
 import org.andrewdev.webwallet.core.ui.SkeletonList
+import org.andrewdev.webwallet.core.ui.StackedAmounts
 import org.andrewdev.webwallet.core.ui.StaleBanner
 import org.andrewdev.webwallet.core.ui.WarnCard
 import org.andrewdev.webwallet.core.ui.autoFocusOnce
 import org.andrewdev.webwallet.core.ui.formatters
 import org.andrewdev.webwallet.core.ui.rememberErrorReporter
+import org.andrewdev.webwallet.core.ui.rowStacks
 import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.transactions.DayGroup
 import org.andrewdev.webwallet.feature.transactions.DebtDirection
@@ -128,12 +134,19 @@ class FeedActions(
     val back: () -> Unit,
 )
 
+/**
+ * [header] and [barActions] turn the feed of an account into the account screen (docs/04 §5.1a): what is above
+ * the list and in the top bar belongs to the account and comes from its feature; [barActions] gets the way to
+ * report an error on this screen. With a header the screen also has its own button for a new transaction.
+ */
 @Composable
 fun FeedRoute(
     scope: FeedScope,
     actions: FeedActions,
     viewModel: FeedViewModel = hiltViewModel(),
     plannedViewModel: PlannedViewModel = hiltViewModel(),
+    header: (@Composable () -> Unit)? = null,
+    barActions: (@Composable (report: (ApiError) -> Unit) -> Unit)? = null,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val planned by plannedViewModel.uiState.collectAsStateWithLifecycle()
@@ -169,7 +182,6 @@ fun FeedRoute(
         snackbar = snackbar,
         actions = actions,
         onQueryChange = viewModel::setQuery,
-        onPreset = { preset, custom -> viewModel.setPreset(preset, custom) },
         onFilters = viewModel::setFilters,
         onResetFilters = viewModel::resetFilters,
         onRefresh = viewModel::refresh,
@@ -188,6 +200,8 @@ fun FeedRoute(
             editSeries = actions.editRecurring,
             toggleExpanded = plannedViewModel::toggleExpanded,
         ),
+        header = header,
+        barActions = barActions?.let { { it(report) } },
     )
 }
 
@@ -203,7 +217,6 @@ fun FeedScreen(
     snackbar: SnackbarHostState,
     actions: FeedActions,
     onQueryChange: (String) -> Unit,
-    onPreset: (PeriodPreset, org.andrewdev.webwallet.core.model.Period) -> Unit,
     onFilters: (FeedFilters) -> Unit,
     onResetFilters: () -> Unit,
     onRefresh: () -> Unit,
@@ -215,11 +228,12 @@ fun FeedScreen(
     filterOptions: FilterOptions,
     planned: PlannedUiState? = null,
     plannedActions: PlannedActions? = null,
+    header: (@Composable () -> Unit)? = null,
+    barActions: (@Composable () -> Unit)? = null,
 ) {
     var searching by rememberSaveable { mutableStateOf(query.isNotEmpty()) }
     var menu by remember { mutableStateOf(false) }
     var showFilters by remember { mutableStateOf(false) }
-    var showPeriod by remember { mutableStateOf(false) }
     var categorizing by remember { mutableStateOf<Transaction?>(null) }
     var deleting by remember { mutableStateOf<Long?>(null) }
     Scaffold(
@@ -246,7 +260,7 @@ fun FeedScreen(
                         }
                         IconButton(onClick = { showFilters = true }) {
                             BadgedBox(
-                                badge = { if (filters.activeCount > 0) Badge { Text(filters.activeCount.toString()) } },
+                                badge = { if (filters.badgeCount > 0) Badge { Text(filters.badgeCount.toString()) } },
                             ) {
                                 Icon(
                                     Lucide.ListFilter,
@@ -254,6 +268,7 @@ fun FeedScreen(
                                 )
                             }
                         }
+                        barActions?.invoke()
                         if (!scoped) {
                             IconButton(onClick = { menu = true }) {
                                 Icon(
@@ -266,22 +281,16 @@ fun FeedScreen(
                 )
             }
         },
+        floatingActionButton = {
+            if (header != null) {
+                FloatingActionButton(onClick = actions.newTransaction) {
+                    Icon(Lucide.Plus, contentDescription = stringResource(R.string.feature_transactions_add))
+                }
+            }
+        },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
-            PeriodChips(
-                filters.preset,
-                onPick = { preset ->
-                    if (preset == PeriodPreset.CUSTOM) {
-                        showPeriod = true
-                    } else {
-                        onPreset(
-                            preset,
-                            filters.custom,
-                        )
-                    }
-                },
-            )
             when (state) {
                 FeedUiState.Loading -> SkeletonList(rows = 6)
                 is FeedUiState.Error -> ErrorState(state.error, onRetry = onRefresh)
@@ -293,6 +302,7 @@ fun FeedScreen(
                     FeedList(
                         state = state,
                         query = query,
+                        filtered = filters.badgeCount > 0,
                         actions = actions,
                         onRefresh = onRefresh,
                         onLoadMore = onLoadMore,
@@ -302,6 +312,7 @@ fun FeedScreen(
                         onDismissPair = onDismissPair,
                         planned = planned?.takeIf { !it.isEmpty },
                         plannedActions = plannedActions,
+                        header = header,
                     )
                 }
             }
@@ -321,16 +332,6 @@ fun FeedScreen(
                 showFilters = false
             },
             onDismiss = { showFilters = false },
-        )
-    }
-    if (showPeriod) {
-        CustomPeriodDialog(
-            filters.custom,
-            onPick = {
-                onPreset(PeriodPreset.CUSTOM, it)
-                showPeriod = false
-            },
-            onDismiss = { showPeriod = false },
         )
     }
     if (menu) {
@@ -463,6 +464,7 @@ fun presetName(preset: PeriodPreset): String = stringResource(
 private fun FeedList(
     state: FeedUiState.Content,
     query: String,
+    filtered: Boolean,
     actions: FeedActions,
     onRefresh: () -> Unit,
     onLoadMore: () -> Unit,
@@ -472,6 +474,7 @@ private fun FeedList(
     onDismissPair: (TransferPair) -> Unit,
     planned: PlannedUiState? = null,
     plannedActions: PlannedActions? = null,
+    header: (@Composable () -> Unit)? = null,
 ) {
     val listState = rememberLazyListState()
     val nearEnd by remember {
@@ -485,6 +488,7 @@ private fun FeedList(
     }
     if (state.isEmpty) {
         Column(modifier = Modifier.fillMaxSize()) {
+            header?.invoke()
             if (state.stale) StaleBanner(state.fetchedAt, state.offline, onRefresh)
             if (planned != null && plannedActions != null) PlannedGroup(planned, plannedActions)
             if (query.isNotBlank()) {
@@ -492,7 +496,13 @@ private fun FeedList(
             } else {
                 EmptyState(
                     title = stringResource(R.string.feature_transactions_empty_title),
-                    body = stringResource(R.string.feature_transactions_empty_text),
+                    body = stringResource(
+                        if (filtered) {
+                            R.string.feature_transactions_empty_text
+                        } else {
+                            R.string.feature_transactions_empty_first
+                        },
+                    ),
                     action = stringResource(R.string.feature_transactions_add),
                     onAction = actions.newTransaction,
                 )
@@ -501,6 +511,7 @@ private fun FeedList(
         return
     }
     LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+        if (header != null) item(key = "header") { header() }
         if (state.stale) item { StaleBanner(state.fetchedAt, state.offline, onRefresh) }
         if (planned != null && plannedActions != null) item(key = "planned") { PlannedGroup(planned, plannedActions) }
         state.days.forEach { day ->
@@ -549,32 +560,27 @@ private const val LOAD_MORE_AHEAD = 8
 @Composable
 private fun DayHeader(day: DayGroup) {
     val f = formatters
-    Row(
+    // Where the totals of the day leave the date too little room ("Сьогод / ні" at large text), they go under it
+    HeadingWithAmounts(
+        heading = {
+            Text(
+                f.date.dayHeader(
+                    day.date,
+                    f.today,
+                    stringResource(R.string.feature_transactions_today),
+                    stringResource(R.string.feature_transactions_yesterday),
+                ),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.sectionHeading(),
+            )
+        },
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            f.date.dayHeader(
-                day.date,
-                f.today,
-                stringResource(R.string.feature_transactions_today),
-                stringResource(R.string.feature_transactions_yesterday),
-            ),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f).sectionHeading(),
-        )
         day.totals.forEach { (currency, amount) ->
-            Amount(
-                amount,
-                currency,
-                style = WwTheme.type.amountS,
-                tone = AmountTone.BySign,
-                signed = true,
-                modifier = Modifier.padding(start = Spacing.sm),
-            )
+            Amount(amount, currency, style = WwTheme.type.amountS, tone = AmountTone.BySign, signed = true)
         }
     }
 }
@@ -626,6 +632,7 @@ fun TransactionRow(
                 else -> CategoryIcon(row.category)
             }
         }
+        val stacked = rowStacks()
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 rowTitle(row),
@@ -661,26 +668,33 @@ fun TransactionRow(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+            if (stacked) StackedAmounts { TransactionAmounts(transaction) }
         }
-        Column(horizontalAlignment = Alignment.End) {
-            Amount(
-                transaction.signedAmount,
-                transaction.currency.code,
-                tone = AmountTone.ByType(transaction.type),
-                signed = !transaction.isTransfer,
-            )
-            val toAmount = transaction.toAmount
-            val toCurrency = transaction.toCurrency
-            val foreign = toAmount != null && toCurrency != null && toCurrency != transaction.currency
-            if (transaction.isTransfer && foreign) {
-                Amount(
-                    toAmount,
-                    toCurrency.code,
-                    style = WwTheme.type.amountS,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+        if (!stacked) {
+            Column(horizontalAlignment = Alignment.End) { TransactionAmounts(transaction) }
         }
+    }
+}
+
+/** The signed amount, and for a transfer between currencies also what arrived. */
+@Composable
+private fun TransactionAmounts(transaction: Transaction) {
+    Amount(
+        transaction.signedAmount,
+        transaction.currency.code,
+        tone = AmountTone.ByType(transaction.type),
+        signed = !transaction.isTransfer,
+    )
+    val toAmount = transaction.toAmount
+    val toCurrency = transaction.toCurrency
+    val foreign = toAmount != null && toCurrency != null && toCurrency != transaction.currency
+    if (transaction.isTransfer && foreign) {
+        Amount(
+            toAmount,
+            toCurrency.code,
+            style = WwTheme.type.amountS,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

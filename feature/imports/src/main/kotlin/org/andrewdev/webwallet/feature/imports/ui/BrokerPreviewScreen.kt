@@ -19,7 +19,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -41,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.andrewdev.webwallet.core.designsystem.component.WwFilterChip
 import org.andrewdev.webwallet.core.designsystem.theme.Spacing
 import org.andrewdev.webwallet.core.designsystem.theme.WwTheme
 import org.andrewdev.webwallet.core.model.BrokerOperation
@@ -266,7 +266,7 @@ private fun BrokerFilters(state: BrokerUiState, viewModel: BrokerPreviewViewMode
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             BrokerFilter.entries.forEach { filter ->
-                FilterChip(
+                WwFilterChip(
                     selected = state.filter == filter,
                     onClick = { viewModel.setFilter(filter) },
                     label = { Text(filterName(filter)) },

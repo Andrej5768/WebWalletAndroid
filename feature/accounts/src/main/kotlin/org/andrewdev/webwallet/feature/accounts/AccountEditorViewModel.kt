@@ -17,7 +17,6 @@ import org.andrewdev.webwallet.core.model.Account
 import org.andrewdev.webwallet.core.model.AccountType
 import org.andrewdev.webwallet.core.network.ApiError
 import org.andrewdev.webwallet.core.network.ApiResult
-import org.andrewdev.webwallet.core.network.ErrorCode
 import java.math.BigDecimal
 import java.util.UUID
 import javax.inject.Inject
@@ -41,8 +40,6 @@ data class AccountEditorUiState(
     val error: ApiError? = null,
     val fieldErrors: Map<String, String> = emptyMap(),
     val validated: Boolean = false,
-    /** RESOURCE_IN_USE on delete: the account has transactions. */
-    val deleteBlocked: Boolean = false,
     val dirty: Boolean = false,
 ) {
     val isNew: Boolean get() = editing == null
@@ -108,8 +105,6 @@ class AccountEditorViewModel @Inject constructor(
 
     fun onInBudgetChange(value: Boolean) = state.update { it.copy(inBudget = value, dirty = true) }
 
-    fun onArchivedChange(value: Boolean) = state.update { it.copy(archived = value, dirty = true) }
-
     fun save(onSaved: () -> Unit) {
         val current = state.value.copy(validated = true)
         state.value = current
@@ -136,26 +131,6 @@ class AccountEditorViewModel @Inject constructor(
                         error = result.error,
                         fieldErrors = (result.error as? ApiError.Problem)?.fieldErrors.orEmpty(),
                     )
-                }
-            }
-        }
-    }
-
-    fun delete(onDeleted: () -> Unit) {
-        val id = state.value.editing?.id ?: return
-        state.update { it.copy(saving = true, error = null, deleteBlocked = false) }
-        viewModelScope.launch {
-            when (val result = accounts.delete(id)) {
-                is ApiResult.Ok -> onDeleted()
-                is ApiResult.Err -> {
-                    val blocked = (result.error as? ApiError.Problem)?.code == ErrorCode.RESOURCE_IN_USE
-                    state.update {
-                        it.copy(
-                            saving = false,
-                            error = result.error.takeIf { !blocked },
-                            deleteBlocked = blocked,
-                        )
-                    }
                 }
             }
         }

@@ -31,9 +31,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -67,6 +69,7 @@ import org.andrewdev.webwallet.core.ui.WarnCard
 import org.andrewdev.webwallet.core.ui.WwCard
 import org.andrewdev.webwallet.core.ui.formatters
 import org.andrewdev.webwallet.core.ui.rememberErrorReporter
+import org.andrewdev.webwallet.core.ui.rememberSharedTextSize
 import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.budget.BudgetModel
 import org.andrewdev.webwallet.feature.budget.BudgetUiState
@@ -294,11 +297,15 @@ private fun BudgetContent(
         }
         if (state.overspent.isNotEmpty()) {
             item {
-                val names = state.overspent.joinToString(
-                    ", ",
-                ) { "${it.name} ${f.money.format(it.available, currency)}" }
+                // Which envelopes and by how much is on their red rows below
+                val total = state.overspent.fold(BigDecimal.ZERO) { sum, envelope -> sum + envelope.available }
                 WarnCard(
-                    text = stringResource(R.string.feature_budget_overspent, names),
+                    text = pluralStringResource(
+                        R.plurals.feature_budget_overspent,
+                        state.overspent.size,
+                        state.overspent.size,
+                        f.money.format(total, currency),
+                    ),
                     action = stringResource(R.string.feature_budget_cover),
                     onAction = { onCover(state.overspent.first()) },
                 )
@@ -375,6 +382,7 @@ private fun FiguresCard(data: BudgetMonth) {
         -1 -> stringResource(R.string.feature_budget_moved_in, money.format(movedOut.negate(), currency))
         else -> null
     }
+    val sizes = rememberSharedTextSize()
     WwCard {
         Row(modifier = Modifier.fillMaxWidth()) {
             Figure(
@@ -382,18 +390,18 @@ private fun FiguresCard(data: BudgetMonth) {
                 modifier = Modifier.weight(1f),
                 note = incomeNote,
             ) {
-                Amount(data.income, currency, animated = true)
+                Amount(data.income, currency, animated = true, sizes = sizes)
             }
             Figure(label = stringResource(R.string.feature_budget_assigned), modifier = Modifier.weight(1f)) {
-                Amount(data.assigned, currency, animated = true)
+                Amount(data.assigned, currency, animated = true, sizes = sizes)
             }
         }
         Row(modifier = Modifier.fillMaxWidth()) {
             Figure(label = stringResource(R.string.feature_budget_spent), modifier = Modifier.weight(1f)) {
-                Amount(data.activity.negate(), currency, animated = true)
+                Amount(data.activity.negate(), currency, animated = true, sizes = sizes)
             }
             Figure(label = stringResource(R.string.feature_budget_available), modifier = Modifier.weight(1f)) {
-                Amount(data.available, currency, tone = AmountTone.BySign, animated = true)
+                Amount(data.available, currency, tone = AmountTone.BySign, animated = true, sizes = sizes)
             }
         }
     }
@@ -451,6 +459,7 @@ private fun EnvelopeCard(
                             fontWeight = FontWeight.Medium,
                             modifier = Modifier.weight(1f, fill = false),
                             maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                         if (envelope.carryOver) {
                             Spacer(Modifier.width(Spacing.xs))

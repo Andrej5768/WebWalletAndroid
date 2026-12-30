@@ -10,6 +10,7 @@
     <string name="feature_transactions_yesterday">Yesterday</string>
     <string name="feature_transactions_empty_title">No transactions</string>
     <string name="feature_transactions_empty_text">Change the period or the filters, or add a transaction.</string>
+    <string name="feature_transactions_empty_first">Add your first transaction.</string>
     <string name="feature_transactions_search_empty">Nothing found for “%1$s”</string>
     <string name="feature_transactions_add">Add transaction</string>
     <plurals name="feature_transactions_count">
@@ -34,9 +35,10 @@
     <string name="feature_transactions_presets_quarter">3 months</string>
     <string name="feature_transactions_presets_year">This year</string>
     <string name="feature_transactions_presets_twelve_months">12 months</string>
-    <string name="feature_transactions_presets_all">All</string>
+    <string name="feature_transactions_presets_all">All time</string>
     <string name="feature_transactions_presets_custom">Custom period</string>
 
+    <string name="feature_transactions_filters_period">Period</string>
     <string name="feature_transactions_filters_account">Account</string>
     <string name="feature_transactions_filters_all_accounts">All accounts</string>
     <string name="feature_transactions_filters_category">Category</string>

@@ -22,7 +22,10 @@
     <string name="feature_budget_spent">Spent</string>
     <string name="feature_budget_available">Left</string>
     <string name="feature_budget_unconverted">No rate: %1$s. These amounts are not counted.</string>
-    <string name="feature_budget_overspent">Overspent: %1$s. Raise the plan or move some from another category.</string>
+    <plurals name="feature_budget_overspent">
+        <item quantity="one">Overspent in %1$d category: %2$s</item>
+        <item quantity="other">Overspent in %1$d categories: %2$s</item>
+    </plurals>
     <string name="feature_budget_cover">Cover</string>
     <string name="feature_budget_ahead">Ahead of pace by %1$d%%</string>
     <string name="feature_budget_progress">%1$s spent of %2$s</string>

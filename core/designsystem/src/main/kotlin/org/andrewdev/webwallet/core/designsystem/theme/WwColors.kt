@@ -37,7 +37,7 @@ internal val DarkWwColors = WwColors(
     warnBg = Color(0xFF3D3324),
     warnBorder = Color(0xFFEEA94A),
     warnText = Color(0xFFF2C27D),
-    faint = Color(0xFF959595),
+    faint = Color(0xFF9E9E9E),
     accentText = Color(0xFF7AAEF2),
     chartGrid = Color(0xFF45484A),
 )
