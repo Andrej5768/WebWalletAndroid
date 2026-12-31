@@ -723,11 +723,18 @@ fun TransactionRow(
                 val details = rowSubtitle(row, ownAccountId)
                 val style = MaterialTheme.typography.bodySmall
                 val color = MaterialTheme.colorScheme.onSurfaceVariant
-                if (details.size > 1) {
-                    TwoSidedText(details.first(), details.drop(1).joinToString(" · "), " · ", style, color = color)
+                if (details.second != null) {
+                    TwoSidedText(
+                        first = details.first,
+                        second = details.second.orEmpty(),
+                        separator = " · ",
+                        style = style,
+                        color = color,
+                        tail = details.third,
+                    )
                 } else {
                     Text(
-                        details.firstOrNull().orEmpty(),
+                        details.first,
                         style = style,
                         color = color,
                         maxLines = 1,
@@ -824,7 +831,7 @@ private fun rowTitle(row: FeedRow, ownAccountId: Long?): String {
 
 @Composable
 @Suppress("CyclomaticComplexMethod")
-private fun rowSubtitle(row: FeedRow, ownAccountId: Long?): List<String> {
+private fun rowSubtitle(row: FeedRow, ownAccountId: Long?): Triple<String, String?, String?> {
     val t = row.transaction
     val f = formatters
     val parts = mutableListOf<String>()
@@ -845,10 +852,15 @@ private fun rowSubtitle(row: FeedRow, ownAccountId: Long?): List<String> {
         // Also without a payee: the "?" tile alone does not say what is missing
         row.category == null -> parts += stringResource(R.string.feature_transactions_uncategorized)
     }
-    if (!t.isTransfer && t.accountId != ownAccountId) row.account?.let { parts += it.name }
-    if (row.tags.isNotEmpty()) parts += row.tags.joinToString(" ") { "#" + it.name }
-    t.comment?.takeIf { it.isNotBlank() }?.let { parts += it }
-    return parts
+    val account = row.account?.name?.takeIf { !t.isTransfer && t.accountId != ownAccountId }
+    val extras = listOfNotNull(
+        row.tags.takeIf { it.isNotEmpty() }?.joinToString(" ") { "#" + it.name },
+        t.comment?.takeIf { it.isNotBlank() },
+    ).joinToString(" · ").ifEmpty { null }
+    // What it is, where it happened, and what may follow them. Without an account (a transfer, the screen of an
+    // account) the tags and the note are the second side themselves
+    val what = parts.joinToString(" · ")
+    return if (account != null) Triple(what, account, extras) else Triple(what, extras, null)
 }
 
 /** "Looks like a transfer to …" under an expense the backend paired with an income (docs/04 §6.1). */
