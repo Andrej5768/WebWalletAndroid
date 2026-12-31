@@ -5,7 +5,10 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
-/** The web brand on Material 3 (docs/05 §1.1): cobalt accent, Darcula-like dark theme, flat surfaces. */
+/**
+ * The web brand on Material 3 (docs/05 §1.1): cobalt accent, flat surfaces. The dark theme is near-black with
+ * neutral steps for cards and raised surfaces (the owner found the Darcula grays too gray, 2026-12-31).
+ */
 internal val LightColorScheme: ColorScheme = lightColorScheme(
     primary = Color(0xFF0D52A8),
     onPrimary = Color(0xFFFFFFFF),
@@ -47,8 +50,8 @@ internal val DarkColorScheme: ColorScheme = darkColorScheme(
     primaryContainer = Color(0xFF1E3A5F),
     onPrimaryContainer = Color(0xFFC5DBF7),
     secondary = Color(0xFFABABAB),
-    onSecondary = Color(0xFF2B2B2B),
-    secondaryContainer = Color(0xFF3C3F41),
+    onSecondary = Color(0xFF0E0E10),
+    secondaryContainer = Color(0xFF222326),
     onSecondaryContainer = Color(0xFFE6E6E6),
     tertiary = Color(0xFF6CC48A),
     onTertiary = Color(0xFF07301A),
@@ -56,21 +59,21 @@ internal val DarkColorScheme: ColorScheme = darkColorScheme(
     onError = Color(0xFF3B0A08),
     errorContainer = Color(0xFF4A2A28),
     onErrorContainer = Color(0xFFF7C5C2),
-    background = Color(0xFF2B2B2B),
+    background = Color(0xFF0E0E10),
     onBackground = Color(0xFFE6E6E6),
-    surface = Color(0xFF313335),
+    surface = Color(0xFF18191B),
     onSurface = Color(0xFFE6E6E6),
-    surfaceVariant = Color(0xFF3C3F41),
+    surfaceVariant = Color(0xFF222326),
     onSurfaceVariant = Color(0xFFABABAB),
-    surfaceContainerLowest = Color(0xFF2B2B2B),
-    surfaceContainerLow = Color(0xFF2E2F31),
-    surfaceContainer = Color(0xFF313335),
-    surfaceContainerHigh = Color(0xFF3C3F41),
-    surfaceContainerHighest = Color(0xFF45484A),
-    outline = Color(0xFF5A5D60),
-    outlineVariant = Color(0xFF45484A),
+    surfaceContainerLowest = Color(0xFF0E0E10),
+    surfaceContainerLow = Color(0xFF121214),
+    surfaceContainer = Color(0xFF18191B),
+    surfaceContainerHigh = Color(0xFF222326),
+    surfaceContainerHighest = Color(0xFF2B2D30),
+    outline = Color(0xFF45474C),
+    outlineVariant = Color(0xFF2B2D30),
     inverseSurface = Color(0xFFFAFAFA),
     inverseOnSurface = Color(0xFF18181B),
     scrim = Color(0xFF000000),
-    surfaceTint = Color(0xFF313335),
+    surfaceTint = Color(0xFF18191B),
 )

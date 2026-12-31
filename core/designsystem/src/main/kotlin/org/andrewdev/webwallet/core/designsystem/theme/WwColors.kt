@@ -34,12 +34,12 @@ internal val DarkWwColors = WwColors(
     income = Color(0xFF6CC48A),
     expense = Color(0xFFF0716B),
     transfer = Color(0xFFABABAB),
-    warnBg = Color(0xFF3D3324),
+    warnBg = Color(0xFF2A2212),
     warnBorder = Color(0xFFEEA94A),
     warnText = Color(0xFFF2C27D),
     faint = Color(0xFF9E9E9E),
     accentText = Color(0xFF7AAEF2),
-    chartGrid = Color(0xFF45484A),
+    chartGrid = Color(0xFF2B2D30),
 )
 
 val LocalWwColors = staticCompositionLocalOf { LightWwColors }
