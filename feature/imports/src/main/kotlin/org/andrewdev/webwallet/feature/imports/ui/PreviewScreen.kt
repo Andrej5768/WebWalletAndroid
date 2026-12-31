@@ -305,8 +305,9 @@ private fun FilterBar(state: PreviewUiState, onFilter: (PreviewFilter) -> Unit) 
                 PreviewFilter.EXCLUDED -> state.edits.excludedCount.toLong()
                 PreviewFilter.DUPLICATES -> state.duplicates
             }
-            // Nothing is left out until the user does it, so the chip comes with the first excluded row
-            if (filter == PreviewFilter.EXCLUDED && count == 0L && state.filter != filter) return@forEach
+            // A chip that would show nothing is not drawn: no duplicates in the file, nothing left out yet
+            val optional = filter == PreviewFilter.EXCLUDED || filter == PreviewFilter.DUPLICATES
+            if (optional && count == 0L && state.filter != filter) return@forEach
             WwFilterChip(
                 selected = state.filter == filter,
                 onClick = { onFilter(filter) },
@@ -349,12 +350,9 @@ private fun PreviewList(
             PreviewRow(
                 operation = operation,
                 edit = edit,
-                // A category the import will create is marked, as a new account is
-                category = if (name != null && edit.categoryId == null) {
-                    stringResource(R.string.feature_imports_category_new, name)
-                } else {
-                    name
-                },
+                category = name,
+                // A category the import will create is marked
+                categoryNew = name != null && edit.categoryId == null,
                 selection = if (state.selecting) operation.key in state.selected else null,
                 onClick = { if (state.selecting) onSelect(operation.key) else onDetails(operation.key) },
                 onLongClick = { onSelect(operation.key) },

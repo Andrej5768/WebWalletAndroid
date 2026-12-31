@@ -147,6 +147,8 @@ private fun PlannedRowItem(row: PlannedRow, state: PlannedUiState, onClick: () -
     val days = ChronoUnit.DAYS.between(state.today, occurrence.date).toInt()
     val due = when {
         days == 0 -> stringResource(R.string.feature_transactions_planned_today)
+        days == 1 -> stringResource(R.string.feature_transactions_planned_tomorrow)
+        days == -1 -> stringResource(R.string.feature_transactions_planned_yesterday)
         days > 0 -> pluralStringResource(R.plurals.feature_transactions_planned_in_days, days, days)
         else -> pluralStringResource(R.plurals.feature_transactions_planned_days_ago, -days, -days)
     }

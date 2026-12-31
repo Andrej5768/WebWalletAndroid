@@ -128,7 +128,7 @@
     <string name="feature_imports_transfer_required">Choose the account</string>
     <string name="feature_imports_uncategorized">No category</string>
     <string name="feature_imports_new_category">Will be created: %1$s</string>
-    <string name="feature_imports_category_new">%1$s (new)</string>
+    <string name="feature_imports_category_new">(new)</string>
     <string name="feature_imports_no_payee">No payee</string>
     <string name="feature_imports_search">Search</string>
     <string name="feature_imports_remember_rule">Always use “%1$s” for “%2$s”</string>

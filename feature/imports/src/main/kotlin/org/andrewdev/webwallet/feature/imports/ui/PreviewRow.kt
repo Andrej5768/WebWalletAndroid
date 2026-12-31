@@ -61,6 +61,7 @@ internal fun PreviewRow(
     operation: ImportOperation,
     edit: RowEdit,
     category: String?,
+    categoryNew: Boolean,
     selection: Boolean?,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
@@ -114,7 +115,8 @@ internal fun PreviewRow(
             }
             val details = @Composable { modifier: Modifier ->
                 Text(
-                    whenAndWhere(operation),
+                    // That an account is new stays for the sheet: here it stood on every row of a first import
+                    whenAndWhere(operation, markCreated = false),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -126,6 +128,7 @@ internal fun PreviewRow(
                 if (mark == RowMark.CATEGORY) {
                     CategoryPill(
                         text = category ?: stringResource(R.string.feature_imports_uncategorized),
+                        note = if (categoryNew) stringResource(R.string.feature_imports_category_new) else null,
                         warn = PreviewEdits.isUncategorized(operation, edit),
                         // While rows are being selected a tap anywhere in the row marks it.
                         enabled = edit.include && selection == null,
@@ -184,11 +187,11 @@ internal fun operationTitle(operation: ImportOperation): String = when {
 
 /** "30 лист. · Картка (новий) → Готівка". */
 @Composable
-internal fun whenAndWhere(operation: ImportOperation): String {
+internal fun whenAndWhere(operation: ImportOperation, markCreated: Boolean = true): String {
     val created = stringResource(R.string.feature_imports_new_account)
     val target = operation.toAccount?.takeIf { !namedByTarget(operation) }
     val account = operation.account.name +
-        (if (operation.account.created) " ($created)" else "") +
+        (if (operation.account.created && markCreated) " ($created)" else "") +
         (target?.let { " → ${it.name}" } ?: "")
     return formatters.date.dayMonth(operation.date) + " · " + account
 }
@@ -200,6 +203,7 @@ internal fun whenAndWhere(operation: ImportOperation): String {
 @Composable
 private fun CategoryPill(
     text: String,
+    note: String?,
     warn: Boolean,
     enabled: Boolean,
     opens: Boolean,
@@ -236,6 +240,10 @@ private fun CategoryPill(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
             )
+            // Its own text: a long name is cut before the mark, not together with it
+            if (note != null) {
+                Text(" $note", style = MaterialTheme.typography.labelLarge, color = content, maxLines = 1)
+            }
             if (opens) {
                 Icon(
                     Lucide.ChevronDown,
@@ -313,6 +321,7 @@ private fun PreviewRowsPreview() {
                     operation = operation,
                     edit = if (index == 1) edit.copy(include = false) else edit,
                     category = category,
+                    categoryNew = false,
                     selection = null,
                     onClick = {},
                     onLongClick = {},

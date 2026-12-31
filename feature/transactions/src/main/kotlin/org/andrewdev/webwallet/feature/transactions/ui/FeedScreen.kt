@@ -95,6 +95,7 @@ import org.andrewdev.webwallet.core.ui.MenuItem
 import org.andrewdev.webwallet.core.ui.SkeletonList
 import org.andrewdev.webwallet.core.ui.StackedAmounts
 import org.andrewdev.webwallet.core.ui.StaleBanner
+import org.andrewdev.webwallet.core.ui.TwoSidedText
 import org.andrewdev.webwallet.core.ui.WarnCard
 import org.andrewdev.webwallet.core.ui.autoFocusOnce
 import org.andrewdev.webwallet.core.ui.formatters
@@ -717,13 +718,22 @@ fun TransactionRow(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Text(
-                    rowSubtitle(row, ownAccountId),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                // What the operation is and where it happened are cut apart: a long category must not push the
+                // account out of the line. Tags and the note are its end and go first
+                val details = rowSubtitle(row, ownAccountId)
+                val style = MaterialTheme.typography.bodySmall
+                val color = MaterialTheme.colorScheme.onSurfaceVariant
+                if (details.size > 1) {
+                    TwoSidedText(details.first(), details.drop(1).joinToString(" · "), " · ", style, color = color)
+                } else {
+                    Text(
+                        details.firstOrNull().orEmpty(),
+                        style = style,
+                        color = color,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
             if (stacked) StackedAmounts { TransactionAmounts(transaction, ownAccountId) }
         }
@@ -746,17 +756,7 @@ private fun RowTitle(row: FeedRow, ownAccountId: Long?) {
         Text(rowTitle(row, ownAccountId), style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
         return
     }
-    Row {
-        listOf(row.account?.name.orEmpty(), " → ", row.toAccount?.name.orEmpty()).forEachIndexed { index, part ->
-            Text(
-                part,
-                style = style,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = if (index == 1) Modifier else Modifier.weight(1f, fill = false),
-            )
-        }
-    }
+    TwoSidedText(row.account?.name.orEmpty(), row.toAccount?.name.orEmpty(), separator = " → ", style = style)
 }
 
 /**
@@ -824,7 +824,7 @@ private fun rowTitle(row: FeedRow, ownAccountId: Long?): String {
 
 @Composable
 @Suppress("CyclomaticComplexMethod")
-private fun rowSubtitle(row: FeedRow, ownAccountId: Long?): String {
+private fun rowSubtitle(row: FeedRow, ownAccountId: Long?): List<String> {
     val t = row.transaction
     val f = formatters
     val parts = mutableListOf<String>()
@@ -848,7 +848,7 @@ private fun rowSubtitle(row: FeedRow, ownAccountId: Long?): String {
     if (!t.isTransfer && t.accountId != ownAccountId) row.account?.let { parts += it.name }
     if (row.tags.isNotEmpty()) parts += row.tags.joinToString(" ") { "#" + it.name }
     t.comment?.takeIf { it.isNotBlank() }?.let { parts += it }
-    return parts.joinToString(" · ")
+    return parts
 }
 
 /** "Looks like a transfer to …" under an expense the backend paired with an income (docs/04 §6.1). */

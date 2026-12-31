@@ -146,6 +146,8 @@
     </plurals>
     <string name="feature_transactions_planned_less">Згорнути до найближчих</string>
     <string name="feature_transactions_planned_today">сьогодні</string>
+    <string name="feature_transactions_planned_tomorrow">завтра</string>
+    <string name="feature_transactions_planned_yesterday">вчора</string>
     <plurals name="feature_transactions_planned_in_days">
         <item quantity="one">через %d день</item>
         <item quantity="few">через %d дні</item>

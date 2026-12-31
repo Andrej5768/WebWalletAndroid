@@ -188,6 +188,7 @@ private fun PairAndCategory(
                 text = stringResource(R.string.feature_imports_remember_rule, category.orEmpty(), payee),
                 checked = edit.rememberRule,
                 onCheckedChange = { on -> onChange { it.copy(rememberRule = on) } },
+                style = MaterialTheme.typography.bodyMedium,
             )
         }
     }
