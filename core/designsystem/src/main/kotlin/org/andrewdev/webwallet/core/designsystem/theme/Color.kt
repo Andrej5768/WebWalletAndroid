@@ -66,7 +66,8 @@ internal val DarkColorScheme: ColorScheme = darkColorScheme(
     surfaceVariant = Color(0xFF222326),
     onSurfaceVariant = Color(0xFFABABAB),
     surfaceContainerLowest = Color(0xFF0E0E10),
-    surfaceContainerLow = Color(0xFF121214),
+    // What a bottom sheet stands on: the tone of a card, so the rows of a list inside it are not a second tone
+    surfaceContainerLow = Color(0xFF18191B),
     surfaceContainer = Color(0xFF18191B),
     surfaceContainerHigh = Color(0xFF222326),
     surfaceContainerHighest = Color(0xFF2B2D30),
