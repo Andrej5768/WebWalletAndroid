@@ -317,7 +317,8 @@ object HeavyData {
             categoriesCreated = 1,
             payeesCreated = 4,
             budgetsImported = 0,
-            warnings = listOf("Дві операції схожі на вже внесені вручну: перевірте дублікати перед імпортом"),
+            // As the backend words it: its warnings are not translated yet
+            warnings = listOf("The closing balance differs from the statement header"),
         ),
         operations = importOperations,
         page = 0,

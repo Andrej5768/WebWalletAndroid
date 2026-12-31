@@ -11,6 +11,7 @@
     <string name="feature_accounts_monobank_error">Monobank: не вдалося оновити</string>
     <string name="feature_accounts_sync_now">Синхронізувати зараз</string>
     <string name="feature_accounts_limit">Ліміт %1$s</string>
+    <string name="feature_accounts_credit_available">доступно %1$s\u00A0з\u00A0%2$s</string>
     <string name="feature_accounts_without_rate">Для частини валют немає курсу, тому сума неповна.</string>
     <string name="feature_accounts_empty_title">Рахунків ще немає</string>
     <string name="feature_accounts_empty_text">Додайте рахунок вручну або підключіть Monobank на сайті в «Імпорті».</string>
@@ -23,10 +24,11 @@
     <string name="feature_accounts_linked">%1$s · Monobank</string>
     <string name="feature_accounts_not_in_budget">Поза бюджетом</string>
     <string name="feature_accounts_menu_budget_off">Не враховувати в бюджеті</string>
-    <string name="feature_accounts_sync_manual">Ручний рахунок</string>
+    <string name="feature_accounts_sync_manual">Не підключено до банку</string>
     <string name="feature_accounts_sync_on">Синхронізується з Monobank</string>
     <string name="feature_accounts_sync_updated">Синхронізується з Monobank · оновлено %1$s</string>
-    <string name="feature_accounts_sync_differs">Синхронізується з Monobank · розбіжність %1$s</string>
+    <string name="feature_accounts_sync_bank_more">Синхронізується з Monobank · на\u00A0%1$s більше в\u00A0банку</string>
+    <string name="feature_accounts_sync_bank_less">Синхронізується з Monobank · на\u00A0%1$s менше в\u00A0банку</string>
     <string name="feature_accounts_sync_failed">Monobank: не вдалося оновити · востаннє %1$s</string>
     <string name="feature_accounts_sync_open">Відкрити імпорт</string>
 
@@ -75,7 +77,9 @@
     <string name="feature_accounts_form_delete">Видалити рахунок</string>
     <string name="feature_accounts_form_delete_title">Видалити рахунок «%1$s»?</string>
     <string name="feature_accounts_form_delete_text">Рахунок можна видалити, лише поки на ньому немає операцій. Інакше зробіть його архівним.</string>
-    <string name="feature_accounts_form_delete_blocked">На рахунку є операції. Зробіть його архівним.</string>
+    <string name="feature_accounts_form_delete_blocked">Не можна видалити рахунок</string>
+    <string name="feature_accounts_form_delete_blocked_text">На ньому є операції. Зробіть його архівним: він зникне зі списків, а операції залишаться.</string>
+    <string name="feature_accounts_form_delete_blocked_archived">На ньому є операції. Він уже в архіві, тому в списках його немає.</string>
     <string name="feature_accounts_form_discard_title">Відкинути зміни?</string>
     <string name="feature_accounts_form_discard">Відкинути</string>
     <string name="feature_accounts_form_search_currency">Пошук валюти</string>

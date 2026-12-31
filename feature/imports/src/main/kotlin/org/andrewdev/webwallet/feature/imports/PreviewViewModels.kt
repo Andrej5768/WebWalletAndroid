@@ -33,7 +33,8 @@ private const val HTTP_NOT_FOUND = 404
 /** The preview is gone on the server (an hour passed) or with the process (the broker's). */
 private fun ApiError.isExpired() = this is ApiError.Problem && (status == HTTP_NOT_FOUND || code == ErrorCode.NOT_FOUND)
 
-enum class PreviewFilter { ALL, UNCATEGORIZED, DUPLICATES }
+/** [UNCATEGORIZED] and [EXCLUDED] show what the import button counts: the rows it takes and the rows it leaves. */
+enum class PreviewFilter { ALL, UNCATEGORIZED, EXCLUDED, DUPLICATES }
 
 data class PreviewUiState(
     val loading: Boolean = true,
@@ -66,8 +67,10 @@ data class PreviewUiState(
             when (filter) {
                 PreviewFilter.ALL -> true
                 PreviewFilter.DUPLICATES -> operation.duplicate
-                PreviewFilter.UNCATEGORIZED ->
-                    !operation.duplicate && PreviewEdits.isUncategorized(operation, edits.editOf(operation))
+                PreviewFilter.UNCATEGORIZED -> !operation.duplicate && edits.editOf(operation).let {
+                    it.include && PreviewEdits.isUncategorized(operation, it)
+                }
+                PreviewFilter.EXCLUDED -> !operation.duplicate && !edits.editOf(operation).include
             }
         }
 

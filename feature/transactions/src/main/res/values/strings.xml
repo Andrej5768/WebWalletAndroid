@@ -55,7 +55,7 @@
     <string name="feature_transactions_types_income">Income</string>
     <string name="feature_transactions_types_transfer">Transfers</string>
 
-    <string name="feature_transactions_pair_text">Looks like one transfer %1$s → %2$s</string>
+    <string name="feature_transactions_pair_text">Looks like a transfer to “%1$s”: %2$s</string>
     <string name="feature_transactions_pair_exact">same amount.</string>
     <string name="feature_transactions_pair_less">%1$s less arrived, maybe a fee.</string>
     <string name="feature_transactions_pair_more">%1$s more arrived.</string>

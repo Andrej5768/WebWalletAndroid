@@ -82,9 +82,9 @@ class PreviewEditsTest {
         val none = operation("a")
         val created = operation("b", categoryName = "Groceries")
         val state = PreviewEditState().withOperations(listOf(none, created))
-        assertEquals(1, state.uncategorizedCount)
+        assertEquals(1, state.uncategorizedToImport)
         val categorized = state.update(none) { it.copy(categoryId = 5, categoryChanged = true) }
-        assertEquals(0, categorized.uncategorizedCount)
+        assertEquals(0, categorized.uncategorizedToImport)
     }
 
     @Test
@@ -93,7 +93,7 @@ class PreviewEditsTest {
         val state = PreviewEditState().withOperations(listOf(expense))
             .update(expense) { it.copy(type = TransactionType.TRANSFER) }
         assertEquals(1, state.withoutTransferAccount)
-        assertEquals(0, state.uncategorizedCount)
+        assertEquals(0, state.uncategorizedToImport)
         val done = state.update(expense) { it.copy(transferAccountId = 2) }
         assertEquals(0, done.withoutTransferAccount)
         val request = done.request(emptyMap()).single()
@@ -177,8 +177,8 @@ class PreviewEditsTest {
         val excluded = operation("b")
         val categorized = operation("c", categoryId = 3)
         val state = PreviewEditState().withOperations(listOf(kept, excluded, categorized)).exclude(setOf("b"))
-        assertEquals(2, state.uncategorizedCount)
         assertEquals(1, state.uncategorizedToImport)
+        assertEquals(1, state.excludedCount)
     }
 
     @Test

@@ -95,7 +95,7 @@ internal fun PreviewRow(
             val stacked = rowStacks()
             val title = @Composable { modifier: Modifier ->
                 Text(
-                    operation.payee ?: operation.comment ?: "—",
+                    operationTitle(operation),
                     style = MaterialTheme.typography.bodyLarge,
                     textDecoration = if (edit.include) null else TextDecoration.LineThrough,
                     maxLines = 1,
@@ -129,12 +129,13 @@ internal fun PreviewRow(
                         warn = PreviewEdits.isUncategorized(operation, edit),
                         // While rows are being selected a tap anywhere in the row marks it.
                         enabled = edit.include && selection == null,
+                        opens = selection == null,
                         onClick = onCategory,
                         modifier = modifier,
                         alignment = alignment,
                     )
                 } else {
-                    MarkText(mark, modifier)
+                    MarkText(mark, modifier, alignment)
                 }
             }
             if (stacked) {
@@ -170,22 +171,38 @@ internal fun PreviewRow(
     HorizontalDivider()
 }
 
+/** A transfer nobody named is called by where the money goes; its details then leave that account out. */
+private fun namedByTarget(operation: ImportOperation): Boolean =
+    operation.payee == null && operation.comment == null && operation.toAccount != null
+
+/** Who was paid, else the comment, else where the money went: never a dash. */
+@Composable
+internal fun operationTitle(operation: ImportOperation): String = when {
+    namedByTarget(operation) -> "→ " + operation.toAccount?.name.orEmpty()
+    else -> operation.payee ?: operation.comment ?: stringResource(R.string.feature_imports_no_payee)
+}
+
 /** "30 лист. · Картка (новий) → Готівка". */
 @Composable
 internal fun whenAndWhere(operation: ImportOperation): String {
     val created = stringResource(R.string.feature_imports_new_account)
+    val target = operation.toAccount?.takeIf { !namedByTarget(operation) }
     val account = operation.account.name +
         (if (operation.account.created) " ($created)" else "") +
-        (operation.toAccount?.let { " → ${it.name}" } ?: "")
+        (target?.let { " → ${it.name}" } ?: "")
     return formatters.date.dayMonth(operation.date) + " · " + account
 }
 
-/** The category of a row; the touch target is taller than the pill it draws. */
+/**
+ * The category of a row; the touch target is taller than the pill it draws. Without [opens] the pill is a label:
+ * no chevron, because a tap does something else.
+ */
 @Composable
 private fun CategoryPill(
     text: String,
     warn: Boolean,
     enabled: Boolean,
+    opens: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     alignment: Alignment = Alignment.CenterEnd,
@@ -219,19 +236,26 @@ private fun CategoryPill(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
             )
-            Icon(
-                Lucide.ChevronDown,
-                contentDescription = null,
-                tint = content,
-                modifier = Modifier.padding(start = Spacing.xs).size(16.dp),
-            )
+            if (opens) {
+                Icon(
+                    Lucide.ChevronDown,
+                    contentDescription = null,
+                    tint = content,
+                    modifier = Modifier.padding(start = Spacing.xs).size(16.dp),
+                )
+            }
         }
     }
 }
 
-/** What a row without a category to choose says instead of it. */
+/** What a row without a category to choose says instead of it, on the line of the pills. */
 @Composable
-private fun MarkText(mark: RowMark, modifier: Modifier = Modifier) {
+private fun MarkText(mark: RowMark, modifier: Modifier = Modifier, alignment: Alignment = Alignment.CenterEnd) {
+    Box(modifier = modifier.heightIn(min = 48.dp), contentAlignment = alignment) { MarkLabel(mark) }
+}
+
+@Composable
+private fun MarkLabel(mark: RowMark) {
     Text(
         stringResource(
             when (mark) {
@@ -248,7 +272,7 @@ private fun MarkText(mark: RowMark, modifier: Modifier = Modifier) {
         },
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        modifier = modifier.padding(top = Spacing.xs, bottom = Spacing.md),
+        modifier = Modifier.padding(horizontal = Spacing.md),
     )
 }
 

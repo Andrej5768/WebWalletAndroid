@@ -23,10 +23,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.composables.icons.lucide.ChevronRight
 import com.composables.icons.lucide.CircleDashed
 import com.composables.icons.lucide.EllipsisVertical
 import com.composables.icons.lucide.Lucide
@@ -57,17 +59,35 @@ import java.time.format.DateTimeFormatter
 fun AccountHeaderRoute(
     accountId: Long,
     onOpenImports: () -> Unit,
+    showName: Boolean = false,
     viewModel: AccountScreenViewModel = hiltViewModel(),
 ) {
     LaunchedEffect(accountId) { viewModel.bind(accountId) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    state.account?.let { AccountHeader(it, state.baseCurrency, state.sync, onOpenImports) }
+    state.account?.let { AccountHeader(it, state.baseCurrency, state.sync, onOpenImports, showName) }
 }
 
-/** The balance, what kind of account it is, and whether the bank keeps it up to date. */
+/**
+ * The balance, what kind of account it is, and whether the bank keeps it up to date. With [showName] it starts
+ * with the name in full: the top bar had no room for it.
+ */
 @Composable
-fun AccountHeader(account: Account, baseCurrency: String?, sync: SyncState, onOpenImports: () -> Unit) {
+fun AccountHeader(
+    account: Account,
+    baseCurrency: String?,
+    sync: SyncState,
+    onOpenImports: () -> Unit,
+    showName: Boolean = false,
+) {
     Column(Modifier.fillMaxWidth().padding(start = Spacing.lg, end = Spacing.lg, top = Spacing.sm)) {
+        if (showName) {
+            Text(
+                account.name,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         Amount(account.balance, account.currency.code, style = WwTheme.type.amountL, tone = AmountTone.BySign)
         val inBase = account.balanceInBase
         if (inBase != null && baseCurrency != null && account.currency.code != baseCurrency) {
@@ -88,14 +108,26 @@ fun AccountHeader(account: Account, baseCurrency: String?, sync: SyncState, onOp
     HorizontalDivider()
 }
 
-/** "Кредитна картка · Ліміт 10 000,00 ₴ · Поза бюджетом". */
+/** "Кредитна картка · доступно 7 500,00 ₴ з 10 000,00 ₴ · Поза бюджетом". */
 @Composable
 private fun accountDetails(account: Account): String {
+    val money = formatters.money
+    val code = account.currency.code
     val limit = account.creditLimit?.takeIf { account.type == AccountType.CREDIT_CARD && it.signum() > 0 }
+    val available = account.availableCredit
     return listOfNotNull(
         typeName(account.type),
         limit?.let {
-            stringResource(R.string.feature_accounts_limit, formatters.money.format(it, account.currency.code))
+            // What can still be spent says more than the limit alone
+            if (available != null) {
+                stringResource(
+                    R.string.feature_accounts_credit_available,
+                    money.format(available, code),
+                    money.format(it, code),
+                )
+            } else {
+                stringResource(R.string.feature_accounts_limit, money.format(it, code))
+            }
         },
         stringResource(R.string.feature_accounts_not_in_budget).takeIf { !account.inBudget },
         stringResource(R.string.feature_accounts_archived).takeIf { account.archived },
@@ -109,9 +141,14 @@ private fun SyncLine(sync: SyncState, currency: CurrencyCode, onClick: () -> Uni
         SyncState.Manual -> stringResource(R.string.feature_accounts_sync_manual)
         is SyncState.Synced -> sync.until?.let { stringResource(R.string.feature_accounts_sync_updated, dateTime(it)) }
             ?: stringResource(R.string.feature_accounts_sync_on)
+        // Which side has more, in words: a bare sign does not say whose balance is the larger one
         is SyncState.Differs -> stringResource(
-            R.string.feature_accounts_sync_differs,
-            formatters.money.format(sync.difference, currency.code, signed = true),
+            if (sync.difference.signum() > 0) {
+                R.string.feature_accounts_sync_bank_more
+            } else {
+                R.string.feature_accounts_sync_bank_less
+            },
+            formatters.money.format(sync.difference.abs(), currency.code),
         )
         is SyncState.Failed -> sync.until?.let { stringResource(R.string.feature_accounts_sync_failed, dateTime(it)) }
             ?: stringResource(R.string.feature_accounts_monobank_error)
@@ -129,7 +166,8 @@ private fun SyncLine(sync: SyncState, currency: CurrencyCode, onClick: () -> Uni
                 role = Role.Button,
                 onClickLabel = stringResource(R.string.feature_accounts_sync_open),
                 onClick = onClick,
-            ),
+            )
+            .padding(vertical = Spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
@@ -139,7 +177,19 @@ private fun SyncLine(sync: SyncState, currency: CurrencyCode, onClick: () -> Uni
             tint = color,
             modifier = Modifier.size(16.dp),
         )
-        Text(text, style = MaterialTheme.typography.bodySmall, color = color)
+        Text(
+            text,
+            style = MaterialTheme.typography.bodySmall,
+            color = color,
+            modifier = Modifier.weight(1f),
+        )
+        // The line leads somewhere: without the arrow at its end it reads as a plain note
+        Icon(
+            Lucide.ChevronRight,
+            contentDescription = null,
+            tint = WwTheme.colors.faint,
+            modifier = Modifier.size(16.dp),
+        )
     }
 }
 
@@ -149,7 +199,8 @@ private val HHMM: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 @Composable
 private fun dateTime(value: OffsetDateTime): String {
     val local = value.atZoneSameInstant(KyivClock.ZONE)
-    return formatters.date.dayMonth(local.toLocalDate()) + " " + local.format(HHMM)
+    // Kept together: a line breaks before the date, not inside it
+    return (formatters.date.dayMonth(local.toLocalDate()) + " " + local.format(HHMM)).replace(' ', '\u00A0')
 }
 
 /**
@@ -219,7 +270,13 @@ private fun DeleteDialog(account: Account, onArchive: () -> Unit, onDelete: () -
         } else {
             stringResource(R.string.feature_accounts_form_delete_title, account.name)
         },
-        body = stringResource(R.string.feature_accounts_form_delete_text).takeIf { !blocked },
+        body = stringResource(
+            when {
+                !blocked -> R.string.feature_accounts_form_delete_text
+                account.archived -> R.string.feature_accounts_form_delete_blocked_archived
+                else -> R.string.feature_accounts_form_delete_blocked_text
+            },
+        ),
         confirmText = stringResource(
             when {
                 !blocked -> R.string.feature_accounts_form_delete

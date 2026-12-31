@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
@@ -29,6 +31,7 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDateRangePickerState
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,6 +54,7 @@ import org.andrewdev.webwallet.core.model.TransactionType
 import org.andrewdev.webwallet.core.ui.AccountTypeIcon
 import org.andrewdev.webwallet.core.ui.SegmentLabel
 import org.andrewdev.webwallet.core.ui.formatters
+import org.andrewdev.webwallet.core.ui.rememberSharedTextSize
 import org.andrewdev.webwallet.core.ui.sectionHeading
 import org.andrewdev.webwallet.feature.transactions.FeedFilters
 import org.andrewdev.webwallet.feature.transactions.R
@@ -78,78 +82,20 @@ fun FilterSheet(
 ) {
     var draft by remember { mutableStateOf(initial) }
     var picking by remember { mutableStateOf<String?>(null) }
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            modifier = Modifier.padding(horizontal = Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-        ) {
-            Text(
-                stringResource(R.string.feature_transactions_filters),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.sectionHeading(),
-            )
-            PeriodField(draft, onChange = { draft = it })
-            if (!lockAccount) {
-                PickerField(
-                    label = stringResource(R.string.feature_transactions_filters_account),
-                    value = options.accounts.firstOrNull {
-                        it.id == draft.accountId
-                    }?.name ?: stringResource(R.string.feature_transactions_filters_all_accounts),
-                    onClick = { picking = "account" },
-                )
-            }
-            PickerField(
-                label = stringResource(R.string.feature_transactions_filters_category),
-                value = remember(options.categories, draft.categoryId) {
-                    options.categories.flatMap { it.flatten() }.firstOrNull { it.id == draft.categoryId }?.name
-                } ?: stringResource(R.string.feature_transactions_filters_all_categories),
-                onClick = { picking = "category" },
-            )
-            if (draft.payeeId == null || !lockAccount) {
-                PickerField(
-                    label = stringResource(R.string.feature_transactions_filters_payee),
-                    value = options.payees.firstOrNull {
-                        it.id == draft.payeeId
-                    }?.name ?: stringResource(R.string.feature_transactions_filters_all_payees),
-                    onClick = { picking = "payee" },
-                )
-            }
-            PickerField(
-                label = stringResource(R.string.feature_transactions_filters_tag),
-                value = options.tags.firstOrNull {
-                    it.id == draft.tagId
-                }?.name ?: stringResource(R.string.feature_transactions_filters_all_tags),
-                onClick = { picking = "tag" },
-            )
-            Text(
-                stringResource(R.string.feature_transactions_filters_type),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            val types = listOf(null) + TransactionType.entries
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                types.forEachIndexed { index, type ->
-                    SegmentedButton(
-                        selected = draft.type == type,
-                        onClick = { draft = draft.copy(type = type) },
-                        shape = SegmentedButtonDefaults.itemShape(index, types.size),
-                        icon = {},
-                        label = { SegmentLabel(typeFilterName(type), selected = draft.type == type) },
-                    )
-                }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.lg),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-            ) {
-                TextButton(onClick = onReset, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.feature_transactions_filters_reset))
-                }
-                Button(onClick = {
-                    onApply(draft)
-                }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.feature_transactions_filters_apply)) }
-            }
-        }
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        // In full from the start: at half height Reset and Apply are below the screen
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
+        FilterForm(
+            draft = draft,
+            options = options,
+            lockAccount = lockAccount,
+            onChange = { draft = it },
+            onPick = { picking = it },
+            onApply = { onApply(draft) },
+            onReset = onReset,
+        )
     }
     when (picking) {
         "account" -> AccountPickerSheet(options.accounts, draft.accountId, allowNone = true, onPick = {
@@ -190,6 +136,93 @@ fun FilterSheet(
             },
             onDismiss = { picking = null },
         )
+    }
+}
+
+/** The fields of the filter sheet. They scroll when they do not fit; Reset and Apply stay in sight under them. */
+@Composable
+internal fun FilterForm(
+    draft: FeedFilters,
+    options: FilterOptions,
+    lockAccount: Boolean,
+    onChange: (FeedFilters) -> Unit,
+    onPick: (String) -> Unit,
+    onApply: () -> Unit,
+    onReset: () -> Unit,
+) {
+    Column(modifier = Modifier.padding(horizontal = Spacing.lg)) {
+        Column(
+            modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+        ) {
+            Text(
+                stringResource(R.string.feature_transactions_filters),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.sectionHeading(),
+            )
+            PeriodField(draft, onChange = onChange)
+            if (!lockAccount) {
+                PickerField(
+                    label = stringResource(R.string.feature_transactions_filters_account),
+                    value = options.accounts.firstOrNull {
+                        it.id == draft.accountId
+                    }?.name ?: stringResource(R.string.feature_transactions_filters_all_accounts),
+                    onClick = { onPick("account") },
+                )
+            }
+            PickerField(
+                label = stringResource(R.string.feature_transactions_filters_category),
+                value = remember(options.categories, draft.categoryId) {
+                    options.categories.flatMap { it.flatten() }.firstOrNull { it.id == draft.categoryId }?.name
+                } ?: stringResource(R.string.feature_transactions_filters_all_categories),
+                onClick = { onPick("category") },
+            )
+            if (draft.payeeId == null || !lockAccount) {
+                PickerField(
+                    label = stringResource(R.string.feature_transactions_filters_payee),
+                    value = options.payees.firstOrNull {
+                        it.id == draft.payeeId
+                    }?.name ?: stringResource(R.string.feature_transactions_filters_all_payees),
+                    onClick = { onPick("payee") },
+                )
+            }
+            PickerField(
+                label = stringResource(R.string.feature_transactions_filters_tag),
+                value = options.tags.firstOrNull {
+                    it.id == draft.tagId
+                }?.name ?: stringResource(R.string.feature_transactions_filters_all_tags),
+                onClick = { onPick("tag") },
+            )
+            Text(
+                stringResource(R.string.feature_transactions_filters_type),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            val types = listOf(null) + TransactionType.entries
+            val sizes = rememberSharedTextSize()
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                types.forEachIndexed { index, type ->
+                    SegmentedButton(
+                        selected = draft.type == type,
+                        onClick = { onChange(draft.copy(type = type)) },
+                        shape = SegmentedButtonDefaults.itemShape(index, types.size),
+                        icon = {},
+                        label = { SegmentLabel(typeFilterName(type), selected = draft.type == type, sizes = sizes) },
+                    )
+                }
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.lg),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+        ) {
+            TextButton(onClick = onReset, modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.feature_transactions_filters_reset))
+            }
+            Button(onClick = onApply, modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.feature_transactions_filters_apply))
+            }
+        }
     }
 }
 

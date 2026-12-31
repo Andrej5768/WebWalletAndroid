@@ -85,8 +85,7 @@ class FeedModelTest {
         val filter = filters.toFilter(LocalDate.of(2026, 10, 26), "  кава ")
 
         assertEquals("2026-01-01|null|3|null|null|null|INCOME|кава", filter.key)
-        assertEquals(2, filters.activeCount)
-        assertEquals(0, FeedFilters().activeCount)
+        assertEquals(3, filters.changesFrom(FeedFilters()))
     }
 
     @Test
@@ -114,10 +113,20 @@ class FeedModelTest {
     fun `the feed has no period until one is chosen, and the filter button counts a chosen one`() {
         val plain = FeedFilters()
         assertEquals(Period.ALL, plain.toFilter(LocalDate.of(2026, 12, 29), null).period)
-        assertEquals(0, plain.badgeCount)
-        assertEquals(1, plain.copy(preset = PeriodPreset.MONTH).badgeCount)
-        assertEquals(2, plain.copy(preset = PeriodPreset.MONTH, accountId = 3).badgeCount)
-        assertEquals(1, plain.copy(accountId = 3).badgeCount)
+        assertEquals(0, plain.changesFrom(plain))
+        assertEquals(1, plain.copy(preset = PeriodPreset.MONTH).changesFrom(plain))
+        assertEquals(2, plain.copy(preset = PeriodPreset.MONTH, accountId = 3).changesFrom(plain))
+        assertEquals(1, plain.copy(accountId = 3).changesFrom(plain))
+    }
+
+    @Test
+    fun `the filter button does not count what the screen was opened with`() {
+        val account = FeedFilters(accountId = 3)
+        assertEquals(0, account.changesFrom(account))
+        assertEquals(1, account.copy(type = TransactionType.EXPENSE).changesFrom(account))
+        // Another range of the same kind of period is a change too
+        val month = FeedFilters.ofCategory(7, YearMonth.of(2026, 2))
+        assertEquals(1, month.copy(custom = Period(LocalDate.of(2026, 3, 1), null)).changesFrom(month))
     }
 
     @Test
@@ -127,6 +136,7 @@ class FeedModelTest {
 
         assertEquals(Period(LocalDate.of(2026, 2, 1), LocalDate.of(2026, 2, 28)), filter.period)
         assertEquals(7L, filter.categoryId)
-        assertEquals(2, filters.badgeCount)
+        assertEquals(0, filters.changesFrom(filters))
+        assertEquals(2, filters.changesFrom(FeedFilters()))
     }
 }

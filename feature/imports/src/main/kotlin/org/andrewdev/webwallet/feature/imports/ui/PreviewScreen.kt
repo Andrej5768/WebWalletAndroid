@@ -19,6 +19,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -293,14 +294,19 @@ private fun FilterBar(state: PreviewUiState, onFilter: (PreviewFilter) -> Unit) 
                 when (filter) {
                     PreviewFilter.ALL -> R.string.feature_imports_filter_all
                     PreviewFilter.UNCATEGORIZED -> R.string.feature_imports_filter_uncategorized
+                    PreviewFilter.EXCLUDED -> R.string.feature_imports_filter_excluded
                     PreviewFilter.DUPLICATES -> R.string.feature_imports_filter_duplicates
                 },
             )
+            // The numbers agree with the import button: what it takes without a category, what it leaves out
             val count = when (filter) {
                 PreviewFilter.ALL -> state.total
-                PreviewFilter.UNCATEGORIZED -> state.edits.uncategorizedCount.toLong()
+                PreviewFilter.UNCATEGORIZED -> state.edits.uncategorizedToImport.toLong()
+                PreviewFilter.EXCLUDED -> state.edits.excludedCount.toLong()
                 PreviewFilter.DUPLICATES -> state.duplicates
             }
+            // Nothing is left out until the user does it, so the chip comes with the first excluded row
+            if (filter == PreviewFilter.EXCLUDED && count == 0L && state.filter != filter) return@forEach
             WwFilterChip(
                 selected = state.filter == filter,
                 onClick = { onFilter(filter) },
@@ -327,14 +333,28 @@ private fun PreviewList(
         }
     }
     LaunchedEffect(nearEnd, state.pagesLoaded) { if (nearEnd) onLoadMore() }
+    // Another filter is another list: it starts from its top
+    var shownFilter by remember { mutableStateOf(state.filter) }
+    LaunchedEffect(state.filter) {
+        if (state.filter != shownFilter) {
+            shownFilter = state.filter
+            listState.scrollToItem(0)
+        }
+    }
     LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
         item { PreviewNotes(state) }
         items(state.visible, key = { it.key }) { operation ->
             val edit = state.edits.editOf(operation)
+            val name = categoryOf(operation, edit, categoryNames)
             PreviewRow(
                 operation = operation,
                 edit = edit,
-                category = categoryOf(operation, edit, categoryNames),
+                // A category the import will create is marked, as a new account is
+                category = if (name != null && edit.categoryId == null) {
+                    stringResource(R.string.feature_imports_category_new, name)
+                } else {
+                    name
+                },
                 selection = if (state.selecting) operation.key in state.selected else null,
                 onClick = { if (state.selecting) onSelect(operation.key) else onDetails(operation.key) },
                 onLongClick = { onSelect(operation.key) },
@@ -356,17 +376,8 @@ private fun PreviewNotes(state: PreviewUiState) {
         modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm),
         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
-        if (summary.accountsCreated > 0) {
-            Text(stringResource(R.string.feature_imports_preview_accounts_created, summary.accountsCreated))
-        }
-        if (summary.categoriesCreated > 0) {
-            Text(
-                pluralStringResource(
-                    R.plurals.feature_imports_preview_categories_created,
-                    summary.categoriesCreated,
-                    summary.categoriesCreated,
-                ),
-            )
+        createdNote(summary.accountsCreated, summary.categoriesCreated)?.let {
+            Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (pairs > 0) {
             Text(
@@ -376,6 +387,23 @@ private fun PreviewNotes(state: PreviewUiState) {
             )
         }
         summary.warnings.forEach { WarnCard(it) }
+    }
+    HorizontalDivider()
+}
+
+/** "The import will create 3 accounts and 6 categories": one sentence for what appears besides the operations. */
+@Composable
+private fun createdNote(accounts: Int, categories: Int): String? {
+    val parts = listOfNotNull(
+        accounts.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.feature_imports_created_accounts, it, it) },
+        categories.takeIf { it > 0 }?.let {
+            pluralStringResource(R.plurals.feature_imports_created_categories, it, it)
+        },
+    )
+    return when (parts.size) {
+        0 -> null
+        1 -> stringResource(R.string.feature_imports_will_create, parts[0])
+        else -> stringResource(R.string.feature_imports_will_create_both, parts[0], parts[1])
     }
 }
 

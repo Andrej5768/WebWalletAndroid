@@ -98,14 +98,20 @@
     <!-- Preview -->
     <string name="feature_imports_preview_title">Review before import</string>
     <string name="feature_imports_preview_expired">The preview has expired. Upload the file again.</string>
-    <string name="feature_imports_preview_accounts_created">New accounts: %1$d</string>
-    <plurals name="feature_imports_preview_categories_created">
-        <item quantity="one">The import will create %1$d new category</item>
-        <item quantity="other">The import will create %1$d new categories</item>
+    <plurals name="feature_imports_created_accounts">
+        <item quantity="one">%1$d account</item>
+        <item quantity="other">%1$d accounts</item>
     </plurals>
+    <plurals name="feature_imports_created_categories">
+        <item quantity="one">%1$d category</item>
+        <item quantity="other">%1$d categories</item>
+    </plurals>
+    <string name="feature_imports_will_create">The import will create %1$s</string>
+    <string name="feature_imports_will_create_both">The import will create %1$s and %2$s</string>
     <string name="feature_imports_preview_pairs">Possible transfers between your accounts: %1$d · to merge: %2$d. Exact matches are chosen, check the rest.</string>
     <string name="feature_imports_filter_all">All</string>
-    <string name="feature_imports_filter_uncategorized">Without category</string>
+    <string name="feature_imports_filter_uncategorized">No category</string>
+    <string name="feature_imports_filter_excluded">Excluded</string>
     <string name="feature_imports_filter_duplicates">Duplicates</string>
     <string name="feature_imports_selected">Selected: %1$d</string>
     <string name="feature_imports_select_all">Select all</string>
@@ -120,9 +126,12 @@
     <string name="feature_imports_type_transfer">Transfer</string>
     <string name="feature_imports_transfer_account">Other account</string>
     <string name="feature_imports_transfer_required">Choose the account</string>
-    <string name="feature_imports_uncategorized">Without category</string>
+    <string name="feature_imports_uncategorized">No category</string>
     <string name="feature_imports_new_category">Will be created: %1$s</string>
-    <string name="feature_imports_remember_rule">Remember as a rule</string>
+    <string name="feature_imports_category_new">%1$s (new)</string>
+    <string name="feature_imports_no_payee">No payee</string>
+    <string name="feature_imports_search">Search</string>
+    <string name="feature_imports_remember_rule">Always use “%1$s” for “%2$s”</string>
     <string name="feature_imports_add_tag">Add tag</string>
     <string name="feature_imports_tag_name">Tag name</string>
     <string name="feature_imports_add">Add</string>
@@ -134,7 +143,7 @@
     <string name="feature_imports_pair_less">less by %1$s</string>
     <string name="feature_imports_pair_more">more by %1$s</string>
     <string name="feature_imports_transfers_incomplete">Transfers without the other account: %1$d.</string>
-    <string name="feature_imports_submit_uncategorized">%1$d without category</string>
+    <string name="feature_imports_submit_uncategorized">%1$d with no category</string>
     <plurals name="feature_imports_submit">
         <item quantity="one">Import %1$d operation</item>
         <item quantity="other">Import %1$d operations</item>

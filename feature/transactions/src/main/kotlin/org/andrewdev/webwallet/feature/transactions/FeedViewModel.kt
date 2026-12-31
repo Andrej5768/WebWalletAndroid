@@ -124,10 +124,18 @@ data class FeedFilters(
         inBudget = inBudget,
     )
 
-    val activeCount: Int get() = listOfNotNull(accountId, categoryId, payeeId, tagId, type).size
-
-    /** What the filter button counts: the filters and a chosen period. */
-    val badgeCount: Int get() = activeCount + if (preset == PeriodPreset.ALL) 0 else 1
+    /**
+     * What the filter button counts: the filters that differ from [base], what the screen was opened with. The
+     * account of an account screen is not a filter the user chose.
+     */
+    fun changesFrom(base: FeedFilters): Int = listOf(
+        preset != base.preset || (preset == PeriodPreset.CUSTOM && custom != base.custom),
+        accountId != base.accountId,
+        categoryId != base.categoryId,
+        payeeId != base.payeeId,
+        tagId != base.tagId,
+        type != base.type,
+    ).count { it }
 
     companion object {
         /** The category's operations of one month, as the budget opens them. */
@@ -166,8 +174,10 @@ class FeedViewModel @Inject constructor(
     private val loadingMore = MutableStateFlow(false)
     private val pairs = MutableStateFlow<List<TransferPair>>(emptyList())
 
+    private val baseState = MutableStateFlow(FeedFilters())
+
     /** What Reset goes back to: nothing in the plain feed, the account, payee or category of a scoped one. */
-    private var base = FeedFilters()
+    val base: StateFlow<FeedFilters> = baseState.asStateFlow()
 
     val filters: StateFlow<FeedFilters> = filtersState.asStateFlow()
     val query: StateFlow<String> = queryState.asStateFlow()
@@ -255,29 +265,29 @@ class FeedViewModel @Inject constructor(
 
     fun setQuery(query: String) = queryState.update { query }
 
-    fun resetFilters() = filtersState.update { base }
+    fun resetFilters() = filtersState.update { baseState.value }
 
     /** The feed of one account or payee: the filter preset and locked by the screen. */
     fun presetAccount(accountId: Long) {
-        base = FeedFilters(accountId = accountId)
+        baseState.value = FeedFilters(accountId = accountId)
         filtersState.update { it.copy(accountId = accountId) }
     }
 
     fun presetPayee(payeeId: Long) {
-        base = FeedFilters(payeeId = payeeId)
+        baseState.value = FeedFilters(payeeId = payeeId)
         filtersState.update { it.copy(payeeId = payeeId) }
     }
 
     /** From the budget: the category's operations of that month. */
     fun presetCategory(categoryId: Long, month: YearMonth) {
         val opened = FeedFilters.ofCategory(categoryId, month)
-        base = opened
+        baseState.value = opened
         filtersState.update { it.copy(categoryId = categoryId, preset = opened.preset, custom = opened.custom) }
     }
 
     /** From a row of "Outside the plan" in the budget: the slice of the month the row counts. */
     fun presetSlice(opened: FeedFilters) {
-        base = opened
+        baseState.value = opened
         filtersState.update { opened }
     }
 

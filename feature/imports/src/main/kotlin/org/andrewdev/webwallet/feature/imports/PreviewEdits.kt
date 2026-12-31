@@ -241,9 +241,7 @@ data class PreviewEditState(
 
     val fresh: List<ImportOperation> get() = known.values.filter { !it.duplicate }
 
-    val uncategorizedCount: Int get() = fresh.count { PreviewEdits.isUncategorized(it, editOf(it)) }
-
-    /** Rows that would be imported without a category: what the import button warns about. */
+    /** Rows that would be imported without a category: what the import button and the filter chip count. */
     val uncategorizedToImport: Int
         get() = fresh.count { editOf(it).include && PreviewEdits.isUncategorized(it, editOf(it)) }
 

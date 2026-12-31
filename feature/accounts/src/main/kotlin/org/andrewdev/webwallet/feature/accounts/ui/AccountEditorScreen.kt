@@ -187,10 +187,8 @@ fun AccountEditorScreen(
                 supportingText = if (!state.isNew) {
                     (
                         {
-                            Text(
-                                stringResource(R.string.feature_accounts_form_currency_locked),
-                                color = MaterialTheme.colorScheme.error,
-                            )
+                            // A fact about the field, not a mistake of the user: no error colour
+                            Text(stringResource(R.string.feature_accounts_form_currency_locked))
                         }
                         )
                 } else {

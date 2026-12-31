@@ -57,7 +57,7 @@
     <string name="feature_transactions_types_income">Доходи</string>
     <string name="feature_transactions_types_transfer">Перекази</string>
 
-    <string name="feature_transactions_pair_text">Схоже, це один переказ %1$s → %2$s</string>
+    <string name="feature_transactions_pair_text">Схоже, це переказ на «%1$s»: %2$s</string>
     <string name="feature_transactions_pair_exact">та сама сума.</string>
     <string name="feature_transactions_pair_less">дійшло на %1$s менше, можливо, комісія.</string>
     <string name="feature_transactions_pair_more">дійшло на %1$s більше.</string>

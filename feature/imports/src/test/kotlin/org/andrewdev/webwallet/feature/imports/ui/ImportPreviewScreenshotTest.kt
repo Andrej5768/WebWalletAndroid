@@ -3,6 +3,7 @@ package org.andrewdev.webwallet.feature.imports.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import io.mockk.mockk
+import org.andrewdev.webwallet.core.model.TransactionType
 import org.andrewdev.webwallet.core.network.ApiError
 import org.andrewdev.webwallet.core.screenshottesting.ScreenshotTest
 import org.andrewdev.webwallet.core.screenshottesting.Shot
@@ -33,6 +34,13 @@ class ImportPreviewScreenshotTest(shot: Shot) : ScreenshotTest(shot) {
                 shots("import-preview", "uncategorized") {
                     Screen(loaded.copy(filter = PreviewFilter.UNCATEGORIZED))
                 } +
+                // A category the import creates and a transfer, which the heavy list has far below its first pages
+                shots("import-preview", "kinds", listOf(Variant.BASE) + Variant.STACKED) {
+                    Screen(loaded.copy(operations = KINDS_FIRST))
+                } +
+                shots("import-preview", "excluded") {
+                    Screen(loaded.copy(edits = loaded.edits.exclude(SELECTED)))
+                } +
                 shots("import-preview", "selecting") {
                     Screen(loaded.copy(selecting = true, selected = SELECTED))
                 } +
@@ -40,6 +48,10 @@ class ImportPreviewScreenshotTest(shot: Shot) : ScreenshotTest(shot) {
                 shots("import-preview", "error") {
                     Screen(PreviewUiState(loading = false, error = ApiError.Network(IOException())))
                 }
+
+        private val KINDS_FIRST = HeavyData.importOperations.sortedByDescending {
+            it.categoryName != null || it.type == TransactionType.TRANSFER
+        }
 
         private val SELECTED = HeavyData.importOperations.take(4).map { it.key }.toSet()
 

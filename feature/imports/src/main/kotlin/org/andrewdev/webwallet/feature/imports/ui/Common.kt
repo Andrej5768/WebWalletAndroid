@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
@@ -56,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.Check
 import com.composables.icons.lucide.FileText
 import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.Search
 import com.composables.icons.lucide.X
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -219,6 +219,8 @@ fun <T> PickerSheet(
                     value = query,
                     onValueChange = { query = it },
                     singleLine = true,
+                    placeholder = { Text(stringResource(R.string.feature_imports_search)) },
+                    leadingIcon = { Icon(Lucide.Search, contentDescription = null) },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
                 )
@@ -262,7 +264,8 @@ internal fun CheckRow(
             .toggleable(value = checked, role = Role.Checkbox, onValueChange = onCheckedChange),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Checkbox(checked = checked, onCheckedChange = null, modifier = Modifier.size(48.dp).wrapContentSize())
+        // The box stands on the edge the lines around it share; the whole row is the touch target
+        Checkbox(checked = checked, onCheckedChange = null, modifier = Modifier.padding(end = Spacing.md))
         Text(text, style = style)
     }
 }

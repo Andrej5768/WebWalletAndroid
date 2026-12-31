@@ -1,10 +1,17 @@
 package org.andrewdev.webwallet.feature.transactions.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import org.andrewdev.webwallet.core.data.TransferPair
 import org.andrewdev.webwallet.core.model.AccountType
+import org.andrewdev.webwallet.core.model.PeriodPreset
 import org.andrewdev.webwallet.core.model.TransactionType
 import org.andrewdev.webwallet.core.network.ApiError
 import org.andrewdev.webwallet.core.screenshottesting.ScreenshotTest
@@ -34,6 +41,15 @@ class FeedScreenshotTest(shot: Shot) : ScreenshotTest(shot) {
         fun shots(): List<Shot> =
             shots("transactions", "loaded", Variant.MATRIX) { Screen(loaded, planned) } +
                 shots("transactions", "earlier-days", listOf(Variant.BASE) + Variant.STACKED) { Screen(earlier) } +
+                shots("transactions", "account", listOf(Variant.BASE) + Variant.STACKED) {
+                    Screen(ofAccount, ownAccountId = OWN)
+                } +
+                shots("transactions", "filters", listOf(Variant.BASE) + Variant.STACKED) { Filters() } +
+                // A sheet lower than its fields: they scroll, Reset and Apply stay in sight
+                shots("transactions", "filters-short", listOf(Variant.BASE) + Variant.STACKED) {
+                    // The test surface hands its own height down as the least one, hence the column
+                    Column { Box(Modifier.height(SHORT_SHEET)) { Filters() } }
+                } +
                 shots("transactions", "empty") { Screen(loaded.copy(days = emptyList(), totalItems = 0)) } +
                 shots("transactions", "error") { Screen(FeedUiState.Error(ApiError.Network(IOException()))) }
 
@@ -42,6 +58,11 @@ class FeedScreenshotTest(shot: Shot) : ScreenshotTest(shot) {
         private val tags = HeavyData.tags.associateBy { it.id }
         private val debtAccounts = HeavyData.accounts.filter { it.type == AccountType.DEBT }.map { it.id }.toSet()
         private val transactions = HeavyData.transactions.sortedByDescending { it.date }
+
+        private val SHORT_SHEET = 420.dp
+
+        /** An account that money is moved to and from: its screen shows the other side of every transfer. */
+        private val OWN = transactions.first { it.isTransfer }.accountId
 
         /** The two halves of a transfer the bank sync brought as an expense and an income. */
         private val pair = HeavyData.transferHalves.let { (expense, income) ->
@@ -82,6 +103,11 @@ class FeedScreenshotTest(shot: Shot) : ScreenshotTest(shot) {
          * which leaves the transfers (one of them between currencies, with both amounts), the income and the
          * headings of days with totals in three currencies.
          */
+        /** The screen of [OWN]: its operations only. */
+        private val ofAccount = loaded.copy(
+            days = FeedViewModel.groupByDay(transactions.filter { it.accountId == OWN || it.toAccountId == OWN }),
+        )
+
         private val earlier = loaded.copy(
             days = loaded.days.drop(1)
                 .map { day -> day.copy(transactions = day.transactions.filter { it.type != TransactionType.EXPENSE }) }
@@ -106,12 +132,28 @@ class FeedScreenshotTest(shot: Shot) : ScreenshotTest(shot) {
 }
 
 @Composable
-private fun Screen(state: FeedUiState, planned: PlannedUiState? = null) {
+private fun Filters() {
+    Surface {
+        FilterForm(
+            draft = FeedFilters(preset = PeriodPreset.MONTH),
+            options = FilterOptions(HeavyData.accounts, HeavyData.categories, HeavyData.payees, HeavyData.tags),
+            lockAccount = false,
+            onChange = {},
+            onPick = {},
+            onApply = {},
+            onReset = {},
+        )
+    }
+}
+
+@Composable
+private fun Screen(state: FeedUiState, planned: PlannedUiState? = null, ownAccountId: Long? = null) {
     FeedScreen(
-        title = stringResource(R.string.feature_transactions_title),
-        scoped = false,
+        title = HeavyData.accounts.firstOrNull { it.id == ownAccountId }?.name
+            ?: stringResource(R.string.feature_transactions_title),
+        scoped = ownAccountId != null,
         state = state,
-        filters = FeedFilters(),
+        filters = FeedFilters(accountId = ownAccountId),
         query = "",
         snackbar = SnackbarHostState(),
         actions = FeedActions({}, {}, {}, {}, {}, {}),
@@ -127,5 +169,7 @@ private fun Screen(state: FeedUiState, planned: PlannedUiState? = null) {
         filterOptions = FilterOptions(HeavyData.accounts, HeavyData.categories, HeavyData.payees, HeavyData.tags),
         planned = planned,
         plannedActions = PlannedActions({ _, _, _ -> }, { _, _ -> }, {}, { _, _ -> }, {}, {}),
+        base = FeedFilters(accountId = ownAccountId),
+        ownAccountId = ownAccountId,
     )
 }

@@ -151,17 +151,16 @@ private fun PlannedRowItem(row: PlannedRow, state: PlannedUiState, onClick: () -
         else -> pluralStringResource(R.plurals.feature_transactions_planned_days_ago, -days, -days)
     }
     val account = state.accountsById[occurrence.accountId]?.name.orEmpty()
+    // What is special about the payment opens the line, because its end is what gets cut; then "in 3 days" gives
+    // way to it. The date is short even across New Year: the group itself says how far ahead it looks
+    val status = when {
+        occurrence.overdue && !occurrence.autoCreate -> stringResource(R.string.feature_transactions_planned_not_found)
+        occurrence.autoCreate && !occurrence.overdue -> stringResource(R.string.feature_transactions_planned_auto)
+        else -> null
+    }
+    val date = f.date.short(occurrence.date, today = occurrence.date)
     val detail = buildList {
-        add("${f.date.short(occurrence.date, state.today)} · $due")
-        // What is special about the payment comes before the account: the end of the line is what gets cut
-        if (occurrence.overdue && !occurrence.autoCreate) {
-            add(stringResource(R.string.feature_transactions_planned_not_found))
-        }
-        if (occurrence.autoCreate && !occurrence.overdue) {
-            add(
-                stringResource(R.string.feature_transactions_planned_auto),
-            )
-        }
+        add(if (status != null) "$status · $date" else "$date · $due")
         if (account.isNotEmpty()) add(account)
         if (row.repeats > 1) {
             add(
@@ -211,7 +210,7 @@ private fun PlannedRowItem(row: PlannedRow, state: PlannedUiState, onClick: () -
                 detail,
                 style = MaterialTheme.typography.bodySmall,
                 color = if (occurrence.overdue) warn else MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             if (stacked) StackedAmounts { OccurrenceAmount(occurrence, busy) }

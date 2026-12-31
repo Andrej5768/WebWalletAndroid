@@ -95,16 +95,24 @@
 
     <string name="feature_imports_preview_title">Перегляд перед імпортом</string>
     <string name="feature_imports_preview_expired">Попередній перегляд застарів. Завантажте файл ще раз.</string>
-    <string name="feature_imports_preview_accounts_created">Нових рахунків: %1$d</string>
-    <plurals name="feature_imports_preview_categories_created">
-        <item quantity="one">Імпорт створить %1$d нову категорію</item>
-        <item quantity="few">Імпорт створить %1$d нові категорії</item>
-        <item quantity="many">Імпорт створить %1$d нових категорій</item>
-        <item quantity="other">Імпорт створить %1$d нової категорії</item>
+    <plurals name="feature_imports_created_accounts">
+        <item quantity="one">%1$d рахунок</item>
+        <item quantity="few">%1$d рахунки</item>
+        <item quantity="many">%1$d рахунків</item>
+        <item quantity="other">%1$d рахунку</item>
     </plurals>
+    <plurals name="feature_imports_created_categories">
+        <item quantity="one">%1$d категорію</item>
+        <item quantity="few">%1$d категорії</item>
+        <item quantity="many">%1$d категорій</item>
+        <item quantity="other">%1$d категорії</item>
+    </plurals>
+    <string name="feature_imports_will_create">Імпорт створить %1$s</string>
+    <string name="feature_imports_will_create_both">Імпорт створить %1$s і %2$s</string>
     <string name="feature_imports_preview_pairs">Можливих переказів між вашими рахунками: %1$d · об’єднати: %2$d. Точні збіги вибрано, решту перевірте.</string>
     <string name="feature_imports_filter_all">Усі</string>
     <string name="feature_imports_filter_uncategorized">Без категорії</string>
+    <string name="feature_imports_filter_excluded">Виключені</string>
     <string name="feature_imports_filter_duplicates">Дублікати</string>
     <string name="feature_imports_selected">Вибрано: %1$d</string>
     <string name="feature_imports_select_all">Вибрати всі</string>
@@ -121,7 +129,10 @@
     <string name="feature_imports_transfer_required">Виберіть рахунок</string>
     <string name="feature_imports_uncategorized">Без категорії</string>
     <string name="feature_imports_new_category">Буде створено: %1$s</string>
-    <string name="feature_imports_remember_rule">Запам’ятати як правило</string>
+    <string name="feature_imports_category_new">%1$s (нова)</string>
+    <string name="feature_imports_no_payee">Без отримувача</string>
+    <string name="feature_imports_search">Пошук</string>
+    <string name="feature_imports_remember_rule">Завжди ставити «%1$s» для «%2$s»</string>
     <string name="feature_imports_add_tag">Додати тег</string>
     <string name="feature_imports_tag_name">Назва тегу</string>
     <string name="feature_imports_add">Додати</string>

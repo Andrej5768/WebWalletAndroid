@@ -11,6 +11,7 @@
     <string name="feature_accounts_monobank_error">Monobank: could not update</string>
     <string name="feature_accounts_sync_now">Sync now</string>
     <string name="feature_accounts_limit">Limit %1$s</string>
+    <string name="feature_accounts_credit_available">%1$s\u00A0of\u00A0%2$s available</string>
     <string name="feature_accounts_without_rate">Some currencies have no exchange rate, so the total is incomplete.</string>
     <string name="feature_accounts_empty_title">No accounts yet</string>
     <string name="feature_accounts_empty_text">Add an account by hand or connect Monobank on the web in Import.</string>
@@ -23,10 +24,11 @@
     <string name="feature_accounts_linked">%1$s · Monobank</string>
     <string name="feature_accounts_not_in_budget">Not in the budget</string>
     <string name="feature_accounts_menu_budget_off">Don’t count in the budget</string>
-    <string name="feature_accounts_sync_manual">Manual account</string>
+    <string name="feature_accounts_sync_manual">Not linked to a bank</string>
     <string name="feature_accounts_sync_on">Synced with Monobank</string>
     <string name="feature_accounts_sync_updated">Synced with Monobank · updated %1$s</string>
-    <string name="feature_accounts_sync_differs">Synced with Monobank · differs by %1$s</string>
+    <string name="feature_accounts_sync_bank_more">Synced with Monobank · %1$s more in the\u00A0bank</string>
+    <string name="feature_accounts_sync_bank_less">Synced with Monobank · %1$s less in the\u00A0bank</string>
     <string name="feature_accounts_sync_failed">Monobank: could not update · last %1$s</string>
     <string name="feature_accounts_sync_open">Open Import</string>
 
@@ -75,7 +77,9 @@
     <string name="feature_accounts_form_delete">Delete account</string>
     <string name="feature_accounts_form_delete_title">Delete account “%1$s”?</string>
     <string name="feature_accounts_form_delete_text">An account can be deleted only while it has no transactions. Otherwise archive it.</string>
-    <string name="feature_accounts_form_delete_blocked">The account has transactions. Archive it instead.</string>
+    <string name="feature_accounts_form_delete_blocked">This account can’t be deleted</string>
+    <string name="feature_accounts_form_delete_blocked_text">It has transactions. Archive it instead: it leaves the lists and the transactions stay.</string>
+    <string name="feature_accounts_form_delete_blocked_archived">It has transactions. It is already archived, so the lists do not show it.</string>
     <string name="feature_accounts_form_discard_title">Discard changes?</string>
     <string name="feature_accounts_form_discard">Discard</string>
     <string name="feature_accounts_form_search_currency">Search currency</string>

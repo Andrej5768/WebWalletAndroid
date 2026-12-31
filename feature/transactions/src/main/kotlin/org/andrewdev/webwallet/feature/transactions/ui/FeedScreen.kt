@@ -160,7 +160,8 @@ private fun FeedViewModel.preset(scope: FeedScope) = when (scope) {
 /**
  * [header] and [barActions] turn the feed of an account into the account screen (docs/04 §5.1a): what is above
  * the list and in the top bar belongs to the account and comes from its feature; [barActions] gets the way to
- * report an error on this screen. With a header the screen also has its own button for a new transaction.
+ * report an error on this screen. With a header the screen also has its own button for a new transaction. The
+ * header is told when the title of the top bar did not fit, so that it can say the name in full.
  */
 @Composable
 fun FeedRoute(
@@ -168,12 +169,13 @@ fun FeedRoute(
     actions: FeedActions,
     viewModel: FeedViewModel = hiltViewModel(),
     plannedViewModel: PlannedViewModel = hiltViewModel(),
-    header: (@Composable () -> Unit)? = null,
+    header: (@Composable (titleCut: Boolean) -> Unit)? = null,
     barActions: (@Composable (report: (ApiError) -> Unit) -> Unit)? = null,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val planned by plannedViewModel.uiState.collectAsStateWithLifecycle()
     val filters by viewModel.filters.collectAsStateWithLifecycle()
+    val base by viewModel.base.collectAsStateWithLifecycle()
     val query by viewModel.query.collectAsStateWithLifecycle()
     val accounts by viewModel.accountsList.collectAsStateWithLifecycle()
     val payees by viewModel.payees.collectAsStateWithLifecycle()
@@ -196,6 +198,12 @@ fun FeedRoute(
         scoped = scope != FeedScope.All,
         state = state,
         filters = filters,
+        base = base,
+        ownAccountId = when (scope) {
+            is FeedScope.Account -> scope.accountId
+            is FeedScope.AccountMonth -> scope.accountId
+            else -> null
+        },
         query = query,
         snackbar = snackbar,
         actions = actions,
@@ -209,7 +217,8 @@ fun FeedRoute(
         onMerge = { viewModel.mergePair(it, report) },
         onDismissPair = { viewModel.dismissPair(it, report) },
         filterOptions = FilterOptions(accounts, (state as? FeedUiState.Content)?.categories.orEmpty(), payees, tags),
-        planned = planned.takeIf { scope == FeedScope.All && filters.activeCount == 0 && query.isBlank() },
+        // The planned payments belong to the whole feed: a filter or a period narrows it to something else
+        planned = planned.takeIf { scope == FeedScope.All && filters == FeedFilters() && query.isBlank() },
         plannedActions = PlannedActions(
             confirm = { occurrence, date, amount -> plannedViewModel.confirm(occurrence, date, amount, report) },
             link = { occurrence, id -> plannedViewModel.link(occurrence, id, report) },
@@ -246,9 +255,13 @@ fun FeedScreen(
     filterOptions: FilterOptions,
     planned: PlannedUiState? = null,
     plannedActions: PlannedActions? = null,
-    header: (@Composable () -> Unit)? = null,
+    header: (@Composable (titleCut: Boolean) -> Unit)? = null,
     barActions: (@Composable () -> Unit)? = null,
+    base: FeedFilters = FeedFilters(),
+    ownAccountId: Long? = null,
 ) {
+    val changed = filters.changesFrom(base)
+    var titleCut by remember { mutableStateOf(false) }
     var searching by rememberSaveable { mutableStateOf(query.isNotEmpty()) }
     var menu by remember { mutableStateOf(false) }
     var showFilters by remember { mutableStateOf(false) }
@@ -263,7 +276,14 @@ fun FeedScreen(
                 })
             } else {
                 TopAppBar(
-                    title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    title = {
+                        Text(
+                            title,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            onTextLayout = { titleCut = it.hasVisualOverflow },
+                        )
+                    },
                     navigationIcon = {
                         if (scoped) {
                             BackButton(onClick = actions.back)
@@ -278,7 +298,15 @@ fun FeedScreen(
                         }
                         IconButton(onClick = { showFilters = true }) {
                             BadgedBox(
-                                badge = { if (filters.badgeCount > 0) Badge { Text(filters.badgeCount.toString()) } },
+                                // The accent, not the red of an error: a chosen filter is not a problem
+                                badge = {
+                                    if (changed > 0) {
+                                        Badge(
+                                            containerColor = MaterialTheme.colorScheme.primary,
+                                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                                        ) { Text(changed.toString()) }
+                                    }
+                                },
                             ) {
                                 Icon(
                                     Lucide.ListFilter,
@@ -320,7 +348,9 @@ fun FeedScreen(
                     FeedList(
                         state = state,
                         query = query,
-                        filtered = filters.badgeCount > 0,
+                        filtered = changed > 0,
+                        resetKey = filters,
+                        ownAccountId = ownAccountId,
                         actions = actions,
                         onRefresh = onRefresh,
                         onLoadMore = onLoadMore,
@@ -330,7 +360,7 @@ fun FeedScreen(
                         onDismissPair = onDismissPair,
                         planned = planned?.takeIf { !it.isEmpty },
                         plannedActions = plannedActions,
-                        header = header,
+                        header = header?.let { { it(titleCut) } },
                     )
                 }
             }
@@ -483,6 +513,8 @@ private fun FeedList(
     state: FeedUiState.Content,
     query: String,
     filtered: Boolean,
+    resetKey: Any,
+    ownAccountId: Long?,
     actions: FeedActions,
     onRefresh: () -> Unit,
     onLoadMore: () -> Unit,
@@ -503,6 +535,14 @@ private fun FeedList(
     }
     LaunchedEffect(nearEnd, state.hasMore) {
         snapshotFlow { nearEnd }.collect { if (it && state.hasMore) onLoadMore() }
+    }
+    // Other filters are another list: it starts from its newest day, not from where the old one was left
+    var shownKey by remember { mutableStateOf(resetKey) }
+    LaunchedEffect(resetKey) {
+        if (resetKey != shownKey) {
+            shownKey = resetKey
+            listState.scrollToItem(0)
+        }
     }
     if (state.isEmpty) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -541,6 +581,7 @@ private fun FeedList(
                     onClick = { actions.openEditor(transaction.id) },
                     onCategorize = { onCategorize(transaction) },
                     onLongClick = { onDelete(transaction.id) },
+                    ownAccountId = ownAccountId,
                 )
                 row.pair?.let { pair ->
                     PairHint(
@@ -605,7 +646,9 @@ private fun DayHeader(day: DayGroup) {
 
 /**
  * A row of the feed (docs/04 §6.1): the icon, the payee or category, the details line and the signed amount.
- * A long press asks to delete the transaction where [onLongClick] is given.
+ * A long press asks to delete the transaction where [onLongClick] is given. On the screen of an account
+ * ([ownAccountId]) the row does not repeat that account: a transfer names the other side and carries the sign it
+ * has for this account.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -614,6 +657,7 @@ fun TransactionRow(
     onClick: () -> Unit,
     onCategorize: () -> Unit,
     onLongClick: (() -> Unit)? = null,
+    ownAccountId: Long? = null,
 ) {
     val transaction = row.transaction
     val chooseCategory = stringResource(R.string.feature_transactions_choose_category)
@@ -652,12 +696,7 @@ fun TransactionRow(
         }
         val stacked = rowStacks()
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                rowTitle(row),
-                style = MaterialTheme.typography.titleSmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            RowTitle(row, ownAccountId)
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
@@ -679,24 +718,62 @@ fun TransactionRow(
                     )
                 }
                 Text(
-                    rowSubtitle(row),
+                    rowSubtitle(row, ownAccountId),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            if (stacked) StackedAmounts { TransactionAmounts(transaction) }
+            if (stacked) StackedAmounts { TransactionAmounts(transaction, ownAccountId) }
         }
         if (!stacked) {
-            Column(horizontalAlignment = Alignment.End) { TransactionAmounts(transaction) }
+            Column(horizontalAlignment = Alignment.End) { TransactionAmounts(transaction, ownAccountId) }
         }
     }
 }
 
-/** The signed amount, and for a transfer between currencies also what arrived. */
+/**
+ * The first line of a row. A transfer in a list of many accounts names both of them, and each keeps its share of
+ * the width: cut as one text, "from → to" lost the arrow and where the money went.
+ */
 @Composable
-private fun TransactionAmounts(transaction: Transaction) {
+private fun RowTitle(row: FeedRow, ownAccountId: Long?) {
+    val t = row.transaction
+    val style = MaterialTheme.typography.titleSmall
+    val bothSides = t.isTransfer && row.debt == null && ownAccountId != t.accountId && ownAccountId != t.toAccountId
+    if (!bothSides) {
+        Text(rowTitle(row, ownAccountId), style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        return
+    }
+    Row {
+        listOf(row.account?.name.orEmpty(), " → ", row.toAccount?.name.orEmpty()).forEachIndexed { index, part ->
+            Text(
+                part,
+                style = style,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = if (index == 1) Modifier else Modifier.weight(1f, fill = false),
+            )
+        }
+    }
+}
+
+/**
+ * The signed amount, and for a transfer between currencies also what arrived. On the screen of an account a
+ * transfer shows the side of that account only: what left it or what came, with the sign, still in ink.
+ */
+@Composable
+private fun TransactionAmounts(transaction: Transaction, ownAccountId: Long?) {
+    if (transaction.isTransfer && ownAccountId != null) {
+        val arrives = transaction.toAccountId == ownAccountId
+        Amount(
+            if (arrives) transaction.toAmount ?: transaction.amount else transaction.amount.negate(),
+            (if (arrives) transaction.toCurrency ?: transaction.currency else transaction.currency).code,
+            signed = true,
+        )
+        return
+    }
     Amount(
         transaction.signedAmount,
         transaction.currency.code,
@@ -730,11 +807,13 @@ private fun Modifier.touchOutset(by: Dp): Modifier = layout { measurable, constr
 }
 
 @Composable
-private fun rowTitle(row: FeedRow): String {
+private fun rowTitle(row: FeedRow, ownAccountId: Long?): String {
     val t = row.transaction
     val payee = t.payee
     return when {
         row.debt != null -> payee?.name ?: stringResource(R.string.feature_transactions_no_payee)
+        t.isTransfer && ownAccountId == t.toAccountId -> "← ${row.account?.name.orEmpty()}"
+        t.isTransfer && ownAccountId == t.accountId -> "→ ${row.toAccount?.name.orEmpty()}"
         t.isTransfer -> "${row.account?.name.orEmpty()} → ${row.toAccount?.name.orEmpty()}"
         payee != null -> payee.name
         row.category != null -> row.category.name
@@ -745,7 +824,7 @@ private fun rowTitle(row: FeedRow): String {
 
 @Composable
 @Suppress("CyclomaticComplexMethod")
-private fun rowSubtitle(row: FeedRow): String {
+private fun rowSubtitle(row: FeedRow, ownAccountId: Long?): String {
     val t = row.transaction
     val f = formatters
     val parts = mutableListOf<String>()
@@ -763,9 +842,10 @@ private fun rowSubtitle(row: FeedRow): String {
         t.adjustment -> parts += stringResource(R.string.feature_transactions_adjustment)
         t.splits.size > 1 -> parts += stringResource(R.string.feature_transactions_split, t.splits.size.toString())
         t.payee != null && row.category != null -> parts += row.category.name
-        t.payee != null && row.category == null -> parts += stringResource(R.string.feature_transactions_uncategorized)
+        // Also without a payee: the "?" tile alone does not say what is missing
+        row.category == null -> parts += stringResource(R.string.feature_transactions_uncategorized)
     }
-    if (!t.isTransfer) row.account?.let { parts += it.name }
+    if (!t.isTransfer && t.accountId != ownAccountId) row.account?.let { parts += it.name }
     if (row.tags.isNotEmpty()) parts += row.tags.joinToString(" ") { "#" + it.name }
     t.comment?.takeIf { it.isNotBlank() }?.let { parts += it }
     return parts.joinToString(" · ")
@@ -794,11 +874,8 @@ private fun PairHint(
     }
     Column(modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.xs)) {
         WarnCard(
-            text = stringResource(
-                R.string.feature_transactions_pair_text,
-                row.account?.name.orEmpty(),
-                toAccountName ?: "…",
-            ) + " " + detail,
+            // The row above already names the account the money left
+            text = stringResource(R.string.feature_transactions_pair_text, toAccountName ?: "…", detail),
         )
         Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.feature_transactions_pair_dismiss)) }

@@ -243,7 +243,13 @@ fun MainScaffold(deepLink: DeepLink.Main?, onDeepLinkConsumed: () -> Unit) {
                         FeedRoute(
                             FeedScope.Account(accountId),
                             feedActions(stack, openEditor, accountId),
-                            header = { AccountHeaderRoute(accountId, onOpenImports = { stack.add(ImportsKey) }) },
+                            header = { titleCut ->
+                                AccountHeaderRoute(
+                                    accountId = accountId,
+                                    onOpenImports = { stack.add(ImportsKey) },
+                                    showName = titleCut,
+                                )
+                            },
                             barActions = { report ->
                                 AccountMenuAction(
                                     accountId = accountId,

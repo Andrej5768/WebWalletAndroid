@@ -3,6 +3,7 @@ package org.andrewdev.webwallet.feature.imports.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -23,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.X
 import org.andrewdev.webwallet.core.designsystem.component.WwFilterChip
@@ -96,7 +98,7 @@ private fun SheetTitle(operation: ImportOperation) {
     val signed = if (operation.type == TransactionType.EXPENSE) operation.amount.negate() else operation.amount
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
-            operation.payee ?: operation.comment ?: "—",
+            operationTitle(operation),
             style = MaterialTheme.typography.titleMedium,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -180,9 +182,10 @@ private fun PairAndCategory(
             onClick = onCategory,
             warn = PreviewEdits.isUncategorized(operation, edit),
         )
-        if (edit.categoryChanged && edit.categoryId != null && operation.payee != null) {
+        val payee = operation.payee
+        if (edit.categoryChanged && edit.categoryId != null && payee != null) {
             CheckRow(
-                text = stringResource(R.string.feature_imports_remember_rule),
+                text = stringResource(R.string.feature_imports_remember_rule, category.orEmpty(), payee),
                 checked = edit.rememberRule,
                 onCheckedChange = { on -> onChange { it.copy(rememberRule = on) } },
             )
@@ -215,7 +218,10 @@ private fun TagsField(edit: RowEdit, known: List<String>, onChange: ((RowEdit) -
                 },
             )
         }
-        TextButton(onClick = { adding = true }) { Text(stringResource(R.string.feature_imports_add_tag)) }
+        // No padding of its own: the text starts on the edge the other lines of the sheet share
+        TextButton(onClick = { adding = true }, contentPadding = PaddingValues(0.dp)) {
+            Text(stringResource(R.string.feature_imports_add_tag))
+        }
     }
     if (adding) {
         TagDialog(
